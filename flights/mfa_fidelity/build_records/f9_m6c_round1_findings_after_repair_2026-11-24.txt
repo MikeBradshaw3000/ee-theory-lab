@@ -1,0 +1,14 @@
+fidelity_reports.py 0de2f2d00e2e481b395ce0d94d4127ba1f20cbbb0187e7aeeca93bc1516e183a
+D1: P typed counts (0, 1000, 0) range None = the placed evaluator's; difference range {'available': False, 'causes': ['no compatible resample']}
+D1: H typed counts (0, 1000, 0) range None = the placed evaluator's; difference range {'available': False, 'causes': ['no compatible resample']}
+D1: supplying a record: TypeError
+D2: none            state='apparatus failure' cause=None missing=25 complete=False contrast causes=[] apparatus=missing required input: T0 skeleton-high survivor counts (not supplied)
+D2: one level only  state='apparatus failure' cause=None missing=24 complete=False contrast causes=[] apparatus=missing required input: T0 skeleton-high survivor counts (24 of 25 levels missing)
+D2: a level None    state='apparatus failure' cause=None missing=1 complete=False contrast causes=[] apparatus=missing required input: T0 skeleton-high survivor counts (1 of 25 levels missing)
+D2: no crossing     state='scientific unavailable' cause='reference unavailable' missing=0 complete=True contrast causes=['reference unavailable'] apparatus=None
+D2: non-monotone    state='scientific unavailable' cause='reference unavailable' missing=0 complete=True contrast causes=['reference unavailable'] apparatus=None
+D2: crossing        state='available' cause=None missing=0 complete=True contrast causes=[] apparatus=None
+D2: all met         state='available' cause=None missing=0 complete=True contrast causes=[] apparatus=None
+D3: closure unavailable, empty family: fit causes ['no eligible contour', 'comparator unavailable'] | range causes ['no eligible contour', 'comparator unavailable', 'not resampled']
+D3: no closure label and no compatible draw: range causes ['closure map: no edge at theta', 'no compatible resample']
+All assertions hold.

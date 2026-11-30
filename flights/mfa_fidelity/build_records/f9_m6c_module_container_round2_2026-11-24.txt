@@ -1,0 +1,56 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/m6c/repo/flights/mfa_fidelity/instrument
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 25 items
+
+tests/test_f9_m6c.py::test_declaration_and_registered_values PASSED      [  4%]
+tests/test_f9_m6c.py::test_edge_cells_are_the_distinct_endpoints_of_the_edges_bonds PASSED [  8%]
+tests/test_f9_m6c.py::test_quartiles_are_part_ones PASSED                [ 12%]
+tests/test_f9_m6c.py::test_percentiles_by_the_declared_rule PASSED       [ 16%]
+tests/test_f9_m6c.py::test_closure_geometry_is_steps_one_to_four_on_the_float_map PASSED [ 20%]
+tests/test_f9_m6c.py::test_a_realization_level_against_the_second_implementation PASSED [ 24%]
+tests/test_f9_m6c.py::test_the_fitted_levels_and_the_closures_own_fit PASSED [ 28%]
+tests/test_f9_m6c.py::test_two_distinct_families PASSED                  [ 32%]
+tests/test_f9_m6c.py::test_empty_and_full_regions PASSED                 [ 36%]
+tests/test_f9_m6c.py::test_an_under_resolved_edge_keeps_its_cells PASSED [ 40%]
+tests/test_f9_m6c.py::test_an_observed_map_without_an_edge_beside_draws_that_have_one PASSED [ 44%]
+tests/test_f9_m6c.py::test_the_tie_at_theta_is_in_the_region PASSED      [ 48%]
+tests/test_f9_m6c.py::test_the_t0_reference_has_three_states_and_blocks_only_its_contrast PASSED [ 52%]
+tests/test_f9_m6c.py::test_the_comparator_unavailable PASSED             [ 56%]
+tests/test_f9_m6c.py::test_a_closure_map_without_an_edge_blocks_the_edge_comparison_and_its_fit PASSED [ 60%]
+tests/test_f9_m6c.py::test_the_skeleton_has_no_edge_cell_summaries PASSED [ 64%]
+tests/test_f9_m6c.py::test_t0_has_the_whole_lattice_only PASSED          [ 68%]
+tests/test_f9_m6c.py::test_the_evaluation_is_the_placed_evaluators_on_these_maps_and_this_key PASSED [ 72%]
+tests/test_f9_m6c.py::test_every_scalar_is_attempted_exactly_once_on_every_draw PASSED [ 76%]
+tests/test_f9_m6c.py::test_fitted_level_item_keeps_point_draws_and_status_apart PASSED [ 80%]
+tests/test_f9_m6c.py::test_threshold_fidelity_report_is_the_placed_record_per_arm PASSED [ 84%]
+tests/test_f9_m6c.py::test_malformed_inputs_raise_and_are_not_unavailable_states PASSED [ 88%]
+tests/test_f9_m6c.py::test_the_record_is_repeatable_and_leaves_its_inputs_and_the_scored_path_alone PASSED [ 92%]
+tests/test_f9_m6c.py::test_the_module_imports_what_it_declares_and_no_placed_module_names_it PASSED [ 96%]
+tests/test_f9_m6c.py::test_everything_placed_before_m6c_is_byte_unchanged PASSED [100%]
+
+============================= slowest 25 durations =============================
+96.97s call     tests/test_f9_m6c.py::test_the_evaluation_is_the_placed_evaluators_on_these_maps_and_this_key
+50.20s call     tests/test_f9_m6c.py::test_the_record_is_repeatable_and_leaves_its_inputs_and_the_scored_path_alone
+48.77s setup    tests/test_f9_m6c.py::test_a_realization_level_against_the_second_implementation
+37.88s call     tests/test_f9_m6c.py::test_a_closure_map_without_an_edge_blocks_the_edge_comparison_and_its_fit
+37.32s call     tests/test_f9_m6c.py::test_the_skeleton_has_no_edge_cell_summaries
+28.33s call     tests/test_f9_m6c.py::test_the_fitted_levels_and_the_closures_own_fit
+16.17s call     tests/test_f9_m6c.py::test_two_distinct_families
+15.14s call     tests/test_f9_m6c.py::test_the_t0_reference_has_three_states_and_blocks_only_its_contrast
+13.44s call     tests/test_f9_m6c.py::test_an_observed_map_without_an_edge_beside_draws_that_have_one
+13.29s call     tests/test_f9_m6c.py::test_the_tie_at_theta_is_in_the_region
+7.54s call     tests/test_f9_m6c.py::test_the_comparator_unavailable
+7.22s call     tests/test_f9_m6c.py::test_a_realization_level_against_the_second_implementation
+3.35s call     tests/test_f9_m6c.py::test_malformed_inputs_raise_and_are_not_unavailable_states
+2.87s call     tests/test_f9_m6c.py::test_an_under_resolved_edge_keeps_its_cells
+2.57s call     tests/test_f9_m6c.py::test_t0_has_the_whole_lattice_only
+2.27s call     tests/test_f9_m6c.py::test_empty_and_full_regions
+0.07s call     tests/test_f9_m6c.py::test_edge_cells_are_the_distinct_endpoints_of_the_edges_bonds
+0.04s call     tests/test_f9_m6c.py::test_threshold_fidelity_report_is_the_placed_record_per_arm
+0.03s call     tests/test_f9_m6c.py::test_closure_geometry_is_steps_one_to_four_on_the_float_map
+0.01s call     tests/test_f9_m6c.py::test_quartiles_are_part_ones
+
+(5 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================== 25 passed in 384.10s (0:06:24) ========================

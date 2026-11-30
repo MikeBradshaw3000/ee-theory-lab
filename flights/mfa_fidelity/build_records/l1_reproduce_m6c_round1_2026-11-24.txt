@@ -1,0 +1,10 @@
+fidelity_reports.py 54aacc0ef1a270ada75081abdbb5e4da9b6d54421d264a07e1a6feb52a03ceb4
+true record: {'P': ('adverse', 0, None), 'H': ('adverse', 0, None)}
+D1(a) accepted: all draws at contour 0: reported range (-0.44188052852959653, -0.44188052852959653) compatible 1000
+D1(a) accepted: all draws at contour 1299: reported range (0.26003947509628744, 0.26003947509628744) compatible 1000
+D1(b) point equal: True | ranges differ: None None
+D1(b) the record of the first panel accepted for the reordered panel: None
+D1(c) accepted without delta
+D2: None -> reference unavailable | T0's skeleton-high counts were not supplied | keys ['available', 'cause', 'reference_cause']
+D2: one level only -> reference unavailable | apparatus unevaluable (missing level record) | keys ['available', 'cause', 'profile', 'reference_cause']
+D3: closure unavailable, empty family: fit causes ['comparator unavailable'] | range causes ['comparator unavailable'] | lattice draws status not resampled

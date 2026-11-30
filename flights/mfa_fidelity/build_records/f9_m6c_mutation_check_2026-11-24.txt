@@ -1,0 +1,47 @@
+fidelity_reports.py 54aacc0ef1a270ada75081abdbb5e4da9b6d54421d264a07e1a6feb52a03ceb4
+CAUGHT  edge cells: one neighbour direction dropped   [-k edge_cells_are]   1 failed, 23 deselected in 0.41s
+CAUGHT  edge cells: inside and outside exchanged   [-k edge_cells_are]   1 failed, 23 deselected in 0.39s
+CAUGHT  percentiles at 5 and 95   [-k percentiles]   1 failed, 23 deselected in 0.29s
+CAUGHT  percentile interpolation weight   [-k percentiles]   1 failed, 23 deselected in 0.29s
+CAUGHT  quartile interpolation weight   [-k quartiles]   1 failed, 23 deselected in 0.31s
+CAUGHT  skeleton key without its object code   [-k declaration]   1 failed, 23 deselected in 0.31s
+CAUGHT  contrast against 1 from the lower quartile   [-k under_resolved]   1 failed, 23 deselected in 11.01s
+CAUGHT  contrast against T0 with the wrong sign   [-k under_resolved]   1 failed, 23 deselected in 11.29s
+CAUGHT  minimum of m is the second smallest   [-k under_resolved or second_implementation]   1 failed, 22 deselected in 41.97s
+CAUGHT  RMSE is the mean absolute error   [-k under_resolved]   1 failed, 23 deselected in 11.06s
+CAUGHT  bias is the median   [-k under_resolved]   1 failed, 23 deselected in 11.63s
+CAUGHT  draws compare the SMOOTHED occupancy with the closure   [-k under_resolved]   1 failed, 23 deselected in 11.92s
+CAUGHT  observed residual with the wrong sign   [-k under_resolved]   1 failed, 23 deselected in 11.34s
+CAUGHT  the region is held at the observed one on every draw   [-k without_an_edge]   1 failed, 22 deselected in 12.52s
+CAUGHT  draws from another stream   [-k without_an_edge]   1 failed, 22 deselected in 15.92s
+CAUGHT  under-resolved draws lose their edge cells   [-k under_resolved]   1 failed, 23 deselected in 11.64s
+CAUGHT  S computed on under-resolved draws   [-k under_resolved]   1 failed, 23 deselected in 21.91s
+CAUGHT  S's global terms exchanged on the draws   [-k second_implementation]   1 failed, 23 deselected in 41.47s
+CAUGHT  S's global terms exchanged on the observed map   [-k second_implementation]   1 failed, 23 deselected in 41.88s
+CAUGHT  T0 reference is the bracket's lower level   [-k under_resolved]   1 failed, 23 deselected in 12.98s
+CAUGHT  closure region excludes a tie at theta   [-k closure_geometry]   1 failed, 23 deselected in 0.46s
+CAUGHT  closure region decided on the unsmoothed map   [-k closure_geometry]   1 failed, 23 deselected in 0.52s
+CAUGHT  closure fitted although its map fails step 4   [-k closure_map_without]   1 failed, 23 deselected in 20.19s
+CAUGHT  fitted-level difference with the wrong sign   [-k fitted_levels_and]   1 failed, 23 deselected in 47.04s
+CAUGHT  fitted-level range not shifted by the closure label   [-k fitted_levels_and]   1 failed, 23 deselected in 46.99s
+CAUGHT  evaluation record: point not compared   [-k evaluation_record]   1 failed, 23 deselected in 50.60s
+CAUGHT  evaluation record: range not derived from the draws   [-k evaluation_record]   1 failed, 23 deselected in 49.42s
+CAUGHT  evaluation record: typed counts not derived   [-k evaluation_record]   1 failed, 23 deselected in 47.24s
+CAUGHT  evaluation record: result not derived   [-k evaluation_record]   1 failed, 23 deselected in 47.37s
+CAUGHT  evaluation record: stream key not compared   [-k evaluation_record]   1 failed, 23 deselected in 45.09s
+CAUGHT  evaluation record: index order not compared   [-k evaluation_record]   1 failed, 23 deselected in 47.70s
+CAUGHT  the skeleton given edge-cell summaries   [-k skeleton_has]   1 failed, 23 deselected in 30.05s
+CAUGHT  the key not checked against arm, object and level   [-k skeleton_has or malformed]   1 failed, 22 deselected in 68.92s (0:01:08)
+CAUGHT  largest |e| at the last tied cell   [-k t0_has]   1 failed, 23 deselected in 10.65s
+CAUGHT  complement statistics taken on the region   [-k under_resolved]   1 failed, 23 deselected in 11.49s
+CAUGHT  complement count is the region count on the draws   [-k under_resolved]   1 failed, 23 deselected in 12.35s
+CAUGHT  under-resolved draws not counted   [-k under_resolved]   1 failed, 23 deselected in 12.49s
+CAUGHT  threshold report: reference is the second arm   [-k threshold_fidelity]   1 failed, 23 deselected in 8.06s
+CAUGHT  item (iv): 'no compatible resample' and the range status exchanged   [-k fitted_level_item]   1 failed, 23 deselected in 0.33s
+CAUGHT  reading 3 reversed: the edge-cell count is zero on a draw with no edge   [-k empty_and_full]   1 failed, 23 deselected in 10.12s
+CAUGHT  T0 given families is accepted   [-k t0_has]   1 failed, 23 deselected in 10.79s
+CAUGHT  T0 survivor counts accepted for a skeleton level   [-k skeleton_has]   1 failed, 23 deselected in 60.43s (0:01:00)
+CAUGHT  a blocked contrast reported as assessed   [-k reference_unavailable]   1 failed, 23 deselected in 9.61s
+CAUGHT  regional counts dropped with the closure   [-k comparator_unavailable]   1 failed, 23 deselected in 7.32s
+44 of 44 caught
+fidelity_reports.py restored 54aacc0ef1a270ada75081abdbb5e4da9b6d54421d264a07e1a6feb52a03ceb4

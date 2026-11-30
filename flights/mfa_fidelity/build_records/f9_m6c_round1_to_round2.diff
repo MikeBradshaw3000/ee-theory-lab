@@ -1,0 +1,685 @@
+--- round1/fidelity_reports.py
++++ round2/fidelity_reports.py
+@@ -34,9 +34,10 @@
+   THE TWO EDGES COMPARED (Point 7). When both maps pass step 4: S of §5.5 step 6 in full (the placed
+     `joint_discrepancy` with no early exit), its two global terms, the terms of the resolved components
+     of the observed maps, and the indicator S ≤ ε as a description.
+-  THE FITTED LEVELS (Point 7; item (iv); Point 10). Per index Y: the lattice map's point λ* (recomputed
+-    here by the placed `evaluate_map`), the closure's λ*, their difference when both exist, and the
+-    evaluator's compatible-draw range shifted by the closure's label (see READING 2).
++  THE FITTED LEVELS (Point 7; item (iv); Point 10). Per index Y: the lattice map's point λ* (the point
++    of the evaluation recomputed here), the closure's λ*, their difference when both exist, and the
++    evaluator's compatible-draw range shifted by the closure's label. The level's evaluation is
++    recomputed here by the placed `evaluate_level` on the level's key (see READING 2).
+ 
+ THE DRAWS (§5.7 row 4; Point 8). The 1,000 resamples of the 40 seed maps are the placed
+ `evaluator.resample_multiplicities(key)`: for a realization level the scored evaluation's stream
+@@ -45,8 +46,8 @@
+ skeleton key is written here and tested equal to part 2's `skeleton_level_key` (see NO IMPORT OF THE
+ OTHER REPORT MODULES). One draw matrix serves every summary of the level. On
+ each draw the seed-summed map is re-formed and, where a summary needs them, its region, edge and edge
+-cells; m, the closure map with its geometry and fit, and κ̂_c,T0 are fixed. No contour-family fit is
+-made on a draw here.
++cells; m, the closure map with its geometry and fit, and κ̂_c,T0 are fixed. This module's own summaries
++make no contour-family fit on a draw; the fits of the recomputed evaluation are the placed evaluator's.
+   Every numeric scalar that applies to the arm, object and level is assessed on all 1,000 draws,
+   whether or not its observed value exists. Its record: the observed value (or its causes), the 1,000
+   attempts, the number of draws on which it is defined, the causes of the others with their counts, and
+@@ -60,18 +61,22 @@
+ 
+ ASSEMBLY OF ITEMS (i) AND (iv) (Point 10; no new calculation). `threshold_fidelity_report` is the placed
+ `closure.threshold_fidelity` for each of the fifteen arms from survivor counts. `fitted_level_item`
+-restates one index's entry of a placed evaluation record with the separations Point 10 lists.
++restates one index's entry of a placed evaluation record with the separations Point 10 lists; it
++restates what it is given and authenticates nothing.
+ 
+ READINGS AND BUILD DECLARATIONS THIS MODULE MAKES, each for Mike's ratification with the governance
+-record. 1 to 3 are decisions Mike took before the build (2026-11-24, "accept"); the others are L1's
+-build declarations inside the bounds Interpretation 002 sets ("Left to that build's declarations").
++record. 1 and 3 are decisions Mike took before the build (2026-11-24, "accept"); 2 and 8 are decisions he
++took on L2's round-1 return (2026-11-24, "Accept"); the others are L1's build declarations inside the
++bounds Interpretation 002 sets ("Left to that build's declarations").
+   1. One module holds Points 1 to 9 and the assembly of Point 10.
+-  2. The compatible-draw range of λ* is taken from a SUPPLIED evaluation record, not recomputed. The
+-     record is refused unless: its stream key is the level's key; it is a record of the declared stream;
+-     its point record equals, field for field, the point this module recomputes from the maps; and, for
+-     each resampled index, its typed counts and its range follow from the draw arrays it carries. These
+-     checks catch a record of other maps or another stream. They authenticate nothing: binding the
+-     record to a run is the runner's.
++  2. The level's evaluation is RECOMPUTED here: `evaluator.evaluate_level(counts, families, key)`, the
++     placed function on the level's key (for a skeleton level this is the call M6 part 2's
++     `skeleton_boundary` makes). No evaluation record is accepted. Round 1 of this module took a supplied
++     record and checked it for internal consistency; L2 showed (D1) that a coherent record of other
++     draws passes such checks, so they could not make a range the declared evaluator's. The cost is a
++     second evaluation of each level beside the runner's scored one (seconds to minutes per level). The
++     record carries each index's result, typed counts and compatible range, so a runner can compare
++     them with its scored record; that comparison, and binding the maps to a run, are the runner's.
+   3. On a map or draw whose region is empty or full, every edge-cell number, the count included, is
+      unavailable with `no edge at theta` (Point 4: "has no edge cells and the summaries carry `no edge
+      at θ`"). The count is not reported as zero. (Point 5's regional counts are different: there a zero
+@@ -87,8 +92,15 @@
+   7. Point 4 is applied to each draw on its own: the edge-cell numbers are defined on every draw whose
+      region has at least one bond; the number of those draws that do not meet step 4's minimums is
+      reported.
+-  8. κ̂_c,T0 is computed from T0's survivor counts; no persistence record is accepted. Without the counts
+-     the contrast is `reference unavailable`.
++  8. κ̂_c,T0 is computed from T0's skeleton-high survivor counts; no persistence record is accepted.
++     Three states are kept apart (L2 round 1, D2; Point 9). (a) A complete panel with a threshold: the
++     reference, with its profile, bracket and lower-unbracketed state. (b) A complete panel without one
++     (criterion met nowhere; non-monotone profile): the scientific state `reference unavailable`, with
++     the profile and its cause. (c) No counts, or a panel with a missing level: an APPARATUS failure
++     (`missing required input`), with the missing levels listed. It is never coded as a scientific
++     cause: the contrast then has no scientific cause from the reference, carries `apparatus_failure`,
++     and the level's record is marked `complete: False` with the reason. Every other summary of the
++     level is still computed. Malformed counts raise.
+   9. The closure is computed here by the placed `closure.site_closure`; no closure record or map is
+      accepted. Its record is carried in this module's record, so a runner need not compute it twice.
+  10. Causes. The contract's are used unchanged: `no edge at theta`, `below the informative minimum`,
+@@ -111,12 +123,13 @@
+ no placed byte changes.
+ 
+ WHAT THIS MODULE DOES NOT ESTABLISH. It does not know that the maps, the arm context, the families, the
+-survivor counts or the evaluation record belong to the run, arm, object and level named: binding them
++survivor counts belong to the run, arm, object and level named: binding them
+ is the runner's, with the persisted encoding (a level's record is plain data with no arrays; the item (i)
+ report carries the placed persistence records, whose level keys are integers), the identified artifact
+ that persists local m (§2.8; this record names it by the SHA-256 of its serialized array), and the
+ completeness of §5.9. The record carries the identities it can compute: the seed maps as received, the
+-closure map, the raw index and the identity record, the stream key, and the declarations it was built on. An omitted mandatory record prevents a claim of complete reporting; it is not a failure of B or D.
++closure map, the raw index and the identity record, the stream key, and the declarations it was built
++on. An omitted mandatory record prevents a claim of complete reporting; it is not a failure of B or D.
+ A malformed input raises: that is an apparatus failure (§7), never a scientific unavailable state.
+ """
+ from __future__ import annotations
+@@ -159,6 +172,7 @@
+ CLOSURE_PREFIX = "closure map: "
+ NOT_APPLICABLE = "not applicable"
+ NOT_ASSESSED = "not assessed on the draws"
++MISSING_INPUT = "missing required input"                       # an apparatus failure (Point 9), never a scientific cause
+ CAUTION = ("the lattice map is a finite-tail mean and the closure a fixed point: their difference includes finite-time effects and is not an "
+            "isolated stationary closure error (contract §1.2′ (iii))")
+ RANGE_NOTE = "conditional empirical ranges over the defined draws; not confidence intervals; not simultaneous bands; no acceptance rule"
+@@ -173,21 +187,23 @@
+     ("m_fields", M_FIELDS), ("m_availability", "every non-T0 realization level and draw whose region has at least one bond; under-resolved flagged"),
+     ("no_edge", "every edge-cell number, the count included, unavailable with 'no edge at theta'"),
+     ("t0_reference", "kappa_c of outcomes.persistence_record(T0 skeleton-high survivors) / 10^6; fixed across draws"),
++    ("t0_reference_states", "threshold; complete panel without one = reference unavailable (scientific); no counts or a missing level = apparatus failure, record incomplete"),
++    ("causes_kept", "every applicable cause; a missing closure label does not remove the evaluation's own draw state"),
+     ("residual", "e = seed-summed counts / (n_seeds * tail) - closure map; bias = mean(e); rmse = sqrt(mean(e^2)); max_abs = max(|e|)"),
+     ("sets", SETS), ("region_on_a_draw", "rebuilt from that draw's smoothed mean"), ("regional_counts", "lattice fields; reported when the closure is unavailable"),
+     ("max_location", "first cell in row-major order; observed map only"),
+     ("closure_geometry", "evaluator.box_sum(p*) / 9.0 >= theta as floats; geometry.edge; evaluator.step4; no step 9"),
+     ("near_theta", repr(NEAR_THETA)), ("closure_fit", "evaluator.fit, only when the closure map passes step 4"),
+     ("edge_comparison", "evaluator.joint_discrepancy(lattice, closure), no bound, when both maps pass step 4"), ("s_fields", S_FIELDS),
+-    ("fitted_level_difference", "lattice lambda* - closure lambda*, same index; range = the evaluation record's compatible range shifted by the closure label"),
+-    ("evaluation_record", "supplied; refused unless its key, declared stream, point record and draw-derived counts and range check"),
++    ("fitted_level_difference", "lattice lambda* - closure lambda*, same index; range = the evaluation's compatible range shifted by the closure label"),
++    ("evaluation", "recomputed here: evaluator.evaluate_level(counts, families, key); no evaluation record is accepted"),
+     ("draws", "evaluator.resample_multiplicities(key): realization evaluator.arm_level_key; skeleton that key + (skeleton object code,), M6 part 2's stream"), ("skeleton_object_code", SKELETON_OBJECT_CODE),
+     ("percentiles", "x[k] + (x[k+1] - x[k]) * (r/40); k, r = divmod(j*(n-1), 40); j = 1, 39"), ("spatial_quantiles", "x[k] + (x[k+1] - x[k]) * (r/4); k, r = divmod(j*(n-1), 4); j = 1, 2, 3"),
+     ("blocked", NOT_ASSESSED), ("floats", "numpy float64 reductions in row-major order; not claimed bit-equal across machines"),
+     ("coverage", (("realization non-T0", "Points 1 to 7"), ("skeleton non-T0", "Points 5 to 7"), ("T0.P either object", "Point 5, whole lattice"))),
+     ("kind", KIND),
+ )
+-FIDELITY_REPORTS_DECLARATION_SHA256_LITERAL = "9e6d04f55632ce4cc42986519343a8617be265a0c5d63251e8141aebbfca3260"
++FIDELITY_REPORTS_DECLARATION_SHA256_LITERAL = "8fde44b9c8520abba078ce9e426ec8c89e28b3aaecd48cbd04ff4a9661847170"
+ 
+ 
+ class F9FidelityReportError(F9ConfigError):
+@@ -274,39 +290,57 @@
+ 
+ 
+ class _Draws:
+-    """Per-draw values of named scalars: a value where defined, a cause where not."""
++    """Per-draw values of named scalars: a value where defined, a cause where not. Every scalar is attempted exactly once
++    on every draw: a second attempt on a draw raises, and a record is refused while any draw is unattempted."""
+ 
+     def __init__(self):
+         self.values: Dict[str, np.ndarray] = {}
+         self.defined: Dict[str, np.ndarray] = {}
++        self.attempted: Dict[str, np.ndarray] = {}
+         self.causes: Dict[str, Dict[str, int]] = {}
+ 
+     def start(self, name: str) -> None:
+-        self.values[name] = np.zeros(E.N_RESAMPLES, dtype=np.float64); self.defined[name] = np.zeros(E.N_RESAMPLES, dtype=bool); self.causes[name] = {}
++        if name in self.values: raise F9FidelityReportError(f"{name}: started twice")
++        self.values[name] = np.zeros(E.N_RESAMPLES, dtype=np.float64); self.defined[name] = np.zeros(E.N_RESAMPLES, dtype=bool)
++        self.attempted[name] = np.zeros(E.N_RESAMPLES, dtype=bool); self.causes[name] = {}
++
++    def _attempt(self, name: str, r: int) -> None:
++        if type(r) is not int or not 0 <= r < E.N_RESAMPLES: raise F9FidelityReportError(f"{name}: not a draw index: {r!r}")
++        if self.attempted[name][r]: raise F9FidelityReportError(f"{name}: draw {r} attempted twice")
++        self.attempted[name][r] = True
+ 
+     def put(self, name: str, r: int, value) -> None:
+         v = float(value)
+         if not math.isfinite(v): raise F9FidelityReportError(f"{name}: a draw's value is not finite")
++        self._attempt(name, r)
+         self.values[name][r] = v; self.defined[name][r] = True
+ 
+     def miss(self, name: str, r: int, cause: str) -> None:
++        self._attempt(name, r)
+         self.causes[name][cause] = self.causes[name].get(cause, 0) + 1
+ 
+     def record(self, name: str) -> Dict[str, object]:
+         d = self.defined[name]; n = int(d.sum()); c = dict(sorted(self.causes[name].items()))
+-        if n + sum(c.values()) != E.N_RESAMPLES: raise F9FidelityReportError(f"{name}: the draws are not all accounted for")
++        if not bool(self.attempted[name].all()) or n + sum(c.values()) != E.N_RESAMPLES: raise F9FidelityReportError(f"{name}: the draws are not all accounted for")
+         p = percentiles(self.values[name][d])
+         return {"assessed": True, "attempts": E.N_RESAMPLES, "defined": n, "undefined_causes": c,
+                 "p2_5": None if p is None else p[0], "p97_5": None if p is None else p[1]}
+ 
+ 
+-def _scalar(observed, observed_causes: List[str], draws: Dict[str, object]) -> Dict[str, object]:
+-    if (observed is None) == (not observed_causes): raise F9FidelityReportError("an observed value is given, or its causes are, and not both")
+-    return {"observed": observed, "observed_causes": list(observed_causes), "draws": draws}
++def _scalar(observed, observed_causes: List[str], draws: Dict[str, object], apparatus_failure: Optional[str] = None) -> Dict[str, object]:
++    """One scalar's record. A value, or its scientific causes, and not both; an apparatus failure is neither and is
++    carried in its own field."""
++    if apparatus_failure is None and (observed is None) == (not observed_causes): raise F9FidelityReportError("an observed value is given, or its causes are, and not both")
++    if apparatus_failure is not None and observed is not None: raise F9FidelityReportError("a value beside an apparatus failure")
++    out = {"observed": observed, "observed_causes": list(observed_causes), "draws": draws}
++    if apparatus_failure is not None: out["apparatus_failure"] = apparatus_failure
++    return out
+ 
+ 
+-def _blocked(causes: List[str]) -> Dict[str, object]:
+-    return {"assessed": False, "status": NOT_ASSESSED, "causes": list(causes)}
++def _blocked(causes: List[str], apparatus_failure: Optional[str] = None) -> Dict[str, object]:
++    out = {"assessed": False, "status": NOT_ASSESSED, "causes": list(causes)}
++    if apparatus_failure is not None: out["apparatus_failure"] = apparatus_failure
++    return out
+ 
+ 
+ # ======================= the closure's map under §5.5 (Point 6) =======================
+@@ -358,6 +392,9 @@
+             pt.update(least_S_examined=float(point_entry["least_S_examined"]),
+                       least_S_note="least S among the contours examined; descriptive; need not be the family minimum; not lambda*")
+         out["point"] = pt
++    if type(index_entry["resampled"]) is not bool: raise F9FidelityReportError("not an index entry of an evaluation record")
++    if index_entry["resampled"] and any(k not in index_entry for k in ("n_C", "n_A", "n_I", "lambda_star_range")):
++        raise F9FidelityReportError("a resampled index entry carries its typed counts and its range")
+     if not index_entry["resampled"]:
+         out["draws"] = {"resampled": False, "status": "not resampled", "cause": index_entry.get("cause"), "lambda_star_range": None, "compatible": None}
+     else:
+@@ -370,42 +407,6 @@
+     return out
+ 
+ 
+-def _check_evaluation(evaluation, key, point: Dict[str, object], families: Dict[str, E.IndexFamily]) -> Dict[str, object]:
+-    """READING 2's checks of a supplied evaluation record."""
+-    if not isinstance(evaluation, dict) or not isinstance(evaluation.get("indices"), dict):
+-        raise F9FidelityReportError("the evaluation record is the placed evaluator's record for this level")
+-    if evaluation.get("stream_key") != list(key) or evaluation.get("declared_stream") is not True or evaluation.get("n_resamples") != E.N_RESAMPLES \
+-            or evaluation.get("stream_role") != E.EVALUATOR_STREAM_ROLE:
+-        raise F9FidelityReportError("the evaluation record is not of this level's declared stream")
+-    if not _same(evaluation.get("point"), point):
+-        raise F9FidelityReportError("the evaluation record's point is not the point of these maps")
+-    if list(evaluation["indices"]) != list(families):
+-        raise F9FidelityReportError("the evaluation record's indices are not the families'")
+-    for name, fam in families.items():
+-        ent = evaluation["indices"][name]
+-        if not isinstance(ent, dict) or type(ent.get("resampled")) is not bool: raise F9FidelityReportError("not an index entry of an evaluation record")
+-        eligible = bool(len(fam)) and bool(point["informative"])              # the placed evaluator resamples exactly these
+-        if ent["resampled"] != eligible: raise F9FidelityReportError(f"{name}: the record's resampled flag does not follow from the point and the family")
+-        if not ent["resampled"]: continue
+-        try:
+-            types, lev = np.asarray(ent["types"]), np.asarray(ent["level_index"])
+-            n = (int(ent["n_C"]), int(ent["n_A"]), int(ent["n_I"]))
+-        except (KeyError, TypeError, ValueError):
+-            raise F9FidelityReportError(f"{name}: the evaluation record does not carry its draws")
+-        if types.shape != (E.N_RESAMPLES,) or lev.shape != (E.N_RESAMPLES,) or lev.dtype.kind != "i":
+-            raise F9FidelityReportError(f"{name}: the evaluation record's draw arrays are not 1,000 long")
+-        comp = types == "C"
+-        if n != (int(comp.sum()), int((types == "A").sum()), int((types == "I").sum())) or sum(n) != E.N_RESAMPLES:
+-            raise F9FidelityReportError(f"{name}: the typed counts do not follow from the draws")
+-        if (ent["result"], ent.get("cause")) != E.result_from_counts(*n): raise F9FidelityReportError(f"{name}: the result does not follow from the typed counts")
+-        if bool((lev[comp] < 0).any()) or bool((lev[comp] >= len(fam)).any()) or bool((lev[~comp] != -1).any()):
+-            raise F9FidelityReportError(f"{name}: a draw's level index is outside the family")
+-        labels = [fam.label(int(k)) for k in lev[comp]]
+-        want = [min(labels), max(labels)] if labels else None
+-        if not _same(ent.get("lambda_star_range"), want): raise F9FidelityReportError(f"{name}: the compatible range does not follow from the draws")
+-    return evaluation
+-
+-
+ # ======================= one arm, object and level =======================
+ def level_key(master: int, terrain: str, composition: str, level_micro: int, obj: str) -> Tuple[int, ...]:
+     """The evaluator stream key of an arm, object and level: the placed keys, and nothing else."""
+@@ -417,13 +418,13 @@
+ 
+ 
+ def fidelity_level(counts, arm: D.ArmContext, level_micro: int, obj: str, key, *, families: Optional[Dict[str, E.IndexFamily]] = None,
+-                   evaluation: Optional[Dict[str, object]] = None, t0_survivors: Optional[Dict[int, Optional[int]]] = None) -> Dict[str, object]:
++                   t0_survivors: Optional[Dict[int, Optional[int]]] = None) -> Dict[str, object]:
+     """The fidelity summaries of one arm, object and level (module docstring).
+ 
+-    `families` and `evaluation` are required for the fourteen arms other than T0 and must be None for T0 (no region,
+-    no edge item and no fit: §4.3). `evaluation` is the placed `evaluator.evaluate_level` record of the level
+-    (realization) or the "evaluation" of M6 part 2's `skeleton_boundary` record (skeleton), made on `key`.
+-    `t0_survivors` is used for a non-T0 realization level only and must be None otherwise."""
++    `families` are required for the fourteen arms other than T0 and must be None for T0 (no region, no edge item and
++    no fit: §4.3). `t0_survivors` (T0's skeleton-high survivor counts by level) is a required input of a non-T0
++    realization level: without it, or with a level missing, the record is made and marked incomplete (reading 8). It
++    must be None for a skeleton level and for T0."""
+     verify_fidelity_reports_declaration()
+     counts = E.check_counts(counts)
+     if not isinstance(arm, D.ArmContext) or (arm.terrain, arm.composition) not in C.F9_ARMS: raise F9FidelityReportError("not an arm context")
+@@ -433,7 +434,7 @@
+     is_t0 = arm.terrain == "T0"
+     edge_m = (not is_t0) and obj == "realization"                              # Points 1 to 4 apply
+     if is_t0:
+-        if families is not None or evaluation is not None: raise F9FidelityReportError("T0 has no region, edge item or fit: no families and no evaluation record")
++        if families is not None: raise F9FidelityReportError("T0 has no region, edge item or fit: no families")
+     else:
+         families = E._check_families(families)
+         if list(families) != list(C.F9_COMPOSITIONS) or any(f.terrain != arm.terrain or f.composition != n for n, f in families.items()):
+@@ -472,13 +473,16 @@
+         out["lattice"] = {"region_cells": int(mask.sum()), "bonds": lat_edge.n_bonds, "component_sizes": [int(k) for k in lat_edge.component_sizes()],
+                           "informative": lat_reason is None, "reason": lat_reason, "cause": _map_cause(lat_reason),
+                           "under_resolved": bool(lat_edge.n_bonds > 0 and lat_reason is not None)}
+-        point = E.evaluate_map(counts, ones, families)
+-        evaluation = _check_evaluation(evaluation, key, point, families)
++        evaluation = E.evaluate_level(counts, families, key)                  # reading 2: recomputed, never accepted
++        point = evaluation["point"]
++        if (point["region_cells"], point["bonds"], point["informative"]) != (out["lattice"]["region_cells"], lat_edge.n_bonds, lat_reason is None):
++            raise F9FidelityReportError("the evaluation's point is not this module's observed map")
+         if lat_reason is None: LT = E._Traced(lat_edge)
+         fits: Dict[str, Dict[str, object]] = {}
+         if p_star is None:
+             out["closure"].update(geometry=None, causes=[CL.CAUSE_UNAVAILABLE])
+-            for name in families: fits[name] = {"available": False, "causes": [CL.CAUSE_UNAVAILABLE], "lambda_star": None}
++            for name, fam in families.items():                              # every applicable cause: an empty family is known without the map
++                fits[name] = {"available": False, "causes": ([E.CAUSE_NO_CONTOUR] if len(fam) == 0 else []) + [CL.CAUSE_UNAVAILABLE], "lambda_star": None}
+         else:
+             cg = closure_geometry(p_star)
+             out["closure"].update(geometry={k: v for k, v in cg.items() if not k.startswith("_")}, causes=[])
+@@ -504,10 +508,10 @@
+             d_causes = lat_causes + [c for c in fits[name]["causes"] if c not in lat_causes]
+             diff = {"observed": None if d_causes else lam_lat - lam_clo, "observed_causes": d_causes}
+             rng = item["draws"].get("lambda_star_range")
+-            if lam_clo is None:
+-                diff["range"] = {"available": False, "causes": list(fits[name]["causes"])}
+-            elif rng is None:
+-                diff["range"] = {"available": False, "causes": [item["draws"]["status"]] + ([item["draws"]["cause"]] if item["draws"].get("cause") else [])}
++            draw_causes = [] if rng is not None else [item["draws"]["status"]] + ([item["draws"]["cause"]] if item["draws"].get("cause") else [])
++            r_causes = list(fits[name]["causes"]) + [c for c in draw_causes if c not in fits[name]["causes"]]      # the closure's and the evaluation's own, together
++            if r_causes:
++                diff["range"] = {"available": False, "causes": r_causes}
+             else:
+                 diff["range"] = {"available": True, "causes": [], "low": rng[0] - lam_clo, "high": rng[1] - lam_clo, "compatible": item["draws"]["compatible"],
+                                  "note": "the evaluator's compatible-draw range shifted by the closure's label; never a percentile range"}
+@@ -520,21 +524,26 @@
+         out["closure"].update(geometry=dict(na) if p_star is not None else None, causes=closure_causes, fit=dict(na))
+ 
+     # ---- which scalars are assessed on the draws, and which are blocked by a fixed dependency
+-    m = kappa_t0 = None
++    m = kappa_t0 = t0_failure = None
++    incomplete: List[str] = []
+     t0_block: Dict[str, object] = {}
+     if edge_m:
+         m = SP.local_m(arm.lam, g)
+-        if t0_survivors is None:
+-            t0_block = {"available": False, "cause": CL.CAUSE_REFERENCE, "reference_cause": "T0's skeleton-high counts were not supplied"}
+-        else:
+-            ref = O.persistence_record(t0_survivors)
+-            if ref["kappa_c_micro"] is None:
+-                t0_block = {"available": False, "cause": CL.CAUSE_REFERENCE, "reference_cause": ref.get("kappa_c_cause") or ref["cause"], "profile": ref["profile"]}
+-            else:
+-                kappa_t0 = ref["kappa_c_micro"] / C.MICRO_UNITS
+-                t0_block = {"available": True, "cause": None, "kappa_c_micro": ref["kappa_c_micro"], "kappa_c": kappa_t0, "profile": ref["profile"],
+-                            "bracket_micro": ref["bracket_micro"], "lower_unbracketed": ref["bracket_micro"] is None,
+-                            "note": "T0's recorded skeleton-high threshold, held fixed across the draws: the contrast's range includes none of the reference's own uncertainty, which is §5.4's"}
++        t0_block = {"available": False, "state": None, "cause": None, "reference_cause": None, "apparatus_failure": None, "missing_levels": None,
++                    "kappa_c_micro": None, "kappa_c": None, "profile": None, "bracket_micro": None, "lower_unbracketed": None}
++        ref = None if t0_survivors is None else O.persistence_record(t0_survivors)       # malformed counts raise here
++        if ref is None or ref["kind"] is not None:                             # (c) an apparatus failure: a required input is missing
++            missing = list(C.F9_LEVELS_MICRO) if ref is None else list(ref["missing_levels"])
++            t0_failure = MISSING_INPUT + ": T0 skeleton-high survivor counts" + (" (not supplied)" if ref is None else f" ({len(missing)} of {len(C.F9_LEVELS_MICRO)} levels missing)")
++            t0_block.update(state="apparatus failure", apparatus_failure=t0_failure, missing_levels=missing, reference_cause=None if ref is None else ref["cause"])
++            incomplete.append(t0_failure)
++        elif ref["kappa_c_micro"] is None:                                     # (b) a complete panel without a threshold: scientific
++            t0_block.update(state="scientific unavailable", cause=CL.CAUSE_REFERENCE, reference_cause=ref["kappa_c_cause"], profile=ref["profile"], missing_levels=[])
++        else:                                                                  # (a) the reference
++            kappa_t0 = ref["kappa_c_micro"] / C.MICRO_UNITS
++            t0_block.update(available=True, state="available", kappa_c_micro=ref["kappa_c_micro"], kappa_c=kappa_t0, profile=ref["profile"], missing_levels=[],
++                            bracket_micro=ref["bracket_micro"], lower_unbracketed=ref["bracket_micro"] is None,
++                            note="T0's recorded skeleton-high threshold, held fixed across the draws: the contrast's range includes none of the reference's own uncertainty, which is §5.4's")
+         for side in SIDES:
+             for f in M_FIELDS:
+                 if f != "median_minus_kappa_c_t0" or kappa_t0 is not None: draws.start(f"m.{side}.{f}")
+@@ -601,7 +610,8 @@
+             for f in M_FIELDS:
+                 causes = [] if has_edge else [E.CAUSE_NO_EDGE]
+                 if f == "median_minus_kappa_c_t0" and kappa_t0 is None:
+-                    block[f] = _scalar(None, [CL.CAUSE_REFERENCE] + causes, _blocked([CL.CAUSE_REFERENCE]))
++                    fixed = [] if t0_failure is not None else [CL.CAUSE_REFERENCE]   # an apparatus failure is not a scientific cause
++                    block[f] = _scalar(None, fixed + causes, _blocked(fixed, t0_failure), t0_failure)
+                 else:
+                     block[f] = _scalar(None if causes else obs[f], causes, draws.record(f"m.{side}.{f}"))
+             ec[side] = block
+@@ -645,6 +655,9 @@
+                          no_resolved_component_checked_on_closure=bool(s_obs["no_resolved_component_checked_on_C"]),
+                          components_note="resolved components of the observed maps only; components have no correspondence between draws and get no range")
+         out["edges"] = edges
++    out["complete"] = not incomplete
++    out["incomplete_reasons"] = incomplete
++    out["complete_note"] = "complete = every required input of this level's record was supplied; it says nothing of the panel's completeness (§5.9), which is the runner's"
+     out["declaration_sha256"] = FIDELITY_REPORTS_DECLARATION_SHA256_LITERAL
+     return out
+ 
+--- round1/test_f9_m6c.py
++++ round2/test_f9_m6c.py
+@@ -7,7 +7,6 @@
+ bundle's arrays) and the site closure of those indices. The summaries are checked against a second implementation
+ written in this file from the interpretation's sentences: the region from an integer inequality, the edge cells from
+ the edge's bond midpoints, the distances by brute force over bond pairs, the quantiles and percentiles by numpy."""
+-import copy
+ import hashlib
+ import json
+ import math
+@@ -75,7 +74,7 @@
+     key = F.level_key(M, "TA", "P", level, "realization")
+     ev = E.evaluate_level(counts, fam, key)
+     return {"arm": arm, "fam": fam, "counts": counts, "level": level, "key": key, "ev": ev,
+-            "out": F.fidelity_level(counts, arm, level, "realization", key, families=fam, evaluation=ev, t0_survivors=T0_OK)}
++            "out": F.fidelity_level(counts, arm, level, "realization", key, families=fam, t0_survivors=T0_OK)}
+ 
+ 
+ # ======================= a second implementation, from the interpretation's sentences =======================
+@@ -370,8 +369,7 @@
+     counts = _profile(arm, RNG(4), 0.9)
+     level = 1_500_000
+     key = F.level_key(M, "TB", "H", level, "realization")
+-    ev = E.evaluate_level(counts, fam, key)
+-    out = F.fidelity_level(counts, arm, level, "realization", key, families=fam, evaluation=ev, t0_survivors=T0_OK)
++    out = F.fidelity_level(counts, arm, level, "realization", key, families=fam, t0_survivors=T0_OK)
+     _check_level(out, counts, arm, level, key, "realization")
+     assert len(fam["P"]) != len(fam["H"])
+     p_star, cmask = _closure_mask(arm, level, "realization")
+@@ -391,8 +389,7 @@
+ def _run(world, counts, *, terrain="TA", comp="P", level=1_500_000, obj="realization", t0=T0_OK, key=None):
+     arm, fam = world["arms"][(terrain, comp)], world["families"][terrain]
+     key = key or F.level_key(M, terrain, comp, level, obj)
+-    ev = E.evaluate_level(counts, fam, key)
+-    return F.fidelity_level(counts, arm, level, obj, key, families=fam, evaluation=ev, t0_survivors=t0 if obj == "realization" else None), arm, key
++    return F.fidelity_level(counts, arm, level, obj, key, families=fam, t0_survivors=t0 if obj == "realization" else None), arm, key
+ 
+ 
+ def test_empty_and_full_regions(world):
+@@ -461,24 +458,64 @@
+     assert out["lattice"]["region_cells"] == int(_region(_block(8).sum(axis=0)).sum())
+ 
+ 
+-def test_the_reference_unavailable_blocks_only_its_contrast(world):
++def test_the_t0_reference_has_three_states_and_blocks_only_its_contrast(world):
++    """L2 round 1, D2 (Point 9): a threshold; a complete panel without one (scientific); a missing input (apparatus)."""
+     counts = np.zeros((S, L, L), dtype=np.int64); counts[:, 10:16, 10:16] = TAIL
+     non_monotone = dict(T0_OK); non_monotone[GRID[0]] = 40
+-    for t0, why in ((None, "T0's skeleton-high counts were not supplied"), (non_monotone, "non-monotone criterion profile: no crossing is claimed"),
+-                    ({k: 0 for k in GRID}, "criterion met at no tested level")):
+-        out, arm, key = _run(world, counts, t0=t0)
+-        r = out["edge_cells"]["reference_t0"]
+-        assert (r["available"], r["cause"], r["reference_cause"]) == (False, "reference unavailable", why)
++    keys = {"available", "state", "cause", "reference_cause", "apparatus_failure", "missing_levels", "kappa_c_micro", "kappa_c", "profile", "bracket_micro", "lower_unbracketed"}
++
++    def others_kept(out):
+         for side in F.SIDES:
+             b = out["edge_cells"][side]
+-            assert b["median_minus_kappa_c_t0"] == {"observed": None, "observed_causes": ["reference unavailable"],
+-                                                    "draws": {"assessed": False, "status": "not assessed on the draws", "causes": ["reference unavailable"]}}
+             assert b["median_minus_1"]["observed"] == b["median"]["observed"] - 1.0 and b["median_minus_1"]["draws"]["defined"] == 1000
+-    empty, _, _ = _run(world, np.zeros((S, L, L), dtype=np.int64), t0=None)    # two causes at once: both are kept
++            assert "apparatus_failure" not in b["median_minus_1"] and "apparatus_failure" not in b["cells"]
++        assert out["occupancy"]["whole"]["bias"]["draws"]["defined"] == 1000
++    # (b) complete panels without a threshold: the scientific state, with the profile
++    for t0, profile, why in ((non_monotone, "non-monotone criterion profile", "non-monotone criterion profile: no crossing is claimed"),
++                             ({k: 0 for k in GRID}, "criterion met at no tested level", "criterion met at no tested level")):
++        out, arm, key = _run(world, counts, t0=t0)
++        r = out["edge_cells"]["reference_t0"]
++        assert keys <= set(r) and (r["available"], r["state"], r["cause"], r["reference_cause"], r["profile"]) == (False, "scientific unavailable", "reference unavailable", why, profile)
++        assert (r["apparatus_failure"], r["missing_levels"], r["kappa_c_micro"], r["bracket_micro"], r["lower_unbracketed"]) == (None, [], None, None, None)
++        for side in F.SIDES:
++            assert out["edge_cells"][side]["median_minus_kappa_c_t0"] == {"observed": None, "observed_causes": ["reference unavailable"],
++                                                                         "draws": {"assessed": False, "status": "not assessed on the draws", "causes": ["reference unavailable"]}}
++        others_kept(out)
++        assert out["complete"] is True and out["incomplete_reasons"] == []      # a scientific state does not make the record incomplete
++    # (c) a missing required input: an apparatus failure, never the scientific cause; the record is incomplete
++    one_missing = dict(T0_OK); one_missing[GRID[3]] = None
++    absent = {k: v for k, v in T0_OK.items() if k not in (GRID[3], GRID[7])}
++    for t0, missing, text in ((None, list(GRID), "missing required input: T0 skeleton-high survivor counts (not supplied)"),
++                              (one_missing, [GRID[3]], "missing required input: T0 skeleton-high survivor counts (1 of 25 levels missing)"),
++                              (absent, [GRID[3], GRID[7]], "missing required input: T0 skeleton-high survivor counts (2 of 25 levels missing)"),
++                              ({GRID[0]: 40}, list(GRID[1:]), "missing required input: T0 skeleton-high survivor counts (24 of 25 levels missing)")):
++        out, arm, key = _run(world, counts, t0=t0)
++        r = out["edge_cells"]["reference_t0"]
++        assert keys <= set(r) and (r["available"], r["state"], r["cause"], r["apparatus_failure"], r["missing_levels"]) == (False, "apparatus failure", None, text, missing)
++        assert (r["kappa_c_micro"], r["profile"], r["bracket_micro"], r["lower_unbracketed"]) == (None, None, None, None)
++        for side in F.SIDES:
++            c = out["edge_cells"][side]["median_minus_kappa_c_t0"]
++            assert c == {"observed": None, "observed_causes": [], "apparatus_failure": text,
++                         "draws": {"assessed": False, "status": "not assessed on the draws", "causes": [], "apparatus_failure": text}}
++            assert "reference unavailable" not in json.dumps(out["edge_cells"])  # nowhere coded as the scientific state
++        others_kept(out)
++        assert out["complete"] is False and out["incomplete_reasons"] == [text]
++    empty, _, _ = _run(world, np.zeros((S, L, L), dtype=np.int64), t0={k: 0 for k in GRID})      # two scientific causes at once: both are kept
+     assert empty["edge_cells"]["inside"]["median_minus_kappa_c_t0"]["observed_causes"] == ["reference unavailable", NO_EDGE]
++    empty2, _, _ = _run(world, np.zeros((S, L, L), dtype=np.int64), t0=None)   # an apparatus failure beside a scientific cause: each in its own field
++    c = empty2["edge_cells"]["inside"]["median_minus_kappa_c_t0"]
++    assert c["observed_causes"] == [NO_EDGE] and c["apparatus_failure"].startswith("missing required input") and empty2["complete"] is False
++    # (a) the reference, bracketed and lower-unbracketed
++    ok, _, _ = _run(world, counts)
++    r = ok["edge_cells"]["reference_t0"]
++    assert (r["available"], r["state"], r["kappa_c_micro"], r["bracket_micro"], r["lower_unbracketed"], r["profile"], r["missing_levels"]) == \
++        (True, "available", 1_100_000, [1_050_000, 1_100_000], False, "both criterion phases observed", [])
+     all_met, _, _ = _run(world, counts, t0={k: 40 for k in GRID})             # every level meets the criterion: κ̂_c is the lowest level, unbracketed below
+     r = all_met["edge_cells"]["reference_t0"]
+-    assert (r["available"], r["kappa_c_micro"], r["bracket_micro"], r["lower_unbracketed"]) == (True, GRID[0], None, True)
++    assert (r["available"], r["kappa_c_micro"], r["bracket_micro"], r["lower_unbracketed"], r["profile"]) == (True, GRID[0], None, True, "criterion met at all tested levels")
++    assert ok["complete"] and all_met["complete"]
++    for bad in ({1_525_000: 3}, {GRID[0]: 41}, {GRID[0]: -1}, [40] * 25, {GRID[0]: 40.0}):       # malformed counts raise: not a state of the record
++        assert _refused(_run, world, counts, t0=bad), bad
+ 
+ 
+ def test_the_comparator_unavailable(world, monkeypatch):
+@@ -504,13 +541,22 @@
+     for f in F.S_FIELDS: assert out["edges"][f]["draws"] == blocked and out["edges"][f]["observed_causes"] == [cu, NO_EDGE]
+     for y in ("P", "H"):
+         assert out["closure"]["fit"][y] == {"available": False, "causes": [cu], "lambda_star": None}
+-        assert out["fitted_levels"][y]["difference"]["range"] == {"available": False, "causes": [cu]}
++        # L2 round 1, D3: the missing closure label does not remove the evaluation's own draw state
++        assert out["fitted_levels"][y]["difference"]["range"] == {"available": False, "causes": [cu, "not resampled", NO_EDGE]}
++        assert out["fitted_levels"][y]["difference"]["observed_causes"] == [NO_EDGE, cu]
++    # an empty family is known without the map: its cause is kept beside the comparator's (constructed: no declared non-T0 family is empty)
++    arm_ta = world["arms"][("TA", "P")]
++    mixed = {"P": E.IndexFamily(np.zeros((L, L)), "TA", "P"), "H": world["families"]["TA"]["H"]}
++    om = F.fidelity_level(counts, arm_ta, 1_500_000, "realization", key, families=mixed, t0_survivors=T0_OK)
++    assert om["closure"]["fit"]["P"] == {"available": False, "causes": ["no eligible contour", cu], "lambda_star": None}
++    assert om["closure"]["fit"]["H"]["causes"] == [cu]
++    assert om["fitted_levels"]["P"]["difference"]["range"]["causes"] == ["no eligible contour", cu, "not resampled"]
++    assert om["fitted_levels"]["P"]["difference"]["observed_causes"] == ["no eligible contour", NO_EDGE, cu]
+     # Points 1 to 4 do not need the closure: assessed on every draw, defined where a draw has an edge
+     c = out["edge_cells"]["inside"]["cells"]["draws"]
+     assert c["assessed"] and 0 < c["defined"] < 1000
+     monkeypatch.undo()
+-    assert F.fidelity_level(counts, arm, 1_500_000, "realization", key, families=world["families"]["TA"], evaluation=E.evaluate_level(counts, world["families"]["TA"], key),
+-                            t0_survivors=T0_OK)["closure"]["record"]["available"] is True
++    assert F.fidelity_level(counts, arm, 1_500_000, "realization", key, families=world["families"]["TA"], t0_survivors=T0_OK)["closure"]["record"]["available"] is True
+ 
+ 
+ def test_a_closure_map_without_an_edge_blocks_the_edge_comparison_and_its_fit(world):
+@@ -523,8 +569,19 @@
+     for y in ("P", "H"):
+         assert out["closure"]["fit"][y] == {"available": False, "causes": [cg["cause"]], "lambda_star": None}
+         d = out["fitted_levels"][y]["difference"]
+-        assert d["observed"] is None and cg["cause"] in d["observed_causes"] and d["range"] == {"available": False, "causes": [cg["cause"]]}
++        dr = out["fitted_levels"][y]["lattice"]["draws"]                      # the range keeps the closure's cause and the evaluation's own draw state
++        own = [] if dr["lambda_star_range"] is not None else [dr["status"]] + ([dr["cause"]] if dr.get("cause") else [])
++        assert d["observed"] is None and cg["cause"] in d["observed_causes"] and d["range"] == {"available": False, "causes": [cg["cause"]] + own}
+     assert out["occupancy"]["whole"]["bias"]["draws"]["defined"] == 1000 and out["edge_cells"]["inside"]["cells"]["draws"]["defined"] == 1000      # Point 5 and Points 1 to 4 remain
++    # L2 round 1, D3: no closure label AND a resampled index with no compatible draw: both states are kept in the range's causes
++    two = np.zeros((S, L, L), dtype=np.int64); two[:20, 20:60, :] = TAIL; two[20:, 20:62, :] = TAIL      # two kinds of seed: the draws' edges differ
++    out2, arm, key = _run(world, two, level=GRID[0])
++    ev = E.evaluate_level(two, world["families"]["TA"], key)
++    assert ev["indices"]["P"]["resampled"] and ev["indices"]["P"]["n_C"] == 0 and ev["indices"]["P"]["lambda_star_range"] is None
++    for y in ("P", "H"):
++        lv = out2["fitted_levels"][y]
++        assert lv["lattice"]["draws"]["status"] == "no compatible resample" and lv["lattice"]["draws"]["resampled"] and lv["lattice"]["draws"]["compatible"] == 0
++        assert lv["difference"]["range"] == {"available": False, "causes": [out2["closure"]["geometry"]["cause"], "no compatible resample"]}
+ 
+ 
+ # ======================= coverage: skeleton and T0 (Point 8) =======================
+@@ -536,11 +593,17 @@
+     assert out["edge_cells"]["status"] == "not applicable" and "realization" in out["edge_cells"]["why"]
+     _check_level(out, counts, arm, 1_500_000, key, "skeleton")
+     fam = world["families"]["TA"]
+-    ev = E.evaluate_level(counts, fam, key)
+-    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "skeleton", key, families=fam, evaluation=ev, t0_survivors=T0_OK)
++    assert out["complete"] is True                                            # the skeleton needs no T0 counts
++    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "skeleton", key, families=fam, t0_survivors=T0_OK)
+     rkey = F.level_key(M, "TA", "P", 1_500_000, "realization")
+-    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "skeleton", rkey, families=fam, evaluation=E.evaluate_level(counts, fam, rkey))       # a realization key
+-    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "realization", key, families=fam, evaluation=ev)                                   # a skeleton key
++    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "skeleton", rkey, families=fam)                                      # a realization key
++    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "realization", key, families=fam, t0_survivors=T0_OK)                # a skeleton key
++    # the skeleton's evaluation is the placed evaluator's on the skeleton key: what part 2's skeleton_boundary reports
++    sb = X.skeleton_boundary(counts, fam, key)["evaluation"]
++    for y in ("P", "H"):
++        d = out["fitted_levels"][y]["lattice"]["draws"]
++        assert d["resampled"] == sb["indices"][y]["resampled"] and (not d["resampled"] or (d["n_C"], d["n_A"], d["n_I"], d["lambda_star_range"]) ==
++                                                                    (sb["indices"][y]["n_C"], sb["indices"][y]["n_A"], sb["indices"][y]["n_I"], sb["indices"][y]["lambda_star_range"]))
+ 
+ 
+ def test_t0_has_the_whole_lattice_only(world):
+@@ -568,43 +631,56 @@
+     assert int((e_flat == e_flat.max()).sum()) > 1 and flat["occupancy"]["whole"]["max_abs_cell"] == first      # a tie: the declared rule decides
+     ta_fam = world["families"]["TA"]
+     assert _refused(F.fidelity_level, counts, arm, 1_500_000, "realization", key, families=ta_fam)
+-    assert _refused(F.fidelity_level, counts, arm, 1_500_000, "realization", key, evaluation={})
++    assert F.fidelity_level(counts, arm, 1_500_000, "realization", key)["complete"] is True      # T0 needs no reference of itself
+     assert _refused(F.fidelity_level, counts, arm, 1_500_000, "realization", key, t0_survivors=T0_OK)
+ 
+ 
+-# ======================= the supplied evaluation record (reading 2) =======================
+-def test_an_evaluation_record_of_other_maps_or_another_stream_is_refused(ta):
+-    arm, fam, counts, level, key, ev = ta["arm"], ta["fam"], ta["counts"], ta["level"], ta["key"], ta["ev"]
+-    call = lambda e, c=counts, k=key: F.fidelity_level(c, arm, level, "realization", k, families=fam, evaluation=e, t0_survivors=T0_OK)
+-    assert _refused(call, None) and _refused(call, {}) and _refused(call, {"indices": {}})
+-
+-    def changed(fn):
+-        e = copy.deepcopy(ev); fn(e); return e
+-    cases = {
+-        "another key": lambda e: e.__setitem__("stream_key", [M, 1, 0, 1_450_000]),
+-        "constructed resamples": lambda e: e.__setitem__("declared_stream", False),
+-        "another role": lambda e: e.__setitem__("stream_role", 5),
+-        "point region": lambda e: e["point"].__setitem__("region_cells", e["point"]["region_cells"] + 1),
+-        "point label": lambda e: e["point"]["indices"]["P"].__setitem__("lambda_star", e["point"]["indices"]["P"]["lambda_star"] + 1e-9),
+-        "index order": lambda e: e.__setitem__("indices", {"H": e["indices"]["H"], "P": e["indices"]["P"]}),
+-        "typed count": lambda e: (e["indices"]["P"].__setitem__("n_C", 999), e["indices"]["P"].__setitem__("n_A", 1)),
+-        "a draw retyped": lambda e: e["indices"]["H"]["types"].__setitem__(0, "A"),
+-        "range": lambda e: e["indices"]["P"]["lambda_star_range"].__setitem__(1, e["indices"]["P"]["lambda_star_range"][1] + 1e-9),
+-        "range dropped": lambda e: e["indices"]["P"].__setitem__("lambda_star_range", None),
+-        "level index": lambda e: e["indices"]["H"]["level_index"].__setitem__(3, len(fam["H"])),
+-        "result": lambda e: e["indices"]["P"].__setitem__("result", "adverse"),
+-        "resampled flag": lambda e: e["indices"]["P"].__setitem__("resampled", False),
+-        "draws missing": lambda e: e["indices"]["P"].pop("types"),
+-    }
+-    for name, fn in cases.items(): assert _refused(call, changed(fn)), name
+-    other = counts.copy(); other[0, 0, 0] = (other[0, 0, 0] + 500) % 1001      # other maps: the record's point is not theirs
+-    if not F._same(E.evaluate_map(other, ONES, fam), ev["point"]): assert _refused(call, ev, other)
+-    shifted = np.roll(counts, 7, axis=1)
+-    assert _refused(call, ev, shifted)
+-    key2 = F.level_key(M + 1, "TA", "P", level, "realization")                 # the same maps on another panel's stream
+-    assert _refused(call, ev, counts, key2)
+-    assert F._same(call(copy.deepcopy(ev)), ta["out"])                        # an equal copy is accepted and gives the same record
+-    assert F._same(ev, copy.deepcopy(ev)) and not F._same(ev, changed(cases["a draw retyped"]))
++# ======================= the evaluation is recomputed, never accepted (reading 2; L2 round 1, D1) =======================
++def test_the_evaluation_is_the_placed_evaluators_on_these_maps_and_this_key(ta):
++    arm, fam, counts, level, key, ev, out = ta["arm"], ta["fam"], ta["counts"], ta["level"], ta["key"], ta["ev"], ta["out"]
++
++    def draws(o, y): d = o["fitted_levels"][y]["lattice"]["draws"]; return (d["resampled"], d["n_C"], d["n_A"], d["n_I"], d["lambda_star_range"])
++
++    def placed(e, y): i = e["indices"][y]; return (i["resampled"], i["n_C"], i["n_A"], i["n_I"], i["lambda_star_range"])
++    for y in ("P", "H"):
++        assert draws(out, y) == placed(ev, y) and out["fitted_levels"][y]["lattice"]["result"] == ev["indices"][y]["result"]
++    # no evaluation record can be supplied at all: there is no such argument
++    with pytest.raises(TypeError): F.fidelity_level(counts, arm, level, "realization", key, families=fam, evaluation=ev, t0_survivors=T0_OK)
++    # L2's equal-point different-panel case: the same seed maps in another order have the same sum and the same point, and
++    # other draws. The seeds are made unlike (half of them thinned) so that the compatible ranges differ with the order.
++    mixed = counts.copy(); mixed[:20] = (mixed[:20] * 0.6).astype(np.int64)
++    perm = mixed[::-1].copy()
++    key3 = F.level_key(M + 1, "TA", "P", level, "realization")                 # another panel's stream on the same maps
++    ev_a, ev_b, ev_c = E.evaluate_level(mixed, fam, key), E.evaluate_level(perm, fam, key), E.evaluate_level(mixed, fam, key3)
++    assert F._same(ev_b["point"], ev_a["point"]) and F._same(ev_c["point"], ev_a["point"])
++    for y in ("P", "H"): assert placed(ev_b, y) != placed(ev_a, y) and placed(ev_c, y) != placed(ev_a, y) and placed(ev_b, y) != placed(ev_c, y)
++    out_b = F.fidelity_level(perm, arm, level, "realization", key, families=fam, t0_survivors=T0_OK)
++    out_c = F.fidelity_level(mixed, arm, level, "realization", key3, families=fam, t0_survivors=T0_OK)
++    for y in ("P", "H"):                                                      # the record follows the panel and the key it is given
++        assert draws(out_b, y) == placed(ev_b, y) and draws(out_c, y) == placed(ev_c, y)
++        clo = out_b["fitted_levels"][y]["closure_lambda_star"]
++        assert (out_b["fitted_levels"][y]["difference"]["range"]["low"], out_b["fitted_levels"][y]["difference"]["range"]["high"]) == \
++            (ev_b["indices"][y]["lambda_star_range"][0] - clo, ev_b["indices"][y]["lambda_star_range"][1] - clo)
++    assert out_b["counts_sha256"] != out_c["counts_sha256"] and out_c["stream_key"] == list(key3)
++    assert out_b["edge_cells"]["inside"]["cells"]["observed"] == out_c["edge_cells"]["inside"]["cells"]["observed"]       # the observed map is the same
++    assert out_b["edge_cells"]["inside"]["cells"]["draws"] != out_c["edge_cells"]["inside"]["cells"]["draws"]             # its draws are not
++
++
++def test_every_scalar_is_attempted_exactly_once_on_every_draw():
++    d = F._Draws(); d.start("a")
++    for r in range(1000): (d.put if r % 3 else d.miss)("a", r, 1.5 if r % 3 else "why")
++    rec = d.record("a")
++    assert (rec["attempts"], rec["defined"], rec["undefined_causes"]) == (1000, 666, {"why": 334}) and _refused(d.start, "a")
++    for again in (lambda: d.put("a", 5, 2.0), lambda: d.miss("a", 5, "why"), lambda: d.put("a", 0, 2.0), lambda: d.miss("a", 0, "x")): assert _refused(again)
++    e = F._Draws(); e.start("b")
++    for r in range(999): e.put("b", r, 0.0)
++    assert _refused(e.record, "b")                                            # one draw unattempted: no record
++    assert _refused(e.put, "b", 1000, 0.0) and _refused(e.put, "b", -1, 0.0) and _refused(e.put, "b", 999, float("nan")) and _refused(e.put, "b", np.int64(999), 0.0)
++    e.put("b", 999, 0.0); assert e.record("b")["defined"] == 1000
++    f = F._Draws(); f.start("c")
++    for r in range(1000): f.miss("c", r, "why")
++    f.attempted["c"][7] = False                                               # the counts still add to 1,000: the per-draw flags are what refuse
++    assert sum(f.causes["c"].values()) == 1000 and _refused(f.record, "c")
+ 
+ 
+ def test_fitted_level_item_keeps_point_draws_and_status_apart():
+@@ -627,6 +703,7 @@
+     d = F.fitted_level_item(within, unstable)                                 # an unstable final label beside compatible draws and a point λ*
+     assert (d["point"]["lambda_star"], d["point"]["delta"], d["cause"], d["draws"]["compatible"]) == (0.375, 0.5, "unstable edge", 600)
+     assert "not a percentile range" in d["draws"]["range_note"] and "least_S_examined" not in d["point"]
++    assert _refused(F.fitted_level_item, None, {"result": "adverse", "resampled": True, "n_C": 0, "n_A": 960}) and _refused(F.fitted_level_item, None, {"result": "x", "resampled": 1})
+     assert _refused(F.fitted_level_item, None, {}) and _refused(F.fitted_level_item, {}, not_resampled) and _refused(F.fitted_level_item, None, None)
+ 
+ 
+@@ -663,8 +740,7 @@
+     arm, fam = world["arms"][("TA", "P")], world["families"]["TA"]
+     counts = np.zeros((S, L, L), dtype=np.int64); counts[:, 10:16, 10:16] = TAIL
+     key = F.level_key(M, "TA", "P", 1_500_000, "realization")
+-    ev = E.evaluate_level(counts, fam, key)
+-    ok = dict(families=fam, evaluation=ev, t0_survivors=T0_OK)
++    ok = dict(families=fam, t0_survivors=T0_OK)
+     call = lambda c=counts, a=arm, lv=1_500_000, o="realization", k=key, **kw: F.fidelity_level(c, a, lv, o, k, **{**ok, **kw})
+     assert call()["record"] == "F9FidelityLevel"
+     for bad in (counts.astype(np.float64), counts[:39], counts - 1, counts + TAIL, counts.astype(np.uint64) + np.uint64(2 ** 63)): assert _refused(call, bad)
+@@ -674,7 +750,7 @@
+     assert _refused(call, families=None) and _refused(call, families={"P": fam["P"]}) and _refused(call, families={"H": fam["H"], "P": fam["P"]})
+     assert _refused(call, families=world["families"]["TB"]) and _refused(call, families={"P": fam["P"], "H": fam["P"]})
+     assert _refused(call, t0_survivors={1_525_000: 3}) and _refused(call, t0_survivors={GRID[0]: 41}) and _refused(call, t0_survivors=[40] * 25)
+-    assert call(t0_survivors={GRID[0]: 40})["edge_cells"]["reference_t0"]["reference_cause"].startswith("apparatus unevaluable")      # a missing T0 level: no reference
++    assert call(t0_survivors={GRID[0]: 40})["complete"] is False              # a missing T0 level is not malformed: the record is made and marked incomplete
+ 
+ 
+ def test_the_record_is_repeatable_and_leaves_its_inputs_and_the_scored_path_alone(world):
+@@ -683,11 +759,12 @@
+     key = F.level_key(M, "TA", "P", 1_500_000, "realization")
+     before = (counts.tobytes(), arm.lam.tobytes(), C.F9_THETA_MICRO, C.F9_EPSILON_MICRO, E.resample_multiplicities(key).tobytes())
+     scored = E.evaluate_level(counts, fam, key)
+-    a = F.fidelity_level(counts, arm, 1_500_000, "realization", key, families=fam, evaluation=scored, t0_survivors=dict(T0_OK))
+-    b = F.fidelity_level(counts, arm, 1_500_000, "realization", key, families=fam, evaluation=copy.deepcopy(scored), t0_survivors=dict(T0_OK))
++    a = F.fidelity_level(counts, arm, 1_500_000, "realization", key, families=fam, t0_survivors=dict(T0_OK))
++    b = F.fidelity_level(counts, arm, 1_500_000, "realization", key, families=fam, t0_survivors=dict(T0_OK))
+     assert F._same(a, b)
+     assert before == (counts.tobytes(), arm.lam.tobytes(), C.F9_THETA_MICRO, C.F9_EPSILON_MICRO, E.resample_multiplicities(key).tobytes())
+     assert F._same(E.evaluate_level(counts, fam, key), scored)                # the scored record is the same after the reports were made
++    assert a["complete"] is True and a["incomplete_reasons"] == [] and "§5.9" in a["complete_note"]
+     for k in ("kind", "interpretation_sha256", "declaration_sha256", "caution", "range_note", "index_sha256", "identity_record_sha256", "stream_key"): assert k in a
+     assert a["counts_sha256"] == hashlib.sha256(counts.tobytes()).hexdigest() and a["bindings"]["contract"] == C.F9_CONTRACT_SHA256
+     assert a["bindings"]["evaluator_declaration"] == E.EVALUATOR_DECLARATION_SHA256_LITERAL and a["bindings"]["fields"]["m"] == list(F.M_FIELDS)
