@@ -1,0 +1,6 @@
+python 3.13.18 numpy 2.5.3 platform linux
+native: longdouble is float128 | same as float64: False
+native branch: test passed
+stand-in: longdouble is float64 | same as float64: True
+float64 branch: test passed
+round-3 expectation under the stand-in: refused = False

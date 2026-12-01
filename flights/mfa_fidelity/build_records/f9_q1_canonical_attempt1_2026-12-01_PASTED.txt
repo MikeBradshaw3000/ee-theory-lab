@@ -1,0 +1,82 @@
+PROVENANCE: console output of place_f9_q1_v1.ps1 on the canonical machine, pasted by Mike to L1 on 2026-12-01 as a text
+attachment (SHA-256 of the attachment as uploaded: 32ef8a3e473a1dff2fd1403891b56d331117426b7c889822902539b92d427650, 8012 bytes, CRLF). Reproduced below with the
+carriage returns removed and nothing else changed. The record file the script wrote stays on Mike's machine.
+-----
+PS C:\Users\vkz244\EE_Theory_Lab\ee-theory-lab> cd C:\Users\vkz244\EE_Theory_Lab\ee-theory-lab; Move-Item -Force "$env:USERPROFILE\Downloads\place_f9_q1_v1.ps1.txt" "$env:USERPROFILE\Downloads\place_f9_q1_v1.ps1"; Unblock-File "$env:USERPROFILE\Downloads\place_f9_q1_v1.ps1"; & "$env:USERPROFILE\Downloads\place_f9_q1_v1.ps1"
+running the nine Flight 9 module test files in the canonical environment (35 to 55 minutes, no output until it ends; leave this window open) ...
+placed 36 OK / 0 mismatches (expected 36 / 0)
+python: Python 3.14.4
+module exit code 1 after 35.1 min
+last line: ================= 1 failed, 351 passed in 2101.49s (0:35:01) ==================
+stderr bytes: 0
+tests/test_f9_q1.py::test_continuous_refuses_input_that_is_not_float64 FAILED
+FAILED tests/test_f9_q1.py::test_continuous_refuses_input_that_is_not_float64
+================= 1 failed, 351 passed in 2101.49s (0:35:01) ==================
+tests/test_f9_m6c.py::test_threshold_fidelity_report_is_the_placed_record_per_arm PASSED
+tests/test_f9_m6c.py::test_malformed_inputs_raise_and_are_not_unavailable_states PASSED
+tests/test_f9_m6c.py::test_the_record_is_repeatable_and_leaves_its_inputs_and_the_scored_path_alone PASSED
+tests/test_f9_m6c.py::test_the_module_imports_what_it_declares_and_no_placed_module_names_it PASSED
+tests/test_f9_m6c.py::test_everything_placed_before_m6c_is_byte_unchanged PASSED
+tests/test_f9_q1.py::test_declaration_registered_values_and_independence PASSED
+tests/test_f9_q1.py::test_bands_at_their_endpoints PASSED
+tests/test_f9_q1.py::test_clipped_normal_mean PASSED
+tests/test_f9_q1.py::test_box_sum_is_the_declared_accumulation PASSED
+tests/test_f9_q1.py::test_the_region_of_a_population_map PASSED
+tests/test_f9_q1.py::test_bond_count_and_step_four PASSED
+tests/test_f9_q1.py::test_quantile_by_the_declared_rule PASSED
+tests/test_f9_q1.py::test_nearest_distances_against_a_double_loop PASSED
+tests/test_f9_q1.py::test_S_and_its_terms_agree_with_the_placed_evaluator_and_with_slow_code PASSED
+tests/test_f9_q1.py::test_l2s_displaced_loop_of_class_21 PASSED
+tests/test_f9_q1.py::test_the_strip_fixture_gives_the_contracts_certified_values PASSED
+tests/test_f9_q1.py::test_translations_and_agreement_with_the_unpruned_evaluator PASSED
+tests/test_f9_q1.py::test_a_tie_keeps_the_lowest_level_and_every_contour_is_examined PASSED
+tests/test_f9_q1.py::test_states_by_the_order_of_section_7 PASSED
+tests/test_f9_q1.py::test_certification_is_repeatable_and_leaves_its_inputs_alone PASSED
+tests/test_f9_q1.py::test_sample_geometry_is_the_evaluators_region PASSED
+tests/test_f9_q1.py::test_reference_state_by_the_order_of_section_7 PASSED
+tests/test_f9_q1.py::test_reference_state_against_the_placed_evaluator_on_samples PASSED
+tests/test_f9_q1.py::test_continuous_l2_witness_is_accepted_and_has_no_region PASSED
+tests/test_f9_q1.py::test_continuous_rounding_to_thousandths_is_detected_in_either_form PASSED
+tests/test_f9_q1.py::test_continuous_region_is_the_declared_accumulation PASSED
+tests/test_f9_q1.py::test_continuous_uses_every_seed_map PASSED
+tests/test_f9_q1.py::test_continuous_averaging_is_periodic PASSED
+tests/test_f9_q1.py::test_continuous_tie_in_the_computed_array_is_in PASSED
+tests/test_f9_q1.py::test_continuous_refuses_wrong_dimensions PASSED
+tests/test_f9_q1.py::test_continuous_refuses_wrong_seed_count PASSED
+tests/test_f9_q1.py::test_continuous_refuses_wrong_lattice_size PASSED
+tests/test_f9_q1.py::test_continuous_refuses_nan_and_infinity PASSED
+tests/test_f9_q1.py::test_continuous_refuses_values_outside_the_unit_interval PASSED
+tests/test_f9_q1.py::test_continuous_refuses_input_that_is_not_float64 FAILED
+tests/test_f9_q1.py::test_continuous_refuses_masked_arrays_and_every_other_subclass PASSED
+tests/test_f9_q1.py::test_continuous_fixed_point_conversion_is_detected PASSED
+tests/test_f9_q1.py::test_continuous_result_does_not_depend_on_memory_layout PASSED
+tests/test_f9_q1.py::test_continuous_and_integer_samples_agree_away_from_theta PASSED
+tests/test_f9_q1.py::test_reference_state_on_every_triple_summing_to_1000 PASSED
+tests/test_f9_q1.py::test_everything_placed_before_q1_is_byte_unchanged_and_names_no_certifier PASSED
+
+================================== FAILURES ===================================
+______________ test_continuous_refuses_input_that_is_not_float64 ______________
+
+    def test_continuous_refuses_input_that_is_not_float64():
+        ok = np.full((S, L, L), 0.3)
+        counts = np.zeros((S, L, L), dtype=np.int64); counts[:, 20:60, :] = TAIL
+        for bad in (counts, counts.astype(np.int32), counts.astype(np.uint16), (counts > 0), np.zeros((S, L, L), dtype=np.int64), np.ones((S, L, L), dtype=np.int64),
+                    ok.astype(np.float32), ok.astype(np.longdouble), ok.astype(np.complex128), ok.astype(object), ok.tolist(), None, "sample",
+>                   K.IntegerMap(counts.sum(axis=0), S * TAIL)): assert _refused(K.continuous_sample_geometry, bad)
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   assert False
+E                    +  where False = _refused(<function continuous_sample_geometry at 0x000002BDB91F2140>, array([[[0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        ...,\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3]],\n\n       [[0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        ...,\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3]],\n\n       [[0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        ...,\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3]],\n\n       ...,\n\n       [[0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        ...,\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3]],\n\n       [[0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        ...,\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3]],\n\n       [[0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        ...,\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3],\n        [0.3, 0.3, 0.3, ..., 0.3, 0.3, 0.3]]],\n      shape=(40, 100, 100), dtype=float64))
+E                    +    where <function continuous_sample_geometry at 0x000002BDB91F2140> = K.continuous_sample_geometry
+
+tests\test_f9_q1.py:589: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_f9_q1.py::test_continuous_refuses_input_that_is_not_float64
+================= 1 failed, 351 passed in 2101.49s (0:35:01) ==================
+the canonical run did not pass; files are placed but NOTHING IS STAGED
+At C:\Users\vkz244\Downloads\place_f9_q1_v1.ps1:104 char:3
++   throw "the canonical run did not pass; files are placed but NOTHING ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (the canonical r...THING IS STAGED:String) [], RuntimeException
+    + FullyQualifiedErrorId : the canonical run did not pass; files are placed but NOTHING IS STAGED
+
+PS C:\Users\vkz244\EE_Theory_Lab\ee-theory-lab>

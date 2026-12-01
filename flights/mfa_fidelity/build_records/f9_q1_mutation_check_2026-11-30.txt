@@ -1,0 +1,38 @@
+certification.py 9f013f4926edde9b1b2ae741986fe33674932ad3a2302256f7360391538ca928
+CAUGHT  clipped mean: the density term with the wrong sign   [-k clipped_normal]   1 failed, 18 deselected in 0.28s
+CAUGHT  clipped mean: the mass above 1 dropped   [-k clipped_normal]   1 failed, 18 deselected in 0.29s
+CAUGHT  clipped mean: a and b exchanged   [-k clipped_normal]   1 failed, 18 deselected in 0.22s
+CAUGHT  3x3 sum over two rows only   [-k box_sum]   1 failed, 18 deselected in 0.23s
+CAUGHT  float region excludes a tie   [-k region_of]   1 failed, 18 deselected in 0.23s
+CAUGHT  integer region excludes a tie   [-k region_of]   1 failed, 18 deselected in 0.36s
+CAUGHT  near-theta count always zero   [-k region_of]   1 failed, 18 deselected in 0.22s
+CAUGHT  bonds counted along one axis   [-k bond_count]   1 failed, 18 deselected in 0.24s
+CAUGHT  step 4: 100 cells is not enough   [-k bond_count]   1 failed, 18 deselected in 0.34s
+CAUGHT  step 4: 40 bonds is not enough   [-k bond_count]   1 failed, 18 deselected in 0.35s
+CAUGHT  step 4: the complement is not checked   [-k bond_count or states_by]   1 failed, 17 deselected in 0.35s
+CAUGHT  the 0.90 quantile   [-k quantile]   1 failed, 18 deselected in 0.27s
+CAUGHT  quantile interpolation weight   [-k quantile]   1 failed, 18 deselected in 0.27s
+CAUGHT  distances not wrapped on the torus   [-k nearest_distances]   1 failed, 18 deselected in 0.31s
+CAUGHT  the reverse distances not halved   [-k nearest_distances]   1 failed, 18 deselected in 0.39s
+CAUGHT  a 40-bond component is not resolved   [-k strip_fixture]   1 failed, 18 deselected in 0.47s
+CAUGHT  a component's term is the global term   [-k strip_fixture or displaced_loop]   1 failed, 17 deselected in 0.87s
+CAUGHT  S without the second side's component terms   [-k strip_fixture]   1 failed, 18 deselected in 0.46s
+CAUGHT  S without the first side's component terms   [-k displaced_loop or S_and]   1 failed, 1 passed, 15 deselected in 0.45s
+CAUGHT  S without the second global term   [-k S_and]   1 failed, 1 passed, 16 deselected in 1.15s
+CAUGHT  a tie keeps the highest level   [-k tie_keeps]   1 failed, 18 deselected in 0.24s
+CAUGHT  only the first contour is examined   [-k tie_keeps]   1 failed, 18 deselected in 0.30s
+CAUGHT  the minimum stops at the first contour within epsilon   [-k translations]   1 failed, 18 deselected in 29.67s
+CAUGHT  delta = epsilon is not within   [-k tie_keeps]   1 failed, 18 deselected in 0.23s
+CAUGHT  the map's state before the empty family   [-k states_by]   1 failed, 18 deselected in 9.16s
+CAUGHT  band endpoints never included   [-k bands_at]   1 failed, 18 deselected in 0.23s
+CAUGHT  band upper endpoints always included   [-k bands_at]   1 failed, 18 deselected in 0.25s
+CAUGHT  reference: 50 invalid draws is unstable   [-k reference_state_by]   1 failed, 18 deselected in 0.23s
+CAUGHT  reference: 950 compatible is not enough   [-k reference_state_by]   1 failed, 18 deselected in 0.23s
+CAUGHT  reference: 950 adverse is not enough   [-k reference_state_by]   1 failed, 18 deselected in 0.23s
+CAUGHT  reference: the unstable-edge state dropped   [-k reference_state_by]   1 failed, 18 deselected in 0.26s
+CAUGHT  reference: the sample's state before the empty family   [-k reference_state_by]   1 failed, 18 deselected in 0.23s
+CAUGHT  reference: L3 and L4 exchanged   [-k reference_state_by]   1 failed, 18 deselected in 0.27s
+CAUGHT  sample geometry from the first seed map only   [-k sample_geometry]   1 failed, 18 deselected in 11.78s
+CAUGHT  the label of the level above   [-k translations]   1 failed, 18 deselected in 26.21s
+35 of 35 caught
+certification.py restored 9f013f4926edde9b1b2ae741986fe33674932ad3a2302256f7360391538ca928

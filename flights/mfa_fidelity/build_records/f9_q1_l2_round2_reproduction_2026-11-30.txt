@@ -1,0 +1,24 @@
+== on the round-2 bytes (certification.py 687fa7bd33d5caca5dee1aca67268af2f197059749625d9715267c815009e0f7) ==
+3.13.18 2.5.3
+-2.0 True float64 0.1 0.1
+masked: {'region_cells': 0, 'complement_cells': 10000, 'bonds': 0, 'cells_within_1e-9_of_theta': 0}
+raw refused: a continuous sample is occupancies in [0, 1]
+1.5 True float64 0.1 0.1
+masked: {'region_cells': 0, 'complement_cells': 10000, 'bonds': 0, 'cells_within_1e-9_of_theta': 0}
+raw refused: a continuous sample is occupancies in [0, 1]
+section 5.1 witness, submitted source: {'region_cells': 0, 'complement_cells': 10000, 'bonds': 0, 'cells_within_1e-9_of_theta': 3800}
+population_region masked refused: a population map is a float64 (L, L) array of probabilities, or an IntegerMap
+sample_geometry masked refused: a sample is (n_seeds, L, L) integer tail counts
+IntegerMap masked refused: an integer population map is an (L, L) integer array of counts between 0 and its units
+== on the round-3 bytes (certification.py 6a09ccb4cf80391740198dc371537186f3d0289c90bd35338099164c552843a4) ==
+3.13.18 2.5.3
+-2.0 True float64 0.1 0.1
+masked refused: a continuous sample is a plain float64 numpy array (no subclass, no masked array); tail counts go to sample_geometry
+raw refused: a continuous sample is occupancies in [0, 1]
+1.5 True float64 0.1 0.1
+masked refused: a continuous sample is a plain float64 numpy array (no subclass, no masked array); tail counts go to sample_geometry
+raw refused: a continuous sample is occupancies in [0, 1]
+section 5.1 witness, submitted source: {'region_cells': 0, 'complement_cells': 10000, 'bonds': 0, 'cells_within_1e-9_of_theta': 3800}
+population_region masked refused: a population map is a float64 (L, L) array of probabilities, or an IntegerMap
+sample_geometry masked refused: a sample is (n_seeds, L, L) integer tail counts
+IntegerMap masked refused: an integer population map is an (L, L) integer array of counts between 0 and its units

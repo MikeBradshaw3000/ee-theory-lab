@@ -1,0 +1,58 @@
+--- a/mfa_instrument/f9/certification.py
++++ b/mfa_instrument/f9/certification.py
+@@ -90,8 +90,9 @@
+      evaluator output for comparison is the harness's, by the placed outcome module's table. The
+      rule is the same for both representations of a sample; it reads cell and bond counts only.
+   8. The continuous sample. `continuous_sample_geometry(maps)` takes the 40 seed maps of §6.2's
+-     generator as generated, X_s = clip(μ⁰ + σ·Z_s, 0, 1) (contract line 312): a float64 numpy array
+-     of shape (40, L, L), every value finite and in [0, 1]. Nothing is rounded, scaled or converted
++     generator as generated, X_s = clip(μ⁰ + σ·Z_s, 0, 1) (contract line 312): a plain float64 numpy
++     array (`numpy.ndarray` itself, no subclass) of shape (40, L, L), every value finite and in
++     [0, 1]. Nothing is rounded, scaled or converted
+      to counts. X_s stands where A(W = 1)/1,000 stands in §5.5 step 1 (line 207). Seed aggregation:
+      all 40 maps are added in index order s = 0, 1, …, 39 into a float64 (L, L) accumulator that
+      starts at zero, and the sum is divided by 40.0 (step 1's p̄). Spatial averaging and the
+@@ -100,9 +101,11 @@
+      no tolerance (step 2, line 208). Cells are counted on each side and bonds are counted without
+      the tracing (steps 3 and 4, lines 209 and 210), which is what row 15 asks the certifying code to
+      recompute from the sample (line 370). The record also carries the number of cells within 1e-9
+-     of θ, a diagnostic that gates nothing. Anything else is refused: an input that is not a float64
+-     numpy array (integers included), a wrong number of dimensions, seed count or lattice size, a
+-     NaN or an infinity, or any value outside [0, 1] (a count-scaled array included).
++     of θ, a diagnostic that gates nothing. Anything else is refused: an input that is not a plain
++     float64 numpy array (integers included; every array subclass included, a masked array among
++     them, so that the values checked are the values summed: L2 round 2, R2-D1), a wrong number of
++     dimensions, seed count or lattice size, a NaN or an infinity, or any value outside [0, 1] (a
++     count-scaled array included).
+      `sample_geometry` is unchanged, exact, and refuses floats. The two entries agree on samples
+      whose values are multiples of 1/1,000 wherever no exact 3×3 mean is at θ; where one is at or
+      within rounding of θ the continuous entry is decided by rounding, as declaration 6 says. (Forty
+@@ -158,11 +161,11 @@
+     ("epsilon", EPSILON), ("theta", THETA), ("component_min_bonds", M_BONDS), ("bands", BANDS),
+     ("level_order", "L2 empty family; L3 no edge; L4 under-resolved; otherwise Delta*"),
+     ("reference_state", "L2; L3; L4; L5 n_I > 50; n_C >= 950 compatible; n_A >= 950 adverse; otherwise unresolved (finite resolution)"),
+-    ("continuous_sample", "float64 (n_seeds, L, L) in [0, 1], unrounded; seed maps added in index order from zero, / 40.0; then float_region; cells and bonds counted"),
++    ("continuous_sample", "plain float64 ndarray, no subclass, (n_seeds, L, L) in [0, 1], unrounded; seed maps added in index order from zero, / 40.0; then float_region; cells and bonds counted"),
+     ("integer_sample", "integer (n_seeds, L, L) tail counts in [0, tail]; summed over seeds; integer_region with units n_seeds * tail"),
+     ("kind", KIND),
+ )
+-CERTIFICATION_DECLARATION_SHA256_LITERAL = "be215c3fbde7bdae7dc9abf851842ac15c83039970b12077e45361a4c4995f45"
++CERTIFICATION_DECLARATION_SHA256_LITERAL = "a46333aa7e08e2f226a01c128892c55100992fd6e15348af6fb4825955e77825"
+ 
+ 
+ class F9CertificationError(F9ConfigError):
+@@ -369,9 +372,11 @@
+ # ======================= §6.2 row 15, condition (3): the reference state of a sample =======================
+ def continuous_sample_geometry(maps: np.ndarray) -> Dict[str, int]:
+     """The region at θ of a sample as §6.2's generator makes it (declaration 8): 40 float64 seed maps of occupancies
+-    in [0, 1], unrounded. Not an entry for tail counts: integers and count-scaled values are refused."""
+-    if not isinstance(maps, np.ndarray) or maps.dtype != np.float64:
+-        raise F9CertificationError("a continuous sample is a float64 numpy array; tail counts go to sample_geometry")
++    in [0, 1], unrounded. Not an entry for tail counts: integers and count-scaled values are refused. The input is
++    `numpy.ndarray` itself: a subclass (a masked array is one) can answer the checks below from other values than
++    the ones the sum reads, and is refused."""
++    if type(maps) is not np.ndarray or maps.dtype != np.float64:
++        raise F9CertificationError("a continuous sample is a plain float64 numpy array (no subclass, no masked array); tail counts go to sample_geometry")
+     if maps.ndim != 3 or maps.shape != (C.F9_N_SEEDS, C.F9_GRID, C.F9_GRID):
+         raise F9CertificationError("a continuous sample is (n_seeds, L, L)")
+     if not bool(np.all(np.isfinite(maps))): raise F9CertificationError("a continuous sample is finite")

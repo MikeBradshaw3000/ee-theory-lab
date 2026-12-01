@@ -1,0 +1,9 @@
+3.13.18 2.5.3
+a(c) 0.13007319401860085 dist 0.06992680598139916
+law True min 0.0999805 max 0.1996195 zmin -0.6003900000000001 zmax 1.39239
+F9CertificationError: a sample is (n_seeds, L, L) integer tail counts
+{'region_cells': 3800, 'complement_cells': 6200, 'bonds': 200}
+float {'record': 'F9CertifiedLevel', 'kind': 'qualification apparatus; never scored', 'exact_map': False, 'region_cells': 0, 'complement_cells': 10000, 'bonds': 0, 'component_sizes': None, 'cells_within_1e-9_of_theta': 4800, 'informative': False, 'cause': 'no edge at θ', 'epsilon': 2.0, 'indices': {'Y': {'family_size': 1, 'state': 'not informative', 'cause': 'no edge at θ', 'delta': None, 'within_epsilon': None, 'band': None}}, 'declaration_sha256': '92f5a289322ec3ec7c49f2e559f1b597d91ad16bdaaaccc41d73029969097420'}
+exact {'record': 'F9CertifiedLevel', 'kind': 'qualification apparatus; never scored', 'exact_map': True, 'region_cells': 4800, 'complement_cells': 5200, 'bonds': 200, 'component_sizes': [100, 100], 'cells_within_1e-9_of_theta': 0, 'informative': True, 'cause': None, 'epsilon': 2.0, 'indices': {'Y': {'family_size': 1, 'examined': 1, 'state': 'certified', 'cause': None, 'delta': 0.0, 'within_epsilon': True, 'band': '0', 'level_index': 0, 'level': 1.0, 'label': None, 'global_map': 0.0, 'global_contour': 0.0, 'components_map': [[100, 0.0], [100, 0.0]], 'components_contour': [[100, 0.0], [100, 0.0]], 'contour_bonds': 200, 'contour_component_sizes': [100, 100]}}, 'declaration_sha256': '92f5a289322ec3ec7c49f2e559f1b597d91ad16bdaaaccc41d73029969097420'}
+0.19999999999999996
+0.0

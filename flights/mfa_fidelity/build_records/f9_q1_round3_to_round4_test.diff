@@ -1,0 +1,19 @@
+--- a/tests/test_f9_q1.py
++++ b/tests/test_f9_q1.py
+@@ -585,8 +585,15 @@
+     ok = np.full((S, L, L), 0.3)
+     counts = np.zeros((S, L, L), dtype=np.int64); counts[:, 20:60, :] = TAIL
+     for bad in (counts, counts.astype(np.int32), counts.astype(np.uint16), (counts > 0), np.zeros((S, L, L), dtype=np.int64), np.ones((S, L, L), dtype=np.int64),
+-                ok.astype(np.float32), ok.astype(np.longdouble), ok.astype(np.complex128), ok.astype(object), ok.tolist(), None, "sample",
++                ok.astype(np.float32), ok.astype(np.float16), ok.astype(np.complex128), ok.astype(object), ok.tolist(), None, "sample",
+                 K.IntegerMap(counts.sum(axis=0), S * TAIL)): assert _refused(K.continuous_sample_geometry, bad)
++    # numpy's longdouble is the platform's C long double: a wider type on Linux, float64 itself on Windows (the first
++    # canonical run, 2026-12-01, failed on a line that expected a refusal on every platform). Where it is another type it
++    # is refused; where it is float64 the array is a plain float64 sample and is accepted like any other.
++    wide = ok.astype(np.longdouble)
++    if wide.dtype == np.float64: assert K.continuous_sample_geometry(wide) == K.continuous_sample_geometry(ok)
++    else: assert _refused(K.continuous_sample_geometry, wide)
++    assert K.continuous_sample_geometry(ok.astype(np.double)) == K.continuous_sample_geometry(ok)       # C double is float64 everywhere
+     assert K.sample_geometry(counts)["region_cells"] == 4200                    # the same counts through their own entry: unchanged
+ 
+ 

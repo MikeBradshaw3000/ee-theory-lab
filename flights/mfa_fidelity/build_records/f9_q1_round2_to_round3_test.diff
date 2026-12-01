@@ -1,0 +1,75 @@
+--- a/tests/test_f9_q1.py
++++ b/tests/test_f9_q1.py
+@@ -454,8 +454,9 @@
+ 
+ 
+ def test_continuous_rounding_to_thousandths_is_detected_in_either_form():
+-    """A sample that any conversion to multiples of 1/1,000 moves across θ by a margin far above rounding, whether the
+-    conversion goes through integer counts or stays in floats: rows of the stripe hold 0.2006, 0.1996, 0.1996 in turn,
++    """A sample that rounding to the nearest multiple of 1/1,000 moves across θ by a margin far above rounding error,
++    whether the conversion goes through integer counts or stays in floats (other conversions, a floor among them, are
++    for the cell-by-cell test and the fixed-point test below): rows of the stripe hold 0.2006, 0.1996, 0.1996 in turn,
+     so every 3×3 mean inside it is 0.19993 unrounded and 0.20033 once the values are 0.201, 0.200, 0.200."""
+     x = np.full((S, L, L), 0.1, dtype=np.float64)
+     for r in range(20, 60): x[:, r, :] = 0.2006 if r % 3 == 0 else 0.1996
+@@ -589,6 +590,60 @@
+     assert K.sample_geometry(counts)["region_cells"] == 4200                    # the same counts through their own entry: unchanged
+ 
+ 
++def test_continuous_refuses_masked_arrays_and_every_other_subclass():
++    """L2 round 2, R2-D1. A masked array is an ndarray whose reductions skip masked entries while arithmetic reads them:
++    a stored −2.0 or 1.5 under a mask passed the range check and entered the seed sum. The entry takes `numpy.ndarray`
++    itself and nothing derived from it."""
++    for bad_value in (-2.0, 1.5):
++        raw = np.full((S, L, L), 0.1, dtype=np.float64); raw[0, 0, 0] = bad_value
++        masked = np.ma.array(raw, mask=False); masked.mask[0, 0, 0] = True
++        assert isinstance(masked, np.ndarray) and masked.dtype == np.float64 and float(masked.min()) == float(masked.max()) == 0.1
++        assert _refused(K.continuous_sample_geometry, masked), bad_value        # L2's two reproductions
++        assert _refused(K.continuous_sample_geometry, raw), bad_value
++        assert _refused(K.continuous_sample_geometry, np.asarray(masked)) and _refused(K.continuous_sample_geometry, masked.data)   # the stored values, seen plainly
++    ok = np.full((S, L, L), 0.3)
++    want = {"region_cells": N, "complement_cells": 0, "bonds": 0, "cells_within_1e-9_of_theta": 0}
++    assert K.continuous_sample_geometry(ok) == want
++    assert _refused(K.continuous_sample_geometry, np.ma.array(ok, mask=False))  # a masked array with nothing masked and every value valid: still refused
++    assert _refused(K.continuous_sample_geometry, np.ma.masked_all((S, L, L), dtype=np.float64))
++
++    class Derived(np.ndarray):                                                  # any subclass, with nothing overridden
++        pass
++    assert _refused(K.continuous_sample_geometry, ok.view(Derived)) and _refused(K.continuous_sample_geometry, ok.view(np.recarray))
++    assert K.continuous_sample_geometry(np.asarray(ok.view(Derived))) == want   # its plain view is the plain array
++    # the module's other entries read through numpy.asarray, which drops a mask and shows the stored values: they refuse
++    pm = np.ma.array(np.full((L, L), 0.1), mask=False); pm[0, 0] = 5.0; pm.mask[0, 0] = True
++    cm = np.ma.array(np.zeros((S, L, L), dtype=np.int64), mask=False); cm[0, 0, 0] = 5 * TAIL; cm.mask[0, 0, 0] = True
++    tm = np.ma.array(np.zeros((L, L), dtype=np.int64), mask=False); tm[0, 0] = 5 * TAIL; tm.mask[0, 0] = True
++    assert _refused(K.population_region, pm) and _refused(K.sample_geometry, cm) and _refused(K.population_region, K.IntegerMap(tm, TAIL))
++
++
++def test_continuous_fixed_point_conversion_is_detected():
++    """L2 round 2, §5.1: a conversion of every seed map to integers at 1e16 and back passed every other continuous
++    test. This sample separates it. Eight maps of 1.0 and one of 8.7e-16 on a stripe: 8.7e-16 is under half the spacing of
++    floats at 8, so the index-order sum is 8.0, the seed mean 0.2 and the computed 3×3 mean the float below θ: no region.
++    Converted at 1e16 the small value is 9e-16, over half the spacing, and the stripe's interior comes in."""
++    x = np.zeros((S, L, L)); x[:8, 20:60, :] = 1.0; x[8, 20:60, :] = 8.7e-16
++    mask, smooth = _slow_continuous(x)
++    assert int(mask.sum()) == 0 and float(smooth[30, 30]) == 0.19999999999999998
++    assert K.continuous_sample_geometry(x) == {"region_cells": 0, "complement_cells": N, "bonds": 0, "cells_within_1e-9_of_theta": 3800}
++    fixed = np.rint(1e16 * x).astype(np.int64) / 1e16
++    assert float(fixed[8, 30, 30]) == 9e-16 and K.continuous_sample_geometry(fixed) == {"region_cells": 3800, "complement_cells": 6200, "bonds": 200, "cells_within_1e-9_of_theta": 3800}
++
++
++def test_continuous_result_does_not_depend_on_memory_layout():
++    g = RNG(24)
++    x = np.clip(0.2 + 0.2 * np.sin(2 * np.pi * (X + 2 * Y) / L) + 0.08 * g.standard_normal((S, L, L)), 0.0, 1.0)
++    want = K.continuous_sample_geometry(x)
++    assert 0 < want["region_cells"] < N
++    big = np.zeros((2 * S, L, 2 * L)); big[::2, :, ::2] = x                    # a strided view into a larger array
++    back = np.ascontiguousarray(x[::-1, ::-1, ::-1])                            # negative strides on every axis
++    for same in (np.asfortranarray(x), big[::2, :, ::2], back[::-1, ::-1, ::-1], np.moveaxis(np.ascontiguousarray(np.moveaxis(x, 0, 2)), 2, 0), x.copy()):
++        assert type(same) is np.ndarray and np.array_equal(same, x) and K.continuous_sample_geometry(same) == want
++    ro = x.copy(); ro.setflags(write=False)
++    assert K.continuous_sample_geometry(ro) == want
++
++
+ AGREEMENT_MARGIN = 1e-6    # declared: every exact 3×3 mean of the seed mean is at least this far from θ (the exact means move in steps of 1/360,000)
+ 
+ 

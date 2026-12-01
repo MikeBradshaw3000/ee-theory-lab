@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/q/repo/flights/mfa_fidelity/instrument
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 33 items
+
+tests/test_f9_q1.py::test_declaration_registered_values_and_independence PASSED [  3%]
+tests/test_f9_q1.py::test_bands_at_their_endpoints PASSED                [  6%]
+tests/test_f9_q1.py::test_clipped_normal_mean PASSED                     [  9%]
+tests/test_f9_q1.py::test_box_sum_is_the_declared_accumulation PASSED    [ 12%]
+tests/test_f9_q1.py::test_the_region_of_a_population_map PASSED          [ 15%]
+tests/test_f9_q1.py::test_bond_count_and_step_four PASSED                [ 18%]
+tests/test_f9_q1.py::test_quantile_by_the_declared_rule PASSED           [ 21%]
+tests/test_f9_q1.py::test_nearest_distances_against_a_double_loop PASSED [ 24%]
+tests/test_f9_q1.py::test_S_and_its_terms_agree_with_the_placed_evaluator_and_with_slow_code PASSED [ 27%]
+tests/test_f9_q1.py::test_l2s_displaced_loop_of_class_21 PASSED          [ 30%]
+tests/test_f9_q1.py::test_the_strip_fixture_gives_the_contracts_certified_values PASSED [ 33%]
+tests/test_f9_q1.py::test_translations_and_agreement_with_the_unpruned_evaluator PASSED [ 36%]
+tests/test_f9_q1.py::test_a_tie_keeps_the_lowest_level_and_every_contour_is_examined PASSED [ 39%]
+tests/test_f9_q1.py::test_states_by_the_order_of_section_7 PASSED        [ 42%]
+tests/test_f9_q1.py::test_certification_is_repeatable_and_leaves_its_inputs_alone PASSED [ 45%]
+tests/test_f9_q1.py::test_sample_geometry_is_the_evaluators_region PASSED [ 48%]
+tests/test_f9_q1.py::test_reference_state_by_the_order_of_section_7 PASSED [ 51%]
+tests/test_f9_q1.py::test_reference_state_against_the_placed_evaluator_on_samples PASSED [ 54%]
+tests/test_f9_q1.py::test_continuous_l2_witness_is_accepted_and_has_no_region PASSED [ 57%]
+tests/test_f9_q1.py::test_continuous_rounding_to_thousandths_is_detected_in_either_form PASSED [ 60%]
+tests/test_f9_q1.py::test_continuous_region_is_the_declared_accumulation PASSED [ 63%]
+tests/test_f9_q1.py::test_continuous_uses_every_seed_map PASSED          [ 66%]
+tests/test_f9_q1.py::test_continuous_averaging_is_periodic PASSED        [ 69%]
+tests/test_f9_q1.py::test_continuous_tie_in_the_computed_array_is_in PASSED [ 72%]
+tests/test_f9_q1.py::test_continuous_refuses_wrong_dimensions PASSED     [ 75%]
+tests/test_f9_q1.py::test_continuous_refuses_wrong_seed_count PASSED     [ 78%]
+tests/test_f9_q1.py::test_continuous_refuses_wrong_lattice_size PASSED   [ 81%]
+tests/test_f9_q1.py::test_continuous_refuses_nan_and_infinity PASSED     [ 84%]
+tests/test_f9_q1.py::test_continuous_refuses_values_outside_the_unit_interval PASSED [ 87%]
+tests/test_f9_q1.py::test_continuous_refuses_input_that_is_not_float64 PASSED [ 90%]
+tests/test_f9_q1.py::test_continuous_and_integer_samples_agree_away_from_theta PASSED [ 93%]
+tests/test_f9_q1.py::test_reference_state_on_every_triple_summing_to_1000 PASSED [ 96%]
+tests/test_f9_q1.py::test_everything_placed_before_q1_is_byte_unchanged_and_names_no_certifier PASSED [100%]
+
+============================= slowest 10 durations =============================
+98.80s call     tests/test_f9_q1.py::test_translations_and_agreement_with_the_unpruned_evaluator
+24.35s call     tests/test_f9_q1.py::test_reference_state_against_the_placed_evaluator_on_samples
+8.63s setup    tests/test_f9_q1.py::test_translations_and_agreement_with_the_unpruned_evaluator
+3.16s call     tests/test_f9_q1.py::test_certification_is_repeatable_and_leaves_its_inputs_alone
+2.16s call     tests/test_f9_q1.py::test_states_by_the_order_of_section_7
+1.12s call     tests/test_f9_q1.py::test_S_and_its_terms_agree_with_the_placed_evaluator_and_with_slow_code
+0.78s call     tests/test_f9_q1.py::test_reference_state_on_every_triple_summing_to_1000
+0.55s call     tests/test_f9_q1.py::test_continuous_region_is_the_declared_accumulation
+0.45s call     tests/test_f9_q1.py::test_l2s_displaced_loop_of_class_21
+0.42s call     tests/test_f9_q1.py::test_continuous_and_integer_samples_agree_away_from_theta
+======================== 33 passed in 142.80s (0:02:22) ========================

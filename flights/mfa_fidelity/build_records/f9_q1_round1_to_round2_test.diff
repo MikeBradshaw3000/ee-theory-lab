@@ -1,0 +1,242 @@
+--- a/tests/test_f9_q1.py
++++ b/tests/test_f9_q1.py
+@@ -400,6 +400,239 @@
+             assert ent["result"] == ref["result"] and got_cause == (ref["cause"] if ref["result"] == "not informative" else None), (name, y, ent["result"], ent.get("cause"), ref)
+ 
+ 
++# ======================= §6.2 row 15 on the generator's own samples: the continuous path (round 2; L2 D1) =======================
++def _slow_continuous(x):
++    """Declaration 8 written out cell by cell in Python floats: seeds added in index order from zero, / 40.0; the nine
++    wrapped neighbours added in (di, dj) order from zero, / 9.0; >= 0.2. Returns the region and the smoothed array."""
++    pbar = np.zeros((L, L))
++    for i in range(L):
++        for j in range(L):
++            acc = 0.0
++            for s in range(S): acc += float(x[s, i, j])
++            pbar[i, j] = acc / 40.0
++    smooth = np.zeros((L, L))
++    for i in range(L):
++        for j in range(L):
++            acc = 0.0
++            for di in (-1, 0, 1):
++                for dj in (-1, 0, 1): acc += float(pbar[(i - di) % L, (j - dj) % L])
++            smooth[i, j] = acc / 9.0
++    return smooth >= 0.2, smooth
++
++
++def _slow_bonds(mask):
++    return sum(int(mask[i, j] != mask[(i + 1) % L, j]) + int(mask[i, j] != mask[i, (j + 1) % L]) for i in range(L) for j in range(L))
++
++
++def _l2_witness():
++    """L2's constructed sample (round-1 review §3.2): a row-15 constant-map case, c = 0.13, σ = 0.05, every entry below θ."""
++    c, sigma = 0.13, 0.05
++    sample = np.full((S, L, L), 0.1, dtype=np.float64)
++    sample[:, 20:60, :] = 0.1996
++    sample += ((np.arange(S, dtype=np.float64) - 19.5) * 1e-6)[:, None, None]
++    return c, sigma, sample
++
++
++def test_continuous_l2_witness_is_accepted_and_has_no_region():
++    c, sigma, sample = _l2_witness()
++    a = float(K.clipped_normal_mean(np.array([c]), np.array([sigma]))[0])
++    assert abs(a - K.THETA) >= 0.06                                             # row 15's constant quota (§6.2)
++    z = (sample - c) / sigma
++    assert np.array_equal(sample, np.clip(c + sigma * z, 0.0, 1.0)) and sample.dtype == np.float64      # a sample of the frozen law, unrounded
++    assert float(sample.max()) < K.THETA and (float(sample.min()), float(sample.max())) == (0.0999805, 0.1996195)
++    geo = K.continuous_sample_geometry(sample)
++    assert geo == {"region_cells": 0, "complement_cells": N, "bonds": 0, "cells_within_1e-9_of_theta": 0}
++    fam = K.CertifiedFamily((X < 50).astype(np.float64))                        # a non-empty family
++    assert len(fam) == 1
++    assert K.reference_state(len(fam), geo["region_cells"], geo["bonds"]) == {"level": "L3", "result": "not informative", "cause": "no edge at θ"}
++    # the quantization detector: the same sample converted to counts is a different object with a different state
++    rounded = np.rint(1000 * sample).astype(np.int64)
++    assert K.sample_geometry(rounded) == {"region_cells": 3800, "complement_cells": 6200, "bonds": 200}
++    assert (geo["region_cells"], geo["bonds"]) != (3800, 200) and K.reference_state(len(fam), 3800, 200, 0, 1000, 0)["result"] == "compatible"
++    assert _refused(K.sample_geometry, sample)                                  # the integer entry still refuses the continuous sample
++    before = sample.tobytes(); K.continuous_sample_geometry(sample); assert sample.tobytes() == before
++
++
++def test_continuous_rounding_to_thousandths_is_detected_in_either_form():
++    """A sample that any conversion to multiples of 1/1,000 moves across θ by a margin far above rounding, whether the
++    conversion goes through integer counts or stays in floats: rows of the stripe hold 0.2006, 0.1996, 0.1996 in turn,
++    so every 3×3 mean inside it is 0.19993 unrounded and 0.20033 once the values are 0.201, 0.200, 0.200."""
++    x = np.full((S, L, L), 0.1, dtype=np.float64)
++    for r in range(20, 60): x[:, r, :] = 0.2006 if r % 3 == 0 else 0.1996
++    x += ((np.arange(S, dtype=np.float64) - 19.5) * 1e-6)[:, None, None]
++    mask, smooth = _slow_continuous(x)
++    assert int(mask.sum()) == 0 and 0.19992 < float(smooth[21:59].max()) < 0.19994 and float(smooth.max()) < K.THETA - 6e-5
++    assert K.continuous_sample_geometry(x) == {"region_cells": 0, "complement_cells": N, "bonds": 0, "cells_within_1e-9_of_theta": 0}
++    counts = np.rint(1000 * x).astype(np.int64)
++    assert sorted(set(counts[:, 20:60, :].ravel().tolist())) == [200, 201]
++    assert K.sample_geometry(counts) == {"region_cells": 3800, "complement_cells": 6200, "bonds": 200}
++    as_floats = counts / 1000.0                                                 # the same conversion kept in floats: also 3,800 cells
++    assert {k: v for k, v in K.continuous_sample_geometry(as_floats).items() if k != "cells_within_1e-9_of_theta"} == K.sample_geometry(counts)
++    assert float(_slow_continuous(as_floats)[1][21:59].min()) > K.THETA + 3e-4
++    # and a conversion of the seed MEAN to the count grid (steps of 1/40,000): rows of 0.200015, 0.199988, 0.199988 have
++    # 3×3 mean 0.199997 as generated and 0.2000083 once the row means are 0.200025, 0.2, 0.2
++    y = np.full((S, L, L), 0.1, dtype=np.float64)
++    for r in range(20, 60): y[:, r, :] = 0.200015 if r % 3 == 0 else 0.199988
++    smooth = _slow_continuous(y)[1]
++    assert K.THETA - 4e-6 < float(smooth[21:59].max()) < K.THETA - 2e-6
++    assert K.continuous_sample_geometry(y) == {"region_cells": 0, "complement_cells": N, "bonds": 0, "cells_within_1e-9_of_theta": 0}
++    on_grid = np.rint(40_000 * y.mean(axis=0)) / 40_000.0
++    assert int(K.population_region(on_grid)[0].sum()) == 3800 and float((K.box_sum(on_grid) / 9.0)[21:59].min()) > K.THETA + 8e-6
++
++
++def test_continuous_region_is_the_declared_accumulation():
++    g = RNG(21)
++    for trial in range(3):
++        mu = np.clip(0.2 + 0.2 * np.sin(2 * np.pi * (X + trial * Y) / L), 0, 1)
++        x = np.clip(mu + 0.08 * g.standard_normal((S, L, L)), 0.0, 1.0)        # clipped Gaussian maps: zeros and irrational-looking values
++        assert int((x == 0.0).sum()) > 0 and x.dtype == np.float64
++        mask, smooth = _slow_continuous(x)
++        geo = K.continuous_sample_geometry(x)
++        assert geo == {"region_cells": int(mask.sum()), "complement_cells": N - int(mask.sum()), "bonds": _slow_bonds(mask),
++                       "cells_within_1e-9_of_theta": int((np.abs(smooth - 0.2) <= 1e-9).sum())}
++        assert 0 < geo["region_cells"] < N and geo["bonds"] == G.edge(mask).n_bonds
++    assert K.continuous_sample_geometry(np.zeros((S, L, L))) == {"region_cells": 0, "complement_cells": N, "bonds": 0, "cells_within_1e-9_of_theta": 0}
++    assert K.continuous_sample_geometry(np.ones((S, L, L))) == {"region_cells": N, "complement_cells": 0, "bonds": 0, "cells_within_1e-9_of_theta": 0}
++
++
++def test_continuous_uses_every_seed_map():
++    """39 maps at 0.19 on a stripe and one at 0.9: the seed mean is 0.20775 with all 40 and 0.18525 (over 40) or 0.19 (over
++    39) without the one. Each of the 40 positions is tried."""
++    for high in range(S):
++        x = np.zeros((S, L, L)); x[:, 20:60, :] = 0.19; x[high, 20:60, :] = 0.9
++        assert K.continuous_sample_geometry(x) == {"region_cells": 3800, "complement_cells": 6200, "bonds": 200, "cells_within_1e-9_of_theta": 0}, high
++    for low in range(S):                                                        # and the reverse: one map alone keeps the stripe out
++        x = np.zeros((S, L, L)); x[:, 20:60, :] = 0.204; x[low, 20:60, :] = 0.0  # 39 maps at 0.204: 0.1989 over all 40, 0.204 over the 39 alone
++        assert K.continuous_sample_geometry(x)["region_cells"] == 0, low
++
++
++def test_continuous_averaging_is_periodic():
++    """A stripe across the seam in each direction. Occupancy 0.26 on it and 0.1 off it: the stripe's two edge lines have
++    3×3 mean 0.2067, the lines outside 0.1533, so the region is the stripe: 40 lines, 4,000 cells, 200 bonds. An average
++    that did not wrap would lose the lines at the seam and every cell on the lattice's border."""
++    for axis in (0, 1):
++        x = np.full((S, L, L), 0.1)
++        if axis == 0: x[:, 80:, :] = 0.26; x[:, :20, :] = 0.26
++        else: x[:, :, 80:] = 0.26; x[:, :, :20] = 0.26
++        assert K.continuous_sample_geometry(x) == {"region_cells": 4000, "complement_cells": 6000, "bonds": 200, "cells_within_1e-9_of_theta": 0}
++    # a stripe that ends at the seam. Occupancy 0.24 on lines 0 to 39: an edge line's mean is 0.1933, so the region is
++    # lines 1 to 38. An average that repeated or mirrored the border line instead of wrapping would keep line 0.
++    for axis in (0, 1):
++        x = np.full((S, L, L), 0.1)
++        if axis == 0: x[:, :40, :] = 0.24
++        else: x[:, :, :40] = 0.24
++        assert K.continuous_sample_geometry(x) == {"region_cells": 3800, "complement_cells": 6200, "bonds": 200, "cells_within_1e-9_of_theta": 0}
++        assert int(_slow_continuous(x)[0].sum()) == 3800
++    corner = np.full((S, L, L), 0.1); corner[:, 95:, 95:] = 0.9; corner[:, :5, 95:] = 0.9; corner[:, 95:, :5] = 0.9; corner[:, :5, :5] = 0.9
++    mask, _ = _slow_continuous(corner)                                          # a 10 × 10 block on the four corners: one piece on the torus
++    geo = K.continuous_sample_geometry(corner)
++    assert (geo["region_cells"], geo["bonds"]) == (int(mask.sum()), _slow_bonds(mask)) == (12 * 12 - 4, 48) and len(G.edge(mask).component_sizes()) == 1
++
++
++def test_continuous_tie_in_the_computed_array_is_in():
++    """Declaration 2's comparison on the continuous path: a computed 3×3 mean equal to θ is in, the next float below is out.
++    This is the declared arithmetic at θ and no claim about the exact value: eight maps of 1.0 and one of 2e-15 sum, in
++    index order, to the float above 8, whose fortieth is the float above 0.2, whose nine-fold sum over 9.0 is 0.2."""
++    x = np.zeros((S, L, L)); x[:8, 20:60, :] = 1.0; x[8, 20:60, :] = 2e-15
++    mask, smooth = _slow_continuous(x)
++    assert float(smooth[30, 30]) == 0.2 == K.THETA and int(mask.sum()) == 3800
++    assert K.continuous_sample_geometry(x) == {"region_cells": 3800, "complement_cells": 6200, "bonds": 200, "cells_within_1e-9_of_theta": 3800}
++    y = np.zeros((S, L, L)); y[:8, 20:60, :] = 1.0                              # the sum is 8.0, its fortieth 0.2, the computed 3×3 mean the float below θ
++    assert float(_slow_continuous(y)[1][30, 30]) == 0.19999999999999998
++    assert K.continuous_sample_geometry(y) == {"region_cells": 0, "complement_cells": N, "bonds": 0, "cells_within_1e-9_of_theta": 3800}
++    # the accumulation order is part of the declaration: forty maps of 0.2 sum to more than 8, and the region is full
++    assert K.continuous_sample_geometry(np.full((S, L, L), 0.2)) == {"region_cells": N, "complement_cells": 0, "bonds": 0, "cells_within_1e-9_of_theta": N}
++    assert int(K.population_region(np.full((L, L), 0.2))[0].sum()) == 0         # the float population map 0.2: empty (declaration 2)
++    assert K.sample_geometry(np.full((S, L, L), 200, dtype=np.int64)) == {"region_cells": N, "complement_cells": 0, "bonds": 0}      # the exact tie: in
++
++
++def test_continuous_refuses_wrong_dimensions():
++    ok = np.full((S, L, L), 0.3)
++    assert K.continuous_sample_geometry(ok)["region_cells"] == N
++    for bad in (ok[0], ok.reshape(S, L, L, 1), ok.reshape(1, S, L, L), ok.ravel(), np.float64(0.3)): assert _refused(K.continuous_sample_geometry, bad)
++
++
++def test_continuous_refuses_wrong_seed_count():
++    ok = np.full((S, L, L), 0.3)
++    for bad in (ok[:39], np.concatenate([ok, ok[:1]]), ok[:1], ok[:0]): assert _refused(K.continuous_sample_geometry, bad)
++
++
++def test_continuous_refuses_wrong_lattice_size():
++    for shape in ((S, L - 1, L), (S, L, L - 1), (S, L + 1, L + 1), (S, 50, 50), (L, L, S)): assert _refused(K.continuous_sample_geometry, np.full(shape, 0.3))
++
++
++def test_continuous_refuses_nan_and_infinity():
++    for value in (float("nan"), float("inf"), float("-inf")):
++        bad = np.full((S, L, L), 0.3); bad[17, 4, 91] = value
++        assert _refused(K.continuous_sample_geometry, bad), value
++
++
++def test_continuous_refuses_values_outside_the_unit_interval():
++    """One value outside [0, 1] is enough, whether or not the seed mean stays inside it; a count-scaled array is refused."""
++    for value in (1.5, float(np.nextafter(1.0, 2.0)), -0.5, float(np.nextafter(0.0, -1.0)), 1000.0):
++        bad = np.full((S, L, L), 0.3); bad[17, 4, 91] = value
++        assert _refused(K.continuous_sample_geometry, bad), value
++    g = RNG(22)
++    counts = g.binomial(TAIL, 0.2, size=(S, L, L))
++    assert _refused(K.continuous_sample_geometry, counts.astype(np.float64))    # tail counts written as floats, up to 1,000
++    assert _refused(K.continuous_sample_geometry, np.full((S, L, L), 200.0))
++    edge = np.full((S, L, L), 0.3); edge[0, 0, 0] = 0.0; edge[1, 1, 1] = 1.0; edge[2, 2, 2] = -0.0    # the ends themselves are in
++    assert K.continuous_sample_geometry(edge)["region_cells"] == N
++
++
++def test_continuous_refuses_input_that_is_not_float64():
++    ok = np.full((S, L, L), 0.3)
++    counts = np.zeros((S, L, L), dtype=np.int64); counts[:, 20:60, :] = TAIL
++    for bad in (counts, counts.astype(np.int32), counts.astype(np.uint16), (counts > 0), np.zeros((S, L, L), dtype=np.int64), np.ones((S, L, L), dtype=np.int64),
++                ok.astype(np.float32), ok.astype(np.longdouble), ok.astype(np.complex128), ok.astype(object), ok.tolist(), None, "sample",
++                K.IntegerMap(counts.sum(axis=0), S * TAIL)): assert _refused(K.continuous_sample_geometry, bad)
++    assert K.sample_geometry(counts)["region_cells"] == 4200                    # the same counts through their own entry: unchanged
++
++
++AGREEMENT_MARGIN = 1e-6    # declared: every exact 3×3 mean of the seed mean is at least this far from θ (the exact means move in steps of 1/360,000)
++
++
++def test_continuous_and_integer_samples_agree_away_from_theta():
++    """Samples whose values are exact multiples of 1/1,000 and whose exact 3×3 means are all at least AGREEMENT_MARGIN from
++    θ: the two entries give the same cells and bonds. A sample with an exact mean at or within the margin of θ is not
++    compared: there the continuous entry is decided by rounding (declaration 6), and no agreement is claimed."""
++    g = RNG(23)
++    compared = 0; closest = 1.0
++    for trial in range(12):
++        p = np.clip(0.2 + 0.25 * np.sin(2 * np.pi * (X + trial * Y) / L) + g.normal(0, 0.05, size=(L, L)), 0, 1)
++        counts = g.binomial(TAIL, p, size=(S, L, L)).astype(np.int64)
++        box = np.zeros((L, L), dtype=np.int64)
++        tot = counts.sum(axis=0)
++        for di in (-1, 0, 1):
++            for dj in (-1, 0, 1): box += np.roll(np.roll(tot, di, axis=0), dj, axis=1)
++        distance = np.abs(box - 72_000) / 360_000.0                             # |exact 3×3 mean − θ|: θ·9·40·1,000 = 72,000
++        if float(distance.min()) < AGREEMENT_MARGIN: continue                   # at or near θ: outside the claim
++        compared += 1; closest = min(closest, float(distance.min()))
++        cont = K.continuous_sample_geometry(counts / 1000.0)
++        whole = K.sample_geometry(counts)
++        assert {k: cont[k] for k in ("region_cells", "complement_cells", "bonds")} == whole and cont["cells_within_1e-9_of_theta"] == 0, trial
++        assert 0 < whole["region_cells"] < N
++    assert compared >= 6 and closest < 2e-5                                     # compared samples do come within a few steps of θ
++
++
++# ======================= the reference state, every count triple (round 2; L2's round-1 check, written here) =======================
++def test_reference_state_on_every_triple_summing_to_1000():
++    """All 501,501 triples (n_I, n_C, n_A) of non-negative integers summing to 1,000, against the branch rule written out
++    here from §5.5 step 9 and §7: more than 50 invalid → unstable edge; else 950 compatible; else 950 adverse; else unresolved."""
++    r = K.reference_state
++    seen = {"L5": 0, "compatible": 0, "adverse": 0, "L6": 0}
++    for ni in range(1001):
++        for nc in range(1001 - ni):
++            na = 1000 - ni - nc
++            got = r(3, 100, 40, ni, nc, na)
++            if ni >= 51: want = {"level": "L5", "result": "not informative", "cause": "unstable edge"}; seen["L5"] += 1
++            elif nc >= 950: want = {"level": None, "result": "compatible", "cause": None}; seen["compatible"] += 1
++            elif na >= 950: want = {"level": None, "result": "adverse", "cause": None}; seen["adverse"] += 1
++            else: want = {"level": "L6", "result": "unresolved", "cause": "finite resolution"}; seen["L6"] += 1
++            assert got == want, (ni, nc, na)
++    assert sum(seen.values()) == 501_501 and seen == {"L5": 451_725, "compatible": 1_326, "adverse": 1_326, "L6": 47_124}
++
++
+ # ======================= placed bytes =======================
+ PLACED = {  # LF identities at 85f78e0 (the M6 part 3 placement)
+     "f9/__init__.py": "7bc7272e9c9226abced656ecda88f05f843565ffce52f2ad0730d227c5ed914e",

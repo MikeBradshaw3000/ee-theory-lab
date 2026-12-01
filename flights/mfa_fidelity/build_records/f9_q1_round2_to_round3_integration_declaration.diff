@@ -1,0 +1,49 @@
+--- a/F9_Q2_INTEGRATION_DECLARATION_2026-11-30.md
++++ b/F9_Q2_INTEGRATION_DECLARATION_2026-11-30.md
+@@ -1,7 +1,7 @@
+ # Flight 9 qualification — Q2 integration declaration: how the evaluator receives a §6.2 sample
+ 
+ **Date:** 2026-11-30. **From:** L1. **For:** Mike's decision; L2's review with the Q1 round-2 packet.
+-**Status:** a declaration of the obligation and of the candidate ways to meet it. **Nothing here is implemented, and no placed byte is changed by the Q1 repair.** Required by the Q1 repair charge, round 2, §4 (approved by Mike 2026-11-30), following L2's Q1 round-1 review §3.3.
++**Status:** a declaration of the obligation and of the candidate ways to meet it; **revision 2**, after L2's Q1 round-2 review (§7), which accepted the obligation as stated and bounded two of this document's statements. **Nothing here is implemented, and no placed byte is changed by the Q1 repair.** Required by the Q1 repair charge, round 2, §4 (approved by Mike 2026-11-30), following L2's Q1 round-1 review §3.3.
+ **Pin:** `ee-theory-lab` `main` at `85f78e00f47b44f9c59e3b3e29bf44e17f67e4a4`. Line numbers below are of the placed files at that pin.
+ 
+ ## 1. The obligation
+@@ -47,14 +47,14 @@
+ - **`mfa_instrument/f9/evaluator.py`**
+   - a new validator beside `check_counts` (128–135): float64, (40, L, L), finite, in [0, 1]; integers and count-scaled values refused. `check_counts` itself unchanged.
+   - a new region function beside `occupied_region` (162–166): the weighted seed sum of the continuous maps, the 3×3 mean, the comparison with θ on floats. `occupied_region` itself unchanged.
+-  - `evaluate_map` (361–376) and `evaluate_level` (411–468): either each takes the representation explicitly, or each gains a continuous twin that shares everything after the region. Whichever form, the integer route's behaviour must be shown unchanged by the placed tests and by the diff.
++  - `evaluate_map` (361–376) and `evaluate_level` (411–468): either each takes the representation explicitly, or two input front ends feed one common evaluation lifecycle. **"Shares everything after the region" is meant literally** (L2 round 2, §7.2): one body of code for the observed map's handling, the resampled maps, the state order, the typed counts and the streams, reached by both representations. A continuous twin that copied the resample loop inside `evaluator.py` would be option B in the same file and would not meet §1. The integer route's behaviour must be shown unchanged by the placed tests and by the diff.
+   - `EVALUATOR_DECLARATION` and its digest literal (line 98): new lines for the continuous representation, so the digest changes.
+-- **Files that hold the evaluator's identity and would follow:** the placed tests that pin `evaluator.py`'s hash (`test_f9_m4.py`, `test_f9_m5.py`, `test_f9_m6.py`, `test_f9_m6b.py`, `test_f9_m6c.py`, and `test_f9_q1.py` once placed). `evaluator_reports.py` (line 131) and `fidelity_reports.py` (lines 183, 461) read the evaluator's declaration digest by name, so their own declaration digests change with it and their literals and tests follow.
++- **Files that hold the evaluator's identity and would follow:** the placed tests that pin `evaluator.py`'s hash (`test_f9_m4.py`, `test_f9_m5.py`, `test_f9_m6.py`, `test_f9_m6b.py`, `test_f9_m6c.py`, and `test_f9_q1.py` once placed). `evaluator_reports.py` (line 131) and `fidelity_reports.py` (lines 183, 461) read the evaluator's declaration digest by name, so their own declaration digests change with it and their literals and tests follow. That includes the literal `PART2_DECLARATION_SHA256` in `fidelity_reports.py` (line 160; used at 184 and 463), which carries `evaluator_reports.py`'s declaration digest and so changes when the evaluator's does (L2 round 2, §7.2).
+ - **Not changed:** steps 3 to 9; the flight's integer route; the registered constants.
+ 
+ What the edit would have to declare, because Q1 now declares the same on the certifier's side (Q1-13):
+ 
+-1. The accumulation of the weighted seed sum for the observed map and for each resample, and the order of the 3×3 sum and the divisions.
++1. The accumulation of the weighted seed sum for the observed map and for each resample, and the order of the 3×3 sum and the divisions. The weighted resample accumulation is not fixed by Q1-13 and needs its own complete declaration and tests.
+ 2. That the comparison is on computed floats, ties in the computed array included, no tolerance: Q1-3's convention.
+ 3. **The observed map's accumulation must be the one Q1-13 declares** (seed maps added in index order from zero, / 40.0; nine shifts in (di, dj) order, / 9.0), written separately in the evaluator. If the two differed, a cell within rounding of θ could be decided differently by the evaluator and by the reference, and row 15 would count an error against a correct evaluator. The declared float arithmetic is deterministic, so two independent implementations of one declared order agree bit for bit on one machine; that should be a test at Q2.
+ 4. Under the approved numerical policy (charge §6) no tolerance, discard or exact-arithmetic gate is added. Q2 reports the near-θ diagnostic count per case, by row, row 25 apart.
+@@ -71,10 +71,18 @@
+ 
+ C is the adapter the charge forbids, and L2's witness shows why: it turned a sample with no region into one with 3,800 cells and 200 bonds. D alters a frozen declaration (freeze record §§1 and 3, items 7 and 19) and would need the project's change process and a population formula for the altered law. Neither is proposed.
+ 
++### An architecture not listed above
++
++L2 notes (round 2, §7.3) that a newly reviewed common evaluator layer, adopted for **both** qualification and scoring, could leave the old source files untouched while changing the canonical procedure and its identities. That is not option B. It would replace the placed `evaluate_level` as the procedure that scores the flight, and would need Mike's decision and its own review of the changed procedure and identities. L1 has not designed or costed it and does not propose it here.
++
+ ## 5. L1's position
+ 
+-**No option that leaves placed bytes unchanged meets the obligation in full.** Option A does, at the cost of an edit to scored source and the follow-on identities listed above. L1 will not write it until Mike decides, and then as its own packet before Q2's generators are reviewed against it.
++**No listed option that both leaves placed bytes unchanged and retains the placed `evaluate_level` as the canonical evaluator meets the obligation in full.** (Revision 1 said this without the two conditions; L2 did not certify the unrestricted claim, and L1 withdraws it.) Option A does meet it, at the cost of an edit to scored source and the follow-on identities listed above. L1 will not write it until Mike decides, and then as its own packet before Q2's generators are reviewed against it.
+ 
+ ## 6. What Q1 round 2 already supplies toward this
+ 
+ `certification.continuous_sample_geometry(maps)` takes the same object the evaluator must take, and Q1-13 fixes the arithmetic the evaluator's continuous entry would have to match on the observed map. The certifier does not import the evaluator and would not under any option.
++
++## 7. Revision record
++
++Revision 1: SHA-256 `b0b98ed2daef4076afa4374c166664cab7b0a788e0221224e6c542aca08c6880`, in the Q1 round-2 packet. L2's round-2 review (§7): the obligation is correctly stated; B as written is insufficient; C and D are barred; A is a reasonable proposal subject to a literally shared execution path. Revision 2 changes four things and nothing else: the shared-lifecycle condition on option A; `PART2_DECLARATION_SHA256` in the follow-on inventory; the separate declaration of the weighted resample accumulation; and the scoping of §5 with the unlisted architecture named. The diff from revision 1 is in the round-3 packet.

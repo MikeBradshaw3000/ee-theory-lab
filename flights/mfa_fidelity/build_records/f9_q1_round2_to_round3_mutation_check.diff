@@ -1,0 +1,16 @@
+--- a/f9_q1_mutation_check.py
++++ b/f9_q1_mutation_check.py
+@@ -64,7 +64,12 @@
+     ("(e) continuous: values outside [0, 1] accepted", "continuous", "    if float(maps.min()) < 0.0 or float(maps.max()) > 1.0: raise F9CertificationError(\"a continuous sample is occupancies in [0, 1]\")\n", ""),
+     ("(e) continuous: values above 1 accepted", "continuous", "if float(maps.min()) < 0.0 or float(maps.max()) > 1.0: raise", "if float(maps.min()) < 0.0: raise"),
+     ("(e) continuous: values below 0 accepted", "continuous", "if float(maps.min()) < 0.0 or float(maps.max()) > 1.0: raise", "if float(maps.max()) > 1.0: raise"),
+-    ("continuous: any dtype accepted", "continuous", "if not isinstance(maps, np.ndarray) or maps.dtype != np.float64:", "if not isinstance(maps, np.ndarray):"),
++    ("continuous: any dtype accepted", "continuous", "if type(maps) is not np.ndarray or maps.dtype != np.float64:", "if type(maps) is not np.ndarray:"),
++    # ---- round 3 (L2 round 2: R2-D1 and the two converters of its section 5)
++    ("continuous: array subclasses accepted (a masked array among them)", "continuous", "if type(maps) is not np.ndarray or maps.dtype != np.float64:", "if not isinstance(maps, np.ndarray) or maps.dtype != np.float64:"),
++    ("continuous: only masked arrays refused, other subclasses accepted", "continuous", "if type(maps) is not np.ndarray or maps.dtype != np.float64:", "if not isinstance(maps, np.ndarray) or isinstance(maps, np.ma.MaskedArray) or maps.dtype != np.float64:"),
++    ("(a) continuous: each seed map converted to integers at 1e16 and back (L2 round 2, 5.1)", "continuous", "total += maps[s]", "total += np.rint(1e16 * maps[s]).astype(np.int64) / 1e16"),
++    ("(a) continuous: each seed map floored to thousandths (L2 round 2, 5.2)", "continuous", "total += maps[s]", "total += np.floor(1000.0 * maps[s]).astype(np.int64) / 1000.0"),
+     ("continuous: the shape is not checked", "continuous", "    if maps.ndim != 3 or maps.shape != (C.F9_N_SEEDS, C.F9_GRID, C.F9_GRID):\n        raise F9CertificationError(\"a continuous sample is (n_seeds, L, L)\")\n", ""),
+     ("continuous: bonds counted along one axis", "continuous", "int((m != np.roll(m, -1, axis=0)).sum()) + int((m != np.roll(m, -1, axis=1)).sum())", "int((m != np.roll(m, -1, axis=0)).sum())"),
+     ("continuous: the near-theta count always zero", "continuous", "int((np.abs(smooth - THETA) <= NEAR_THETA).sum())", "0"),

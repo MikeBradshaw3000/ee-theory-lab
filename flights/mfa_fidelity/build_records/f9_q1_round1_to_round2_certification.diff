@@ -1,0 +1,139 @@
+--- a/mfa_instrument/f9/certification.py
++++ b/mfa_instrument/f9/certification.py
+@@ -35,11 +35,14 @@
+       at θ` (L3) or `under-resolved` (L4); otherwise Δ* with its minimizing level (the lowest of a
+       tie), the terms of S at that contour (both global terms, every resolved component's term on
+       each side), whether Δ* ≤ ε, and the band of §6.2 that Δ* falls in, if any.
+-  `sample_geometry(counts)` and `reference_state(...)`: §6.2 row 15, condition (3): the reference
+-      state of a SAMPLE by §7's order, from the family (empty or not), the sample region's cell
+-      counts on each side and its bond count as recomputed here from the 40 seed maps, and the
+-      persisted counts of invalid, compatible and adverse resamples. The evaluator's own cause field
+-      is not an input.
++  `continuous_sample_geometry(maps)`, `sample_geometry(counts)` and `reference_state(...)`: §6.2
++      row 15, condition (3): the reference state of a SAMPLE by §7's order, from the family (empty
++      or not), the sample region's cell counts on each side and its bond count as recomputed here
++      from the 40 seed maps, and the persisted counts of invalid, compatible and adverse resamples.
++      The evaluator's own cause field is not an input. A sample has two representations, each with
++      its own entry point and neither accepted by the other: the seed maps of §6.2's generator as
++      generated, float64 occupancies in [0, 1] (`continuous_sample_geometry`, declaration 8), and
++      integer tail counts (`sample_geometry`, exact; lattice samples and count fixtures).
+   `band(delta)`: the level bands of §6.2: "0" = [0, 0.5]; "1.0" = [0.9, 1.1]; "between 1 and 2" =
+       (1.1, 1.9); "2.0" = [1.9, 2.0]; "between 2 and 3" = (2.0, 2.9); "3.0" = [2.9, 3.5].
+ 
+@@ -49,9 +52,12 @@
+      (di, dj) for di in (−1, 0, 1), dj in (−1, 0, 1), then divided by 9.0; the region is that mean
+      ≥ 0.2 as floats, ties included, no tolerance. This is the accumulation the placed evaluator's
+      box sum uses on integers and that M6 part 3 declared for the closure's map. A population map
+-     whose smoothed value at some cell is within rounding of θ is decided by that rounding; the
+-     record carries the number of cells within 1e-9 of θ, which gates nothing. (§6.2's constant-map
+-     rows keep their own domain condition on |a(c) − θ|, applied by the harness.)
++     whose smoothed value at some cell is within rounding of θ is decided by that rounding
++     (declaration 6 says what that can change); the record carries the number of cells within 1e-9
++     of θ, a diagnostic that gates nothing. §6.2's two constant-map rows differ here: row 15's
++     constant quota accepts only |a(c) − θ| ≥ 0.06; row 25 accepts only |a(c) − θ| < 0.06, values
++     arbitrarily close to θ included. A constant map's region is empty or full on either row, so its
++     type is `no edge at θ` both ways; which of the two it is, near θ, is decided by rounding.
+   3. The integer population map. total/units is compared exactly: 3×3 sum · 10⁶ ≥ θ_micro · 9 ·
+      units, on integers.
+   4. Distances. Bond midpoints are held as doubled integer coordinates modulo 2L; the squared torus
+@@ -59,14 +65,49 @@
+      x[k])·(r/20), k, r = divmod(19·(n − 1), 20) (x[k] alone when r = 0): linear interpolation
+      between order statistics. Δ* ≤ ε is decided on those floats, with ε = 2.0.
+   5. The minimizer of a tie is the lowest level (§5.5 step 7).
+-  6. The clipped mean uses math.erf and math.exp cell by cell. It is reproducible to rounding and is
+-     NOT claimed bit-equal across machines; a candidate whose Δ* sits on a band's boundary could be
+-     accepted on one machine and discarded on another. Certification of record is made on the
+-     canonical machine.
++  6. Finite arithmetic, and what is not claimed. The clipped mean uses math.erf and math.exp cell by
++     cell; it is reproducible to rounding and is NOT claimed bit-equal across machines.
++     Certification of record is made on the canonical machine. The float region (declarations 2
++     and 8) is decided on computed floats. Where a smoothed value is within rounding of θ, rounding
++     can change the region itself, and with it the informative state, which components are
++     checked, whether Δ* is computed at all, and so whether a candidate is accepted. That can happen
++     with no Δ* near a band's end. L2's example (round 1, §4.1): occupancy 0.2 on 50 full rows and
++     0.1 elsewhere is, as a float map, 0 cells and `no edge at θ` (the interior's computed mean is
++     0.19999999999999998); as the exact map of the same occupancies it is 4,800 cells, two 100-bond
++     components, informative, Δ* = 0 against the matching contour. The count of cells within 1e-9
++     of θ is a diagnostic only: not an error bound, not a certificate of robustness. The clipped
++     mean also cancels at small σ: at m = nextafter(0.2, 1), σ = 0.001 it returns
++     0.19999999999999996 where the value to 17 digits is 0.20000000000000004; at m = 0, σ = 1e-20 it
++     returns 0 where the expectation is about 3.989e-21. Small absolute errors, which a threshold
++     can amplify. No exact classification of a population map or of a continuous sample is claimed.
++     What is exact: the integer map and the integer sample (declaration 3), cell and bond counts,
++     and squared distances. What is float after the region: d = sqrt(d²)/2, the interpolation of
++     the 0.95 quantile (declaration 4), Δ* ≤ ε and the bands on those values, and a level's label
++     (the placed terrain module's arithmetic).
+   7. `reference_state` returns the contract's labels (§7): `no eligible contour`, `no edge at θ`,
+      `under-resolved`, `unstable edge`, `finite resolution`. The placed evaluator names two of these
+      in its own words (`no edge at theta`, `below the informative minimum`); translating an
+-     evaluator output for comparison is the harness's, by the placed outcome module's table.
++     evaluator output for comparison is the harness's, by the placed outcome module's table. The
++     rule is the same for both representations of a sample; it reads cell and bond counts only.
++  8. The continuous sample. `continuous_sample_geometry(maps)` takes the 40 seed maps of §6.2's
++     generator as generated, X_s = clip(μ⁰ + σ·Z_s, 0, 1) (contract line 312): a float64 numpy array
++     of shape (40, L, L), every value finite and in [0, 1]. Nothing is rounded, scaled or converted
++     to counts. X_s stands where A(W = 1)/1,000 stands in §5.5 step 1 (line 207). Seed aggregation:
++     all 40 maps are added in index order s = 0, 1, …, 39 into a float64 (L, L) accumulator that
++     starts at zero, and the sum is divided by 40.0 (step 1's p̄). Spatial averaging and the
++     threshold are declaration 2's, applied to p̄: the nine periodic shifts in (di, dj) order,
++     divided by 9.0 (step 1's p̃, line 207), then ≥ 0.2 with ties in the computed array included and
++     no tolerance (step 2, line 208). Cells are counted on each side and bonds are counted without
++     the tracing (steps 3 and 4, lines 209 and 210), which is what row 15 asks the certifying code to
++     recompute from the sample (line 370). The record also carries the number of cells within 1e-9
++     of θ, a diagnostic that gates nothing. Anything else is refused: an input that is not a float64
++     numpy array (integers included), a wrong number of dimensions, seed count or lattice size, a
++     NaN or an infinity, or any value outside [0, 1] (a count-scaled array included).
++     `sample_geometry` is unchanged, exact, and refuses floats. The two entries agree on samples
++     whose values are multiples of 1/1,000 wherever no exact 3×3 mean is at θ; where one is at or
++     within rounding of θ the continuous entry is decided by rounding, as declaration 6 says. (Forty
++     maps of 0.2 at every cell sum in this order to more than 8, and the region is full; the float
++     population map 0.2 has an empty one; forty count maps of 200 are an exact tie, and in.)
+ 
+ WHAT THIS MODULE DOES NOT DO. It does not generate a case, apply a row's acceptance rule, form an
+ arm or flight truth from level truths (§5.6 on certified levels: the harness's, with the placed
+@@ -117,9 +158,11 @@
+     ("epsilon", EPSILON), ("theta", THETA), ("component_min_bonds", M_BONDS), ("bands", BANDS),
+     ("level_order", "L2 empty family; L3 no edge; L4 under-resolved; otherwise Delta*"),
+     ("reference_state", "L2; L3; L4; L5 n_I > 50; n_C >= 950 compatible; n_A >= 950 adverse; otherwise unresolved (finite resolution)"),
++    ("continuous_sample", "float64 (n_seeds, L, L) in [0, 1], unrounded; seed maps added in index order from zero, / 40.0; then float_region; cells and bonds counted"),
++    ("integer_sample", "integer (n_seeds, L, L) tail counts in [0, tail]; summed over seeds; integer_region with units n_seeds * tail"),
+     ("kind", KIND),
+ )
+-CERTIFICATION_DECLARATION_SHA256_LITERAL = "92f5a289322ec3ec7c49f2e559f1b597d91ad16bdaaaccc41d73029969097420"
++CERTIFICATION_DECLARATION_SHA256_LITERAL = "be215c3fbde7bdae7dc9abf851842ac15c83039970b12077e45361a4c4995f45"
+ 
+ 
+ class F9CertificationError(F9ConfigError):
+@@ -324,6 +367,22 @@
+ 
+ 
+ # ======================= §6.2 row 15, condition (3): the reference state of a sample =======================
++def continuous_sample_geometry(maps: np.ndarray) -> Dict[str, int]:
++    """The region at θ of a sample as §6.2's generator makes it (declaration 8): 40 float64 seed maps of occupancies
++    in [0, 1], unrounded. Not an entry for tail counts: integers and count-scaled values are refused."""
++    if not isinstance(maps, np.ndarray) or maps.dtype != np.float64:
++        raise F9CertificationError("a continuous sample is a float64 numpy array; tail counts go to sample_geometry")
++    if maps.ndim != 3 or maps.shape != (C.F9_N_SEEDS, C.F9_GRID, C.F9_GRID):
++        raise F9CertificationError("a continuous sample is (n_seeds, L, L)")
++    if not bool(np.all(np.isfinite(maps))): raise F9CertificationError("a continuous sample is finite")
++    if float(maps.min()) < 0.0 or float(maps.max()) > 1.0: raise F9CertificationError("a continuous sample is occupancies in [0, 1]")
++    total = np.zeros((C.F9_GRID, C.F9_GRID), dtype=np.float64)
++    for s in range(C.F9_N_SEEDS): total += maps[s]                             # every seed map, in index order
++    mask, near = population_region(total / float(C.F9_N_SEEDS))
++    cells_in = int(mask.sum())
++    return {"region_cells": cells_in, "complement_cells": C.F9_N_CELLS - cells_in, "bonds": count_bonds(mask), "cells_within_1e-9_of_theta": near}
++
++
+ def sample_geometry(counts: np.ndarray) -> Dict[str, int]:
+     """The region of a sample of seed maps at θ, recomputed here: (S, L, L) integer tail counts in [0, tail]."""
+     c = np.asarray(counts)
+@@ -337,7 +396,8 @@
+ def reference_state(family_size: int, region_cells: int, bonds: int, n_invalid: Optional[int] = None, n_compatible: Optional[int] = None,
+                     n_adverse: Optional[int] = None) -> Dict[str, object]:
+     """The state §7's order gives one index on a sample: from the family's size, the sample region's counts, and, when
+-    the level was resampled, the three typed counts. Returns {"level", "result", "cause"}."""
++    the level was resampled, the three typed counts. Returns {"level", "result", "cause"}. The region's counts are
++    `continuous_sample_geometry`'s for a sample of §6.2's generator, `sample_geometry`'s for tail counts."""
+     if type(family_size) is not int or family_size < 0: raise F9CertificationError("not a family size")
+     geometry = step4_state(region_cells, bonds)
+     counts = (n_invalid, n_compatible, n_adverse)

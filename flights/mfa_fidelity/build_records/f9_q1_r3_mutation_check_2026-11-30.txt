@@ -1,0 +1,66 @@
+python 3.13.18 numpy 2.5.3 pytest 9.1.1
+certification.py 6a09ccb4cf80391740198dc371537186f3d0289c90bd35338099164c552843a4
+CAUGHT  clipped mean: the density term with the wrong sign   [-k clipped_normal]   1 failed, 35 deselected in 0.51s
+CAUGHT  clipped mean: the mass above 1 dropped   [-k clipped_normal]   1 failed, 35 deselected in 0.51s
+CAUGHT  clipped mean: a and b exchanged   [-k clipped_normal]   1 failed, 35 deselected in 0.46s
+CAUGHT  3x3 sum over two rows only   [-k box_sum]   1 failed, 35 deselected in 0.44s
+CAUGHT  float region excludes a tie   [-k region_of]   1 failed, 35 deselected in 0.34s
+CAUGHT  integer region excludes a tie   [-k region_of]   1 failed, 35 deselected in 0.36s
+CAUGHT  near-theta count always zero   [-k region_of]   1 failed, 35 deselected in 0.30s
+CAUGHT  bonds counted along one axis   [-k bond_count]   1 failed, 35 deselected in 0.31s
+CAUGHT  step 4: 100 cells is not enough   [-k bond_count]   1 failed, 35 deselected in 0.42s
+CAUGHT  step 4: 40 bonds is not enough   [-k bond_count]   1 failed, 35 deselected in 0.52s
+CAUGHT  step 4: the complement is not checked   [-k bond_count or states_by]   1 failed, 34 deselected in 0.50s
+CAUGHT  the 0.90 quantile   [-k quantile]   1 failed, 35 deselected in 0.42s
+CAUGHT  quantile interpolation weight   [-k quantile]   1 failed, 35 deselected in 0.30s
+CAUGHT  distances not wrapped on the torus   [-k nearest_distances]   1 failed, 35 deselected in 0.36s
+CAUGHT  the reverse distances not halved   [-k nearest_distances]   1 failed, 35 deselected in 0.39s
+CAUGHT  a 40-bond component is not resolved   [-k strip_fixture]   1 failed, 35 deselected in 0.44s
+CAUGHT  a component's term is the global term   [-k strip_fixture or displaced_loop]   1 failed, 34 deselected in 0.84s
+CAUGHT  S without the second side's component terms   [-k strip_fixture]   1 failed, 35 deselected in 0.63s
+CAUGHT  S without the first side's component terms   [-k displaced_loop or S_and]   1 failed, 1 passed, 30 deselected in 0.41s
+CAUGHT  S without the second global term   [-k S_and]   1 failed, 1 passed, 31 deselected in 1.37s
+CAUGHT  a tie keeps the highest level   [-k tie_keeps]   1 failed, 35 deselected in 0.31s
+CAUGHT  only the first contour is examined   [-k tie_keeps]   1 failed, 35 deselected in 0.40s
+CAUGHT  the minimum stops at the first contour within epsilon   [-k translations]   1 failed, 35 deselected in 26.70s
+CAUGHT  delta = epsilon is not within   [-k tie_keeps]   1 failed, 35 deselected in 0.30s
+CAUGHT  the map's state before the empty family   [-k states_by]   1 failed, 35 deselected in 8.24s
+CAUGHT  band endpoints never included   [-k bands_at]   1 failed, 35 deselected in 0.29s
+CAUGHT  band upper endpoints always included   [-k bands_at]   1 failed, 35 deselected in 0.35s
+CAUGHT  reference: 50 invalid draws is unstable   [-k reference_state_by]   1 failed, 35 deselected in 0.31s
+CAUGHT  reference: 950 compatible is not enough   [-k reference_state_by]   1 failed, 35 deselected in 0.28s
+CAUGHT  reference: 950 adverse is not enough   [-k reference_state_by]   1 failed, 35 deselected in 0.30s
+CAUGHT  reference: the unstable-edge state dropped   [-k reference_state_by]   1 failed, 35 deselected in 0.29s
+CAUGHT  reference: the sample's state before the empty family   [-k reference_state_by]   1 failed, 35 deselected in 0.35s
+CAUGHT  reference: L3 and L4 exchanged   [-k reference_state_by]   1 failed, 35 deselected in 0.32s
+CAUGHT  sample geometry from the first seed map only   [-k sample_geometry]   1 failed, 35 deselected in 8.63s
+CAUGHT  the label of the level above   [-k translations]   1 failed, 35 deselected in 26.76s
+CAUGHT  (a) continuous: an internal round-to-counts adapter through the integer entry   [-k continuous]   1 failed, 20 deselected in 0.47s
+CAUGHT  (a) continuous: each seed map rounded to thousandths, kept in floats   [-k continuous]   1 failed, 20 deselected in 0.31s
+CAUGHT  (a) continuous: the seed mean rounded to the count grid (1/40,000)   [-k continuous]   1 failed, 1 passed, 20 deselected in 0.57s
+CAUGHT  (b) continuous: the first seed map dropped   [-k continuous]   1 failed, 1 passed, 20 deselected in 0.38s
+CAUGHT  (b) continuous: the last seed map dropped   [-k continuous]   1 failed, 1 passed, 20 deselected in 0.41s
+CAUGHT  (b) continuous: a middle seed map dropped   [-k continuous]   1 failed, 1 passed, 20 deselected in 0.63s
+CAUGHT  (b) continuous: the last seed map dropped and the mean taken over 39   [-k continuous]   1 failed, 2 passed, 20 deselected in 0.83s
+CAUGHT  (b) continuous: the seed sum divided by 39   [-k continuous]   1 failed, 20 deselected in 0.38s
+CAUGHT  (c) continuous: the 3x3 average does not wrap (zeros beyond the border)   [-k continuous]   1 failed, 20 deselected in 0.42s
+CAUGHT  (c) continuous: the 3x3 average does not wrap (the border line repeated)   [-k continuous]   1 failed, 2 passed, 20 deselected in 0.93s
+CAUGHT  (c) continuous: the 3x3 average wraps along one axis only   [-k continuous]   1 failed, 20 deselected in 0.31s
+CAUGHT  (d) continuous: a computed mean equal to theta is out (>= made >)   [-k continuous]   1 failed, 5 passed, 20 deselected in 1.46s
+CAUGHT  (e) continuous: values outside [0, 1] accepted   [-k continuous]   1 failed, 10 passed, 20 deselected in 1.57s
+CAUGHT  (e) continuous: values above 1 accepted   [-k continuous]   1 failed, 10 passed, 20 deselected in 1.30s
+CAUGHT  (e) continuous: values below 0 accepted   [-k continuous]   1 failed, 10 passed, 20 deselected in 1.37s
+CAUGHT  continuous: any dtype accepted   [-k continuous]   1 failed, 11 passed, 20 deselected in 1.64s
+CAUGHT  continuous: array subclasses accepted (a masked array among them)   [-k continuous]   1 failed, 12 passed, 20 deselected in 1.59s
+CAUGHT  continuous: only masked arrays refused, other subclasses accepted   [-k continuous]   1 failed, 12 passed, 20 deselected in 1.58s
+CAUGHT  (a) continuous: each seed map converted to integers at 1e16 and back (L2 round 2, 5.1)   [-k continuous]   1 failed, 13 passed, 20 deselected in 1.86s
+CAUGHT  (a) continuous: each seed map floored to thousandths (L2 round 2, 5.2)   [-k continuous]   1 failed, 2 passed, 20 deselected in 0.79s
+CAUGHT  continuous: the shape is not checked   [-k continuous]   1 failed, 6 passed, 20 deselected in 1.58s
+CAUGHT  continuous: bonds counted along one axis   [-k continuous]   1 failed, 2 passed, 20 deselected in 0.79s
+CAUGHT  continuous: the near-theta count always zero   [-k continuous]   1 failed, 5 passed, 20 deselected in 1.37s
+CAUGHT  the integer sample entry accepts floats   [-k sample_geometry]   1 failed, 35 deselected in 9.18s
+CAUGHT  reference: 50 invalid draws is unstable (every triple)   [-k every_triple]   1 failed, 35 deselected in 0.36s
+CAUGHT  reference: 950 adverse is not enough (every triple)   [-k every_triple]   1 failed, 35 deselected in 0.44s
+61 of 61 caught
+SURVIVED (declared equivalent)  continuous: the finiteness line removed (NaN and infinity are refused further on)   [-k continuous]   16 passed, 20 deselected in 1.96s
+certification.py restored 6a09ccb4cf80391740198dc371537186f3d0289c90bd35338099164c552843a4

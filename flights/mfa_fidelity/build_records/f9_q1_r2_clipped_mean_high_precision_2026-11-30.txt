@@ -1,0 +1,5 @@
+python 3.13.18 numpy 2.5.3 mpmath 1.4.1
+m = nextafter(0.2, 1), sigma = 0.001: 0.20000000000000003885780586188 -> nearest float 0.20000000000000004
+m = 0, sigma = 1e-20: 3.98942280401e-21
+forty seed values of 0.2: sum, seed mean, computed 3x3 mean: ['8.000000000000004', '0.2000000000000001', '0.20000000000000012']
+a population value of 0.2: computed 3x3 mean: 0.19999999999999998
