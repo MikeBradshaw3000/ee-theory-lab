@@ -1,0 +1,171 @@
+--- a/mfa_instrument/f9/evaluator.py
++++ b/mfa_instrument/f9/evaluator.py
+@@ -61,6 +61,34 @@
+ It does not combine indices, levels or arms (§5.6), read a run record, hold a master, or
+ write a file. A runtime fault or a malformed input raises: that is an apparatus failure (§7), never an
+ invalid draw.
++
++THE CONTINUOUS REPRESENTATION (added 2026-12-01; Mike's decision for option A of the Q2 integration
++declaration; F9 Interpretation 003). Contract §6.2 qualifies this evaluator on seed maps that are
++occupancies already, X_s = clip(μ⁰ + σ·Z_s, 0, 1): float64 values in [0, 1], not tail counts. The
++evaluator must receive that same sample object, unrounded. `evaluate_level_continuous` is its entry. X_s
++stands where A(W = 1)/1,000 stands in step 1.
++  What differs is steps 1 and 2 only, and they are decided on floats, not integers:
++    the weighted seed sum   total = 0; for s = 0, …, 39 in index order: total += float(w_s) · X_s
++                            (for the observed map every w_s is 1 and the product is X_s exactly);
++    the seed mean           p̄ = total / 40.0;
++    the 3×3 periodic mean   the nine shifts summed from zero in (di, dj) order, di then dj over
++                            (−1, 0, 1), divided by 9.0;
++    the criterion           that mean ≥ 0.2 as floats, ties in the computed array included, no tolerance.
++  Where a computed mean is within rounding of θ, rounding decides the region, and with it everything
++  after: whether the level is informative, which components are checked, the discrepancy, a draw's
++  type. No exact classification of a continuous sample is claimed. The integer entry is exact and is
++  not changed by any of this.
++  What is shared is everything else, and it is one body of code, not a copy: `_evaluate_region` (steps
++  3 to 7 on a region) and `_evaluate_level` (the observed map, the declared stream or the constructed
++  resamples, the order of states, the typed counts, the result). `evaluate_level` and
++  `evaluate_level_continuous` each check their own input and call `_evaluate_level` with their own
++  region function; `evaluate_map` and `evaluate_map_continuous` each call `_evaluate_region`.
++  The input is `numpy.ndarray` itself, dtype float64, shape (40, L, L), finite, in [0, 1]. A subclass
++  (a masked array is one), an integer array, a count-scaled array, a NaN, an infinity: each raises.
++  The continuous rule has its own declaration and digest (EVALUATOR_CONTINUOUS_DECLARATION). The
++  declaration of the integer rule and its digest are unchanged, so every record and module that carries
++  that digest is unchanged. A continuous level record carries "representation": "continuous
++  occupancies"; an integer level record is what it was, key for key.
+ """
+ from __future__ import annotations
+ 
+@@ -97,6 +125,19 @@
+ )
+ EVALUATOR_DECLARATION_SHA256_LITERAL = "79e93ccade624ec473c7c60225183458e0ed168e13c4e23fb7dbaa6ed2d2fef7"
+ 
++# The continuous representation (§6.2's seed maps as generated): its own declaration, beside the integer rule's.
++THETA_FLOAT = 0.2                                     # θ as the float the continuous criterion compares with
++REPRESENTATION_CONTINUOUS = "continuous occupancies"
++EVALUATOR_CONTINUOUS_DECLARATION = (
++    ("input", "plain float64 ndarray, no subclass, (n_seeds, L, L), finite, in [0, 1], unrounded"),
++    ("weighted_sum", "total = zeros; for s in index order: total += float(w[s]) * maps[s]; then / float(n_seeds)"),
++    ("smoothing", "nine periodic shifts summed from zero in (di, dj) order, di then dj over (-1, 0, 1); then / 9.0"),
++    ("criterion", "smoothed >= 0.2 as floats; ties in the computed array included; no tolerance"),
++    ("lifecycle", "the integer entry's own code: steps 3 to 7 on the region; observed map; declared stream or constructed resamples; typed counts; result order"),
++    ("record", "the integer level record's keys and 'representation': 'continuous occupancies'"),
++)
++EVALUATOR_CONTINUOUS_DECLARATION_SHA256_LITERAL = "6fa7438003bc571898e231bef707fc8e452d2be91e847625efc94ef1f0a35bc1"
++
+ RESULT_COMPATIBLE, RESULT_ADVERSE, RESULT_UNRESOLVED, RESULT_NOT_INFORMATIVE = "compatible", "adverse", "unresolved", "not informative"
+ CAUSE_UNSTABLE, CAUSE_NO_EDGE, CAUSE_BELOW_MINIMUM, CAUSE_NO_CONTOUR = "unstable edge", "no edge at theta", "below the informative minimum", "no eligible contour"
+ 
+@@ -120,6 +161,19 @@
+     return lit
+ 
+ 
++def verify_continuous_declaration() -> str:
++    """The continuous rule's own digest. It verifies the integer rule's declaration first: the two stand together."""
++    verify_evaluator_declaration()
++    if C.F9_THETA_MICRO / C.MICRO_UNITS != THETA_FLOAT or THETA_FLOAT != 0.2:
++        raise F9ConfigError("the float threshold is not the registered theta")
++    lit = EVALUATOR_CONTINUOUS_DECLARATION_SHA256_LITERAL
++    if len(lit) != 64 or any(ch not in "0123456789abcdef" for ch in lit):
++        raise F9ConfigError("continuous declaration digest literal is not a 64-hex sha256 (no sentinel or placeholder is accepted)")
++    if C.frozen_digest(EVALUATOR_CONTINUOUS_DECLARATION) != lit:
++        raise F9ConfigError("continuous declaration differs from its frozen literal digest")
++    return lit
++
++
+ EPSILON = C.F9_EPSILON_MICRO / C.MICRO_UNITS                             # 2.0 cells, exact
+ _PRUNE_R2 = (2 * C.F9_EPSILON_MICRO // C.MICRO_UNITS + 1) ** 2           # (2ε + 1)² in doubled units: 25
+ 
+@@ -166,6 +220,32 @@
+     return B * C.MICRO_UNITS >= C.F9_THETA_MICRO * 9 * C.F9_N_SEEDS * C.F9_TAIL_TICKS, B
+ 
+ 
++def check_occupancies(maps) -> np.ndarray:
++    """The seed maps of one level as §6.2 generates them: `numpy.ndarray` itself (no subclass: a subclass can answer
++    these checks from other values than the sum reads), float64, (n_seeds, L, L), finite, every value in [0, 1].
++    Returned as given: nothing is rounded, scaled or converted."""
++    if type(maps) is not np.ndarray or maps.dtype != np.float64:
++        raise F9EvaluatorError("continuous seed maps are a plain float64 numpy array (no subclass, no masked array); tail counts go to the integer entry")
++    if maps.ndim != 3 or maps.shape != (C.F9_N_SEEDS, C.F9_GRID, C.F9_GRID):
++        raise F9EvaluatorError("continuous seed maps are (n_seeds, L, L)")
++    if not bool(np.all(np.isfinite(maps))): raise F9EvaluatorError("a continuous seed map holds a NaN or an infinity")
++    if float(maps.min()) < 0.0 or float(maps.max()) > 1.0: raise F9EvaluatorError("an occupancy is outside [0, 1]")
++    return maps
++
++
++def occupied_region_continuous(maps: np.ndarray, weights: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
++    """Steps 1 and 2 on continuous seed maps, in the declared float arithmetic: the region {computed p̃ ≥ θ}, ties in
++    the computed array included, and the computed p̃ it was decided on. `weights` are the integer multiplicities."""
++    total = np.zeros((C.F9_GRID, C.F9_GRID), dtype=np.float64)
++    for s in range(C.F9_N_SEEDS): total += float(weights[s]) * maps[s]          # every seed map, in index order
++    pbar = total / float(C.F9_N_SEEDS)
++    smooth = np.zeros((C.F9_GRID, C.F9_GRID), dtype=np.float64)
++    for di in (-1, 0, 1):
++        for dj in (-1, 0, 1): smooth += np.roll(np.roll(pbar, di, axis=0), dj, axis=1)
++    smooth = smooth / 9.0
++    return smooth >= THETA_FLOAT, smooth
++
++
+ def p_tilde(B: np.ndarray) -> np.ndarray:
+     """The 3×3-averaged seed-mean occupancy as a float, for reports. No decision reads it."""
+     return B / float(9 * C.F9_N_SEEDS * C.F9_TAIL_TICKS)
+@@ -361,6 +441,17 @@
+ def evaluate_map(counts: np.ndarray, weights: np.ndarray, families: Dict[str, IndexFamily], brute: bool = False) -> Dict[str, object]:
+     """Steps 1 to 7 on one map (the seed maps with the given multiplicities), for every index in `families`."""
+     mask, B = occupied_region(counts, weights)
++    return _evaluate_region(mask, families, brute)
++
++
++def evaluate_map_continuous(maps: np.ndarray, weights: np.ndarray, families: Dict[str, IndexFamily], brute: bool = False) -> Dict[str, object]:
++    """`evaluate_map` for continuous seed maps: its own steps 1 and 2, then the same steps 3 to 7."""
++    mask, smooth = occupied_region_continuous(maps, weights)
++    return _evaluate_region(mask, families, brute)
++
++
++def _evaluate_region(mask: np.ndarray, families: Dict[str, IndexFamily], brute: bool) -> Dict[str, object]:
++    """Steps 3 to 7 on a region, for every index in `families`. The one body both representations run."""
+     e = G.edge(mask)
+     reason = step4(mask, e)
+     out = {"region_cells": int(mask.sum()), "bonds": e.n_bonds, "component_sizes": list(e.component_sizes()),
+@@ -415,16 +506,31 @@
+     It exists for the qualification's constructed resample sets (§6.1); a record made with it says so and is not a
+     record of the declared rule."""
+     verify_evaluator_declaration()
+-    counts = check_counts(counts); families = _check_families(families); key = stream_key(key)
++    return _evaluate_level(check_counts(counts), occupied_region, None, families, key, brute, multiplicities)
++
++
++def evaluate_level_continuous(maps, families: Dict[str, IndexFamily], key, brute: bool = False, multiplicities: Optional[np.ndarray] = None) -> Dict[str, object]:
++    """§5.5 for one level whose 40 seed maps are continuous occupancies, as §6.2's generator makes them (see THE
++    CONTINUOUS REPRESENTATION). Steps 1 and 2 are `occupied_region_continuous`; everything after is the code
++    `evaluate_level` runs. `key` and `multiplicities` are as there."""
++    verify_continuous_declaration()
++    return _evaluate_level(check_occupancies(maps), occupied_region_continuous, REPRESENTATION_CONTINUOUS, families, key, brute, multiplicities)
++
++
++def _evaluate_level(counts: np.ndarray, region, representation: Optional[str], families, key, brute: bool, multiplicities) -> Dict[str, object]:
++    """The level lifecycle both entries run, on seed maps already checked by the entry: `region(maps, weights)` is the
++    entry's steps 1 and 2 and is the only thing that differs. `counts` is the checked seed maps of either kind."""
++    families = _check_families(families); key = stream_key(key)
+     mult = None
+     if multiplicities is not None:                            # checked before anything is computed, whether or not it will be used
+         given = np.asarray(multiplicities)
+         if given.shape != (N_RESAMPLES, C.F9_N_SEEDS): raise F9EvaluatorError("constructed resamples are (n_resamples, n_seeds)")
+         mult = np.stack([check_weights(row) for row in given])
+     ones = np.ones(C.F9_N_SEEDS, dtype=np.int64)
+-    point = evaluate_map(counts, ones, families, brute)
++    point = _evaluate_region(region(counts, ones)[0], families, brute)
+     record: Dict[str, object] = {"stream_key": list(key), "stream_role": EVALUATOR_STREAM_ROLE, "n_resamples": N_RESAMPLES,
+                                  "declared_stream": multiplicities is None, "point": point, "indices": {}, "resampled": False}
++    if representation is not None: record["representation"] = representation
+     applicable = {}
+     for name, fam in families.items():
+         if len(fam) == 0:                                                   # §7: L2 (constant index) before L3 and L4 (the map's state)
+@@ -441,7 +547,7 @@
+     level_index = {name: np.full(N_RESAMPLES, -1, dtype=np.int64) for name in applicable}
+     reasons: Dict[str, int] = {}
+     for r in range(N_RESAMPLES):
+-        draw = evaluate_map(counts, mult[r], applicable, brute)
++        draw = _evaluate_region(region(counts, mult[r])[0], applicable, brute)
+         if not draw["informative"]:
+             reasons[draw["reason"]] = reasons.get(draw["reason"], 0) + 1
+             for name in applicable: types[name][r] = "I"

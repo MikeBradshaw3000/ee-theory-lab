@@ -1,0 +1,16 @@
+--- a/f9_m3c_mutation_check.py
++++ b/f9_m3c_mutation_check.py
+@@ -36,6 +36,13 @@
+     ("the divisions merged (the sum of sums over 360)", Q, "    pbar = total / float(C.F9_N_SEEDS)\n", "    pbar = total / 1.0\n    if True: return (lambda sm: (sm >= THETA_FLOAT, sm))(sum(np.roll(np.roll(pbar, di, axis=0), dj, axis=1) for di in (-1, 0, 1) for dj in (-1, 0, 1)) / 360.0)\n"),
+     ("a computed mean equal to theta is out (>= made >)", Q, "return smooth >= THETA_FLOAT, smooth", "return smooth > THETA_FLOAT, smooth"),
+     ("the float threshold is 0.2 less one unit in the last place", Q, "return smooth >= THETA_FLOAT, smooth", "return smooth >= 0.19999999999999998, smooth"),
++    # ---- round 2 (L2 round 1, Q6)
++    ("a sample that is not C-contiguous is rounded to thousandths before the sum", "memory_layout", SUM, "for s in range(C.F9_N_SEEDS): total += float(weights[s]) * (maps[s] if maps.flags[\"C_CONTIGUOUS\"] else np.rint(1000.0 * maps[s]) / 1000.0)"),
++    ("a sample that is not C-contiguous is copied through float32", "memory_layout", SUM, "for s in range(C.F9_N_SEEDS): total += float(weights[s]) * (maps[s] if maps.flags[\"C_CONTIGUOUS\"] else maps[s].astype(np.float32).astype(np.float64))"),
++    ("an adverse draw is recorded as compatible", "every_draw", "                types[name][r] = \"A\"\n", "                types[name][r] = \"C\"\n"),
++    ("a compatible draw's fitted level is recorded one too high", "every_draw", "level_index[name][r] = f[\"level_index\"]", "level_index[name][r] = f[\"level_index\"] + 1"),
++    ("a compatible draw's discrepancy is not recorded", "every_draw", "types[name][r] = \"C\"; delta[name][r] = f[\"delta\"];", "types[name][r] = \"C\";"),
++    ("the label range is taken over every draw's level, not the compatible ones", "every_draw", "labels = [fam.label(int(k)) for k in level_index[name][types[name] == \"C\"]]", "labels = [fam.label(int(k)) for k in level_index[name]]"),
+     # ---- the continuous input
+     ("array subclasses accepted (a masked array among them)", "refuses", "if type(maps) is not np.ndarray or maps.dtype != np.float64:", "if not isinstance(maps, np.ndarray) or maps.dtype != np.float64:"),
+     ("only masked arrays refused, other subclasses accepted", "refuses", "if type(maps) is not np.ndarray or maps.dtype != np.float64:", "if not isinstance(maps, np.ndarray) or isinstance(maps, np.ma.MaskedArray) or maps.dtype != np.float64:"),

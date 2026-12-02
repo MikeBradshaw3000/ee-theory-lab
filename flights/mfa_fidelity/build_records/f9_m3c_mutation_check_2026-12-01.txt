@@ -1,0 +1,48 @@
+python 3.13.18 numpy 2.5.3 pytest 9.1.1
+evaluator.py b85bc135ec2455a0b3620b240832cfe7488403584e36d6266bbdba4ef62d1720
+CAUGHT  weights ignored (every resample is the observed map)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.45s
+CAUGHT  weights used as present or absent, not as multiplicities   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.42s
+CAUGHT  the first seed map dropped   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.39s
+CAUGHT  the last seed map dropped   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.32s
+CAUGHT  a middle seed map dropped   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.33s
+CAUGHT  the seed maps added in reverse order   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.35s
+CAUGHT  the seed sum divided by 39   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.36s
+CAUGHT  each seed map rounded to thousandths, kept in floats   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.33s
+CAUGHT  each seed map floored to thousandths   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.32s
+CAUGHT  each seed map converted to integers at 1e16 and back   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.40s
+CAUGHT  the continuous region through the integer rule on rounded counts   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.38s
+CAUGHT  the seed mean rounded to the count grid (1/40,000)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.32s
+CAUGHT  the 3x3 average does not wrap (zeros beyond the border)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.33s
+CAUGHT  the 3x3 average does not wrap (the border line repeated)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.32s
+CAUGHT  the 3x3 average wraps along one axis only   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.33s
+CAUGHT  the nine shifts summed in the other order (dj outside di)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.32s
+CAUGHT  the divisions merged (the sum of sums over 360)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 11 deselected in 0.35s
+CAUGHT  a computed mean equal to theta is out (>= made >)   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 2 passed, 11 deselected in 0.63s
+CAUGHT  the float threshold is 0.2 less one unit in the last place   [-k declared_arithmetic or multiplicities or tie_in or reference_computes]   1 failed, 2 passed, 11 deselected in 0.72s
+CAUGHT  array subclasses accepted (a masked array among them)   [-k refuses]   1 failed, 14 deselected in 8.03s
+CAUGHT  only masked arrays refused, other subclasses accepted   [-k refuses]   1 failed, 14 deselected in 8.03s
+CAUGHT  any dtype accepted   [-k refuses]   1 failed, 14 deselected in 18.57s
+CAUGHT  the shape is not checked   [-k refuses]   1 failed, 14 deselected in 7.84s
+CAUGHT  NaN and infinity not checked   [-k refuses]   1 failed, 14 deselected in 7.48s
+CAUGHT  values outside [0, 1] accepted   [-k refuses]   1 failed, 14 deselected in 7.43s
+CAUGHT  values above 1 accepted   [-k refuses]   1 failed, 14 deselected in 7.63s
+CAUGHT  values below 0 accepted   [-k refuses]   1 failed, 14 deselected in 7.73s
+CAUGHT  the continuous entry converts its input to float64   [-k refuses]   1 failed, 14 deselected in 18.30s
+CAUGHT  the integer entry accepts floats   [-k refuses]   1 failed, 14 deselected in 7.55s
+CAUGHT  every resample evaluated as the observed map   [-k gives_the_records or boundary_of_fifty]   1 failed, 13 deselected in 63.12s (0:01:03)
+CAUGHT  the observed map evaluated with the first resample's weights   [-k gives_the_records]   1 failed, 14 deselected in 33.43s
+CAUGHT  the declared stream is drawn for another key   [-k decides_each_draw]   1 failed, 14 deselected in 12.13s
+CAUGHT  the continuous entry runs the integer rule's region   [-k one_lifecycle or only_difference]   1 failed, 13 deselected in 0.21s
+CAUGHT  the integer entry runs the continuous region   [-k gives_the_records]   1 failed, 14 deselected in 8.19s
+CAUGHT  the integer record gains the representation key   [-k gives_the_records]   1 failed, 14 deselected in 19.62s
+CAUGHT  the continuous record lacks the representation key   [-k only_difference or states]   1 failed, 13 deselected in 7.44s
+CAUGHT  the continuous entry does not verify its declaration   [-k two_declarations]   1 failed, 14 deselected in 7.65s
+CAUGHT  the integer entry does not verify its declaration   [-k two_declarations]   1 failed, 14 deselected in 7.38s
+CAUGHT  the continuous declaration is verified without the integer one   [-k two_declarations]   1 failed, 14 deselected in 7.62s
+CAUGHT  a constant index no longer outranks the map's state   [-k states]   1 failed, 14 deselected in 7.15s
+CAUGHT  51 invalid draws is not yet unstable   [-k boundary_of_fifty]   1 failed, 14 deselected in 28.32s
+CAUGHT  950 compatible draws is not enough   [-k boundary_of_fifty]   1 failed, 14 deselected in 18.52s
+CAUGHT  one_map: the continuous one-map function runs the integer region   [-k reference_computes or boundary_of_fifty]   1 failed, 13 deselected in 0.28s
+CAUGHT  the evaluator names the reference module   [-k reaches_no_reference]   1 failed, 14 deselected in 0.22s
+44 of 44 caught
+evaluator.py restored b85bc135ec2455a0b3620b240832cfe7488403584e36d6266bbdba4ef62d1720

@@ -1,0 +1,87 @@
+--- a/tests/test_f9_m3c.py
++++ b/tests/test_f9_m3c.py
+@@ -473,6 +473,84 @@
+     return _SMALL["P"]
+ 
+ 
++def continuous_arith(mask, amp=300):
++    """A continuous sample built by arithmetic alone (no random stream): the count pattern over 1,000, moved off the
++    multiples of 1/1,000 by a second fixed pattern below 1e-5, and clipped to [0, 1]."""
++    s = np.arange(S, dtype=np.int64)[:, None, None]; i = np.arange(L, dtype=np.int64)[None, :, None]; j = np.arange(L, dtype=np.int64)[None, None, :]
++    fine = ((s * 31 + i * 17 + j * 13 + s * i * j) % 97).astype(np.float64) * 1e-7
++    x = np.clip(arith_counts(mask, amp=amp) / 1000.0 + fine, 0.0, 1.0)
++    assert x.dtype == np.float64 and type(x) is np.ndarray and int((np.rint(x * 1000.0) / 1000.0 != x).sum()) > 0.9 * x.size
++    return x
++
++
++def test_a_sample_in_another_memory_layout_is_read_as_it_is(fams):
++    """L2, M3C round 1, Q6: the arithmetic tests used contiguous arrays, so a fault that touched only other layouts would
++    pass them. Here the samples are views: transposed, reversed, and strided out of a larger array. The values are read
++    as they are: the region is the cell-by-cell calculation's bit for bit, and the level record is the contiguous copy's."""
++    flat = np.full((S, L, L), 0.1); flat[:, :, 20:60] = 0.1996                # L2's sample, built so that its transpose is the stripe on lines 20 to 59
++    t = flat.transpose(0, 2, 1)
++    assert type(t) is np.ndarray and not t.flags["C_CONTIGUOUS"] and float(t.max()) < 0.2
++    assert int(E.occupied_region_continuous(t, ONES)[0].sum()) == 0 == int(E.occupied_region_continuous(np.ascontiguousarray(t), ONES)[0].sum())
++    assert int(E.occupied_region_continuous(np.rint(1000.0 * t) / 1000.0, ONES)[0].sum()) == 3800       # what rounding this layout to thousandths would give
++    rec = E.evaluate_level_continuous(t, fams["TA"], (41,))
++    assert rec["indices"]["P"] == {"result": "not informative", "cause": "no edge at theta", "resampled": False} and rec["point"]["region_cells"] == 0
++    # the declared arithmetic on views of a sample with a region
++    x = continuous_arith(_ta_region(fams))
++    big = np.zeros((2 * S, 2 * L, L)); big[::2, ::2, :] = x
++    views = {"transposed": np.ascontiguousarray(x.transpose(0, 2, 1)).transpose(0, 2, 1),
++             "reversed on every axis": np.ascontiguousarray(x[::-1, ::-1, ::-1])[::-1, ::-1, ::-1],
++             "strided out of a larger array": big[::2, ::2, :],
++             "Fortran order": np.asfortranarray(x)}
++    rows = constructed_rows()
++    for name, v in views.items():
++        assert type(v) is np.ndarray and not v.flags["C_CONTIGUOUS"] and np.array_equal(v, x), name
++        for w in (ONES, rows[0], rows[1]):
++            mask, smooth = E.occupied_region_continuous(v, w)
++            want_mask, want_smooth = E.occupied_region_continuous(x, w)
++            assert np.array_equal(smooth, want_smooth) and np.array_equal(mask, want_mask), name
++    want_mask, want_smooth = slow_region(views["transposed"], rows[0])       # and against the cell-by-cell calculation, read through the view
++    got_mask, got_smooth = E.occupied_region_continuous(views["transposed"], rows[0])
++    assert np.array_equal(got_smooth, want_smooth) and np.array_equal(got_mask, want_mask) and 0 < int(got_mask.sum()) < N
++    a = E.evaluate_level_continuous(x, fams["TA"], (41,), multiplicities=rows)
++    b = E.evaluate_level_continuous(views["strided out of a larger array"], fams["TA"], (41,), multiplicities=rows)
++    assert a["resampled"] and a.pop("representation") == b.pop("representation")
++    _same_record(a, b)
++
++
++def test_every_draw_of_a_mixed_continuous_level_is_the_one_map_result(fams):
++    """L2, M3C round 1, Q6. A continuous level whose draws are both compatible and adverse (half of the region three cells
++    off its contour): each of the 1,000 draws is recomputed here as one map and compared with the record in full: its
++    type, its discrepancy, its fitted level, and from those the counts, the result and the range of compatible labels."""
++    base = _ta_region(fams)
++    x = continuous_arith(np.where(np.arange(L)[None, :] < 50, grow(base, 3), base))
++    rows = constructed_rows()
++    rec = E.evaluate_level_continuous(x, fams["TA"], (43,), multiplicities=rows)
++    assert rec["resampled"] and rec["representation"] == "continuous occupancies" and rec["declared_stream"] is False
++    want = {name: {"types": [], "delta": [], "level_index": []} for name in ("P", "H")}
++    reasons = {}
++    for r in range(1000):
++        one = E.evaluate_map_continuous(x, rows[r], fams["TA"])
++        if not one["informative"]: reasons[one["reason"]] = reasons.get(one["reason"], 0) + 1
++        for name in want:
++            f = one["indices"].get(name) if one["informative"] else None
++            kind = "I" if f is None else ("C" if f["within"] else "A")
++            want[name]["types"].append(kind)
++            want[name]["delta"].append(f["delta"] if kind == "C" else float("nan"))
++            want[name]["level_index"].append(f["level_index"] if kind == "C" else -1)
++    assert rec["invalid_reasons"] == dict(sorted(reasons.items()))
++    for name in want:
++        got = rec["indices"][name]
++        types = np.array(want[name]["types"])
++        assert np.array_equal(got["types"], types) and np.array_equal(got["level_index"], np.array(want[name]["level_index"], dtype=np.int64))
++        assert np.array_equal(got["delta"], np.array(want[name]["delta"]), equal_nan=True)
++        n_C, n_A, n_I = int((types == "C").sum()), int((types == "A").sum()), int((types == "I").sum())
++        assert (got["n_C"], got["n_A"], got["n_I"]) == (n_C, n_A, n_I) and (got["result"], got["cause"]) == E.result_from_counts(n_C, n_A, n_I)
++        labels = [fams["TA"][name].label(int(k)) for k in got["level_index"][types == "C"]]
++        assert got["lambda_star_range"] == ([min(labels), max(labels)] if labels else None)
++    p = rec["indices"]["P"]
++    assert p["n_C"] >= 50 and p["n_A"] >= 50 and p["result"] == "unresolved"       # both kinds of scored draw, in numbers
++
++
+ # ======================= refusals =======================
+ def test_the_continuous_entry_refuses_what_is_not_a_plain_float64_sample(fams):
+     ok = np.full((S, L, L), 0.3)

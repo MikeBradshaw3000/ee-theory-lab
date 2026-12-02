@@ -1,0 +1,10 @@
+python 3.13.18 numpy 2.5.3
+evaluator.py b85bc135ec2455a0b3620b240832cfe7488403584e36d6266bbdba4ef62d1720 has the continuous entry: True
+test_f9_m3c.py 754410be228fb9f4056287b9e9e3633a39568a0539858e40b968c829e3e4149f
+constructed rows 8a0517d177f3df3594271351561b4059fe1e4c4d07391d37a20d6ff62015c5dc max multiplicity 7
+277f6f808c834a70e226322d54af59e7f1d35794b9527155e6db181edf0a2366 | on its contour | cells 4897 bonds 388 | {'H': ('compatible', None, 1000, 0, 0), 'P': ('compatible', None, 1000, 0, 0)} | {}
+9c28839a89765e59086c787d4835e886eb47da94dbbc5b540d9cd2d3eb472627 | half of it three cells off its contour | cells 5213 bonds 390 | {'H': ('unresolved', None, 437, 563, 0), 'P': ('unresolved', None, 437, 563, 0)} | {}
+9a6466616fcb10cada2bfb384f47541d44eed528fa4a1d370db98210d024e75c | off the family | cells 1390 bonds 150 | {'H': ('adverse', None, 0, 1000, 0), 'P': ('adverse', None, 0, 1000, 0)} | {}
+7b50d40291dbb29d8972fb3e312a4cbd1b4abf52c02c042383b0cb668f571f9e | at the informative minimum, more invalid draws | cells 100 bonds 40 | {'H': ('not informative', 'unstable edge', 0, 902, 98), 'P': ('not informative', 'unstable edge', 0, 902, 98)} | {'the region has under 100 cells': 98}
+31ca9331b6ac4a5dbdb89458c4aad11b304a45b6b0312368ff4efcf23ad89237 | at the informative minimum, fewer invalid draws | cells 105 bonds 44 | {'H': ('adverse', None, 0, 973, 27), 'P': ('adverse', None, 0, 973, 27)} | {'the region has under 100 cells': 27}
+dee27a1172bc70910f62809771a109bd165d505d648a525c5187aac03507cb52 | a constant index | cells 4897 bonds 388 | {'H': ('not informative', 'no eligible contour', None, None, None), 'P': ('not informative', 'no eligible contour', None, None, None)} | None

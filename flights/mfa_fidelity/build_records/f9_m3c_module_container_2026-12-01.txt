@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/e/repo/flights/mfa_fidelity/instrument
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 15 items
+
+tests/test_f9_m3c.py::test_the_two_declarations PASSED                   [  6%]
+tests/test_f9_m3c.py::test_the_integer_entry_gives_the_records_it_gave_before_this_edit PASSED [ 13%]
+tests/test_f9_m3c.py::test_both_entries_run_one_lifecycle_and_nothing_of_it_is_copied PASSED [ 20%]
+tests/test_f9_m3c.py::test_the_region_function_is_the_only_difference_in_execution PASSED [ 26%]
+tests/test_f9_m3c.py::test_the_continuous_region_is_the_declared_arithmetic_for_the_observed_map_and_for_resamples PASSED [ 33%]
+tests/test_f9_m3c.py::test_weights_enter_as_multiplicities PASSED        [ 40%]
+tests/test_f9_m3c.py::test_a_tie_in_the_computed_array_is_in_and_the_arithmetic_is_not_exact PASSED [ 46%]
+tests/test_f9_m3c.py::test_the_observed_region_is_the_one_the_reference_computes_separately PASSED [ 53%]
+tests/test_f9_m3c.py::test_on_counts_with_a_margin_from_theta_the_continuous_record_is_the_integer_record PASSED [ 60%]
+tests/test_f9_m3c.py::test_states_of_a_continuous_level PASSED           [ 66%]
+tests/test_f9_m3c.py::test_constructed_resamples_at_the_boundary_of_fifty_on_continuous_maps PASSED [ 73%]
+tests/test_f9_m3c.py::test_a_clipped_gaussian_level_on_the_declared_stream PASSED [ 80%]
+tests/test_f9_m3c.py::test_the_declared_stream_for_the_key_decides_each_draw PASSED [ 86%]
+tests/test_f9_m3c.py::test_the_continuous_entry_refuses_what_is_not_a_plain_float64_sample PASSED [ 93%]
+tests/test_f9_m3c.py::test_everything_else_placed_is_byte_unchanged_and_the_evaluator_reaches_no_reference PASSED [100%]
+
+============================= slowest 8 durations ==============================
+56.93s call     tests/test_f9_m3c.py::test_the_integer_entry_gives_the_records_it_gave_before_this_edit
+48.84s call     tests/test_f9_m3c.py::test_on_counts_with_a_margin_from_theta_the_continuous_record_is_the_integer_record
+25.04s call     tests/test_f9_m3c.py::test_the_declared_stream_for_the_key_decides_each_draw
+23.56s call     tests/test_f9_m3c.py::test_a_clipped_gaussian_level_on_the_declared_stream
+21.58s call     tests/test_f9_m3c.py::test_constructed_resamples_at_the_boundary_of_fifty_on_continuous_maps
+8.09s setup    tests/test_f9_m3c.py::test_the_two_declarations
+0.39s call     tests/test_f9_m3c.py::test_the_continuous_region_is_the_declared_arithmetic_for_the_observed_map_and_for_resamples
+0.13s call     tests/test_f9_m3c.py::test_the_observed_region_is_the_one_the_reference_computes_separately
+======================== 15 passed in 185.05s (0:03:05) ========================
