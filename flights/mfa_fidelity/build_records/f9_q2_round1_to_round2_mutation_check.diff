@@ -1,0 +1,44 @@
+--- a/f9_q2_mutation_check.py
++++ b/f9_q2_mutation_check.py
+@@ -17,10 +17,12 @@
+ OP, LAW, STR, DRAW = "noise_operator", "seed_map_is or without_noise", "stream_keys or depends_on_its_own", "declared_draws"
+ MUTATIONS = [
+     # ---- calibration: the bin of a value
+-    (CAL, "the bin by float division", B, "micro = np.rint(a * float(MICRO_UNITS)).astype(np.int64)\n    return np.minimum(micro // BIN_MICRO, N_BINS - 1)", "return np.minimum(np.floor(a / 0.02).astype(np.int64), N_BINS - 1)"),
+-    (CAL, "the value floored to a micro-unit, not rounded", B, "micro = np.rint(a * float(MICRO_UNITS)).astype(np.int64)", "micro = np.floor(a * float(MICRO_UNITS)).astype(np.int64)"),
+-    (CAL, "an edge value takes the bin below", B, "return np.minimum(micro // BIN_MICRO, N_BINS - 1)", "return np.minimum(np.maximum(micro - 1, 0) // BIN_MICRO, N_BINS - 1)"),
+-    (CAL, "the last bin is not closed at 1", B, "return np.minimum(micro // BIN_MICRO, N_BINS - 1)", "return micro // BIN_MICRO"),
++    (CAL, "the bin by float division", B, "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), a, side=\"right\").astype(np.int64)", "return np.minimum(np.floor(a / 0.02).astype(np.int64), N_BINS - 1)"),
++    (CAL, "the value rounded to a micro-unit before it is binned (round 1's rule)", B, "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), a, side=\"right\").astype(np.int64)", "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), np.rint(a * 1e6) / 1e6, side=\"right\").astype(np.int64)"),
++    (CAL, "the value rounded to 12 places before it is binned", B, "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), a, side=\"right\").astype(np.int64)", "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), np.round(a, 12), side=\"right\").astype(np.int64)"),
++    (CAL, "an edge value takes the bin below", B, "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), a, side=\"right\").astype(np.int64)", "return np.searchsorted(np.array(BIN_EDGES, dtype=np.float64), a, side=\"left\").astype(np.int64)"),
++    (CAL, "the edges are k * 0.02, not k / 50", B, "BIN_EDGES = tuple(k / 50 for k in range(1, N_BINS))", "BIN_EDGES = tuple(k * 0.02 for k in range(1, N_BINS))"),
++    (CAL, "the last bin is not closed at 1", B, "BIN_EDGES = tuple(k / 50 for k in range(1, N_BINS))", "BIN_EDGES = tuple(k / 50 for k in range(1, N_BINS + 1))"),
+     (CAL, "a pool cell on an edge takes the bin below", B, "\"bins\": np.minimum(total // BIN_COUNT_UNITS, N_BINS - 1)", "\"bins\": np.minimum(np.maximum(total - 1, 0) // BIN_COUNT_UNITS, N_BINS - 1)"),
+     (CAL, "occupancies above 1 accepted by the table", B, "or (a.size and (float(a.min()) < 0.0 or float(a.max()) > 1.0))", "or (a.size and float(a.min()) < 0.0)"),
+     # ---- calibration: sigma_seed
+@@ -48,9 +50,22 @@
+     (CAL, "four non-empty bins are enough", STOP, "if non_empty < MIN_NONEMPTY_BINS: stops.append(STOP_FEW_BINS)", "if non_empty < MIN_NONEMPTY_BINS - 1: stops.append(STOP_FEW_BINS)"),
+     (CAL, "five non-empty bins are not enough", STOP, "if non_empty < MIN_NONEMPTY_BINS: stops.append(STOP_FEW_BINS)", "if non_empty <= MIN_NONEMPTY_BINS: stops.append(STOP_FEW_BINS)"),
+     (CAL, "zero residual variance is not a stop", STOP, "        stops.append(STOP_ZERO_VARIANCE)\n", "        pass\n"),
+-    (CAL, "a record with a stop is usable", STOP, "    if rec[\"stops\"]: raise F9CalibrationError(\"the calibration stopped: \" + \"; \".join(rec[\"stops\"]))\n", ""),
+-    (CAL, "a record's identity is not recomputed", REC, "    if rec[\"record_sha256\"] != _identity(rec): raise F9CalibrationError(\"a calibration record that is not its identity's\")\n", ""),
++    (CAL, "a record with a stop is usable", STOP + " or " + REC, "    if stops: raise bad(\"the calibration stopped: \" + \"; \".join(stops))\n", ""),
++    (CAL, "a record's identity is not recomputed", REC, "    if rec[\"record_sha256\"] != _identity(rec): raise bad(\"a calibration record that is not its identity's\")\n", ""),
+     (CAL, "the identity omits ell_c", REC, "hx(rec[\"rho1\"]), hx(rec[\"ell_c\"]), tuple(rec[\"stops\"])", "hx(rec[\"rho1\"]), tuple(rec[\"stops\"])"),
++    (CAL, "the identity omits empty_bins (round 1's defect)", REC, "tup(rec[\"bin_cells\"]), tup(rec[\"empty_bins\"]), rec[\"pool_elements\"],", "tup(rec[\"bin_cells\"]), rec[\"pool_elements\"],"),
++    (CAL, "the identity omits the bin counts", REC, "tup(rec[\"bin_cells\"]), tup(rec[\"empty_bins\"]), rec[\"pool_elements\"],", "tup(rec[\"empty_bins\"]), rec[\"pool_elements\"],"),
++    (CAL, "the identity omits the number of pool elements", REC, "tup(rec[\"empty_bins\"]), rec[\"pool_elements\"],", "tup(rec[\"empty_bins\"]),"),
++    (CAL, "the identity omits the two integers of rho_1", REC, "rec[\"rho1_numerator\"], rec[\"rho1_sum_squares\"], hx(rec[\"rho1\"])", "hx(rec[\"rho1\"])"),
++    (CAL, "the identity omits rho_1", REC, "rec[\"rho1_sum_squares\"], hx(rec[\"rho1\"]), hx(rec[\"ell_c\"])", "rec[\"rho1_sum_squares\"], hx(rec[\"ell_c\"])"),
++    (CAL, "the identity omits the origin", REC, "return C.frozen_digest((rec[\"origin\"], None if sig is None", "return C.frozen_digest((None if sig is None"),
++    (CAL, "the empty bins are not checked against the bin counts", REC, "if empty != [k for k, c in enumerate(cells) if c == 0] or N_BINS - len(empty) < MIN_NONEMPTY_BINS:", "if N_BINS - len(empty) < MIN_NONEMPTY_BINS:"),
++    (CAL, "the bin counts are not checked against the pool's size", REC, " or sum(cells) != n * C.F9_GRID * C.F9_GRID:", ":"),
++    (CAL, "the filled values are not checked against the empty-bin rule", REC, "    if sig != fill_empty_bins([None if k in empty else sig[k] for k in range(N_BINS)]): raise bad(\"a pool record's empty bins do not follow the empty-bin rule\")\n", ""),
++    (CAL, "rho_1 is not checked against its two integers", REC, " or rec[\"rho1\"] != num / (2 * den):", ":"),
++    (CAL, "a pool record at or above 0.99 with no stop listed is accepted", REC, "or den <= 0 or RHO1_STOP[1] * num >= RHO1_STOP[0] * 2 * den or", "or den <= 0 or"),
++    (CAL, "ell_c is not checked against rho_1", REC, "    if (ell != 0.0) if num <= 0 else not math.isclose(ell, -1.0 / math.log(rec[\"rho1\"]), rel_tol=1e-12, abs_tol=0.0): raise bad(\"a pool record's ell_c does not follow its rho_1\")\n", ""),
++    (CAL, "a synthetic record may carry pool statistics", REC, "        if (rec[\"bin_cells\"], rec[\"empty_bins\"], rec[\"pool_elements\"], rec[\"rho1_numerator\"], rec[\"rho1_sum_squares\"], rec[\"rho1\"]) != (None, None, 0, None, None, None):\n            raise bad(\"a synthetic record carries no pool statistics\")\n", ""),
+     (CAL, "the identity rounds sigma_seed to 12 places", REC, "tuple(hx(v) for v in sig)", "tuple(round(v, 12) for v in sig)"),
+     (CAL, "a negative sigma_seed accepted", REC, "or not math.isfinite(v) or v < 0.0 for v in sig)", "or not math.isfinite(v) for v in sig)"),
+     (CAL, "a pool element of floats accepted", REC, "if c.dtype.kind not in \"iu\" or c.shape", "if c.shape"),

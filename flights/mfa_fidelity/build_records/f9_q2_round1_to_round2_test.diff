@@ -1,0 +1,121 @@
+--- a/test_f9_q2.py
++++ b/test_f9_q2.py
+@@ -69,7 +69,7 @@
+     assert K.verify_calibration_declaration() == K.CALIBRATION_DECLARATION_SHA256_LITERAL == C.frozen_digest(K.CALIBRATION_DECLARATION)
+     assert G.verify_generator_declaration() == G.GENERATOR_DECLARATION_SHA256_LITERAL == C.frozen_digest(G.GENERATOR_DECLARATION)
+     assert ("calibration", K.CALIBRATION_DECLARATION_SHA256_LITERAL) in G.GENERATOR_DECLARATION
+-    assert (K.N_BINS, K.BIN_MICRO, K.MIN_NONEMPTY_BINS, K.RHO1_STOP, K.SD_DIVISOR) == (50, 20_000, 5, (99, 100), 39)
++    assert (K.N_BINS, K.MIN_NONEMPTY_BINS, K.RHO1_STOP, K.SD_DIVISOR) == (50, 5, (99, 100), 39) and K.BIN_EDGES == tuple(float(Fraction(k, 50)) for k in range(1, 50))
+     assert (G.C0_RANGE, G.C1_RANGE, G.TRANSLATION_MAX, G.ADVERSE_SHIFT, G.EMPTY_MAP) == ((0.03, 0.10), (0.2, 0.6), 4, (3, 0), (0.03, 0.05))
+     assert (G.CONSTANT_RANGE, G.SATURATED_RANGE, G.CONSTANT_INDEX_VALUE, G.ISLAND_HEIGHTS) == ((0.03, 0.40), (0.60, 1.00), 0.8, (10, 11, 12))
+     assert G.B_SLOTS == ("TA", "TB", "TC", "TD-1-2", "TD-1-4", "TD-4-2", "TD-4-4") and G.D_ARMS == (("TB", "P"), ("TB", "H"))
+@@ -85,7 +85,7 @@
+     src = {m: open(os.path.join(PKG, "f9", m + ".py"), encoding="utf-8").read() for m in ("calibration", "generators")}
+     imports = lambda s: [ln.strip() for ln in s.splitlines() if ln.startswith(("from ", "import "))]
+     assert imports(src["calibration"]) == ["from __future__ import annotations", "import math", "from typing import Dict, Iterable, List, Optional", "import numpy as np",
+-                                           "from . import config as C", "from .config import F9ConfigError", "from ..config import MICRO_UNITS"]
++                                           "from . import config as C", "from .config import F9ConfigError"]
+     assert imports(src["generators"]) == ["from __future__ import annotations", "import hashlib", "import os", "from typing import Dict, List, NamedTuple, Optional, Tuple",
+                                           "import numpy as np", "from . import calibration as K", "from . import certification as Q", "from . import config as C",
+                                           "from . import evaluator as E", "from . import identities as I", "from . import streams as R", "from .config import F9ConfigError"]
+@@ -97,19 +97,29 @@
+ # ======================= calibration: the bin of a value =======================
+ def test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used():
+     edge = lambda k: float(Fraction(k, 50))                                # the float nearest 0.02k
+-    for k in range(50): assert int(K.bins_of(np.array([edge(k)]))[0]) == k, k
+-    assert int(K.bins_of(np.array([1.0]))[0]) == 49 and int(K.bins_of(np.array([0.0]))[0]) == 0     # the last bin is closed at 1
+-    assert math.floor(0.58 / 0.02) == 28 and math.floor(0.94 / 0.02) == 46  # why: float division puts these one bin low
+-    assert [int(b) for b in K.bins_of(np.array([0.10, 0.30, 0.58, 0.94, 0.10 + 0.20]))] == [5, 15, 29, 47, 15]
+-    assert [int(b) for b in K.bins_of(np.array([0.0999994, 0.0999996, 0.1000004, 0.119999, 0.0199994, 0.9999999]))] == [4, 5, 5, 5, 0, 49]   # placed by the value rounded to a micro-unit
++    one = lambda v: int(K.bins_of(np.array([v]))[0])
++    for k in range(50): assert one(edge(k)) == k, k                        # an edge value takes the bin above it
++    for k in range(1, 50):                                                 # and NO EDGE IS MOVED: the floats next to an edge fall either side of it
++        assert one(float(np.nextafter(edge(k), 0.0))) == k - 1 and one(float(np.nextafter(edge(k), 1.0))) == k, k
++    assert one(1.0) == 49 and one(float(np.nextafter(1.0, 0.0))) == 49 and one(0.0) == 0     # the last bin is closed at 1
++    assert math.floor(0.58 / 0.02) == 28 and math.floor(0.94 / 0.02) == 46  # why float division is not used: it puts these one bin low
++    assert [one(v) for v in (0.10, 0.30, 0.58, 0.94)] == [5, 15, 29, 47]
++    assert 0.10 + 0.20 == float(np.nextafter(0.30, 1.0)) and one(0.10 + 0.20) == 15         # the strip fixture's occupied value, as the float it is
++    # values near an edge are placed by their own value, not by a rounded one (L2 round 1, D1: 0.0999996 is below 0.10)
++    assert [one(v) for v in (0.0999996, 0.0999994, 0.09999999999, 0.1000004, 0.119999, 0.1199999999, 0.0199994, 0.9999999)] == [4, 4, 4, 5, 5, 5, 0, 49]
++    # the rule against exact rational arithmetic on the float's own value, at many values
++    vals = [((i * 7919) % 100003) / 100003.0 for i in range(2000)] + [edge(k) for k in range(50)]
++    assert [one(v) for v in vals] == [sum(1 for k in range(1, 50) if v >= edge(k)) for v in vals]
++    assert np.array_equal(K.bins_of(np.array(vals).reshape(50, 41)), np.array([sum(1 for k in range(1, 50) if v >= edge(k)) for v in vals]).reshape(50, 41))   # any shape
+     for bad in (np.array([1.0000001]), np.array([-1e-9]), np.array([np.nan]), np.array([0.5], dtype=np.float32), np.array([1])):
+         assert _refused(K.bins_of, bad)
+-    # a pool cell's bin is exact from its integer total, and is the bin of its seed-mean occupancy
+-    for total in (0, 799, 800, 801, 3999, 4000, 23199, 23200, 39999, 40000):
++    # a pool cell's bin is exact from its integer total, and is the bin of its seed-mean occupancy under the same rule
++    for total in (0, 799, 800, 801, 3999, 4000, 4001, 23199, 23200, 39199, 39200, 39999, 40000):
+         c = np.zeros((S, L, L), dtype=np.int64); q, r = divmod(total, S); c[:, 0, 0] = q; c[:r, 0, 0] += 1
+         assert int(c[:, 0, 0].sum()) == total
+         b = int(K.element_statistics(c)["bins"][0, 0])
+-        assert b == min(total // 800, 49) == min(int(Fraction(total, 40000) / Fraction(1, 50)), 49) == int(K.bins_of(np.array([total / 40000.0]))[0]), total
++        assert b == min(total // 800, 49) == min(int(Fraction(total, 40000) / Fraction(1, 50)), 49) == one(total / 40000.0), total
++    assert all(min(t // 800, 49) == one(t / 40000.0) for t in range(0, 40001))     # every possible total
+ 
+ 
+ # ======================= calibration: a pool with a known answer =======================
+@@ -229,17 +239,46 @@
+     assert rec["origin"] == "synthetic" and rec["pool_elements"] == 0 and K.check_record(rec) is rec
+     assert K.synthetic_record(TABLE, 1.5)["record_sha256"] == rec["record_sha256"] != K.synthetic_record(TABLE, 1.25)["record_sha256"]
+     assert K.synthetic_record([TABLE[0] + 1e-17] + TABLE[1:], 1.5)["record_sha256"] != rec["record_sha256"]                 # floats enter the identity exactly
+-    for change in ({"ell_c": 2.5}, {"sigma_seed": [0.5] + TABLE[1:]}, {"origin": "pool"}, {"stops": ["x"]}, {"declaration_sha256": "0" * 64}):
+-        assert _refused(K.check_record, dict(rec, **change))
+-    assert _refused(K.check_record, {k: v for k, v in rec.items() if k != "kind"}) and _refused(K.check_record, None)
++    assert _refused(K.check_record, {k: v for k, v in rec.items() if k != "kind"}) and _refused(K.check_record, None) and _refused(K.check_record, dict(rec, extra=1))
+     for bad in ([-0.1] + TABLE[1:], TABLE[:49], [float("nan")] + TABLE[1:]): assert _refused(K.synthetic_record, bad, 1.0)
+     for bad in (-1.0, float("inf"), float("nan")): assert _refused(K.synthetic_record, TABLE, bad)
+-    pooled = K.transform(_pattern_pool()[0])
+-    assert pooled["origin"] == "pool" and K.check_record(pooled) is pooled and _refused(K.check_record, dict(pooled, origin="synthetic"))
++    pooled = K.transform(_usable_pool())
++    assert pooled["origin"] == "pool" and pooled["stops"] == [] and pooled["empty_bins"] and K.check_record(pooled) is pooled
++    # EVERY FIELD IS IN THE IDENTITY: a change to any one field, the identity left as it was, is refused (L2 round 1, D2)
++    changes = {"origin": lambda r: "pool" if r["origin"] == "synthetic" else "synthetic", "sigma_seed": lambda r: [r["sigma_seed"][0] + 0.5] + r["sigma_seed"][1:],
++               "bin_cells": lambda r: [1] * 50 if r["bin_cells"] is None else r["bin_cells"][::-1], "empty_bins": lambda r: [1, 2],
++               "pool_elements": lambda r: r["pool_elements"] + 1, "rho1_numerator": lambda r: 7, "rho1_sum_squares": lambda r: 11, "rho1": lambda r: 0.25, "ell_c": lambda r: 2.5,
++               "stops": lambda r: [K.STOP_FEW_BINS], "declaration_sha256": lambda r: "0" * 64, "kind": lambda r: "scored", "record_sha256": lambda r: "0" * 64}
++    assert set(changes) == set(rec) == set(pooled)
++    for r in (rec, pooled):
++        for field, change in changes.items():
++            assert _refused(K.check_record, dict(r, **{field: change(r)})), (r["origin"], field)
++            if field != "record_sha256": assert K._identity(dict(r, **{field: change(r)})) != r["record_sha256"], (r["origin"], field)     # the identity itself moves with every field
++    two = sorted(range(50), key=lambda k: pooled["bin_cells"][k])[-2:]       # a change that leaves the fields in agreement is caught by the identity alone:
++    shifted = list(pooled["bin_cells"]); shifted[two[0]] -= 1; shifted[two[1]] += 1      # one cell moved between two non-empty bins
++    assert _refused(K.check_record, dict(pooled, bin_cells=shifted)) and _refused(K.check_record, dict(rec, ell_c=2.5)) and _refused(K.check_record, dict(rec, sigma_seed=TABLE[::-1]))
++    # AND THE FIELDS MUST AGREE WITH ONE ANOTHER: a changed record whose identity is recomputed is still refused
++    def forged(r, **kw):
++        out = dict(r, **kw); out["record_sha256"] = K._identity(out); return out
++    assert K.check_record(forged(pooled)) and K.check_record(forged(rec))                                                    # unchanged content, recomputed: accepted
++    first_empty = pooled["empty_bins"][0]; cells = pooled["bin_cells"]; full = max(range(50), key=lambda k: cells[k])
++    moved = list(cells); moved[full] -= 1; moved[first_empty] += 1
++    sig_bad = list(pooled["sigma_seed"]); sig_bad[first_empty] += 0.01
++    for kw in ({"empty_bins": pooled["empty_bins"][1:]}, {"empty_bins": []}, {"bin_cells": moved}, {"bin_cells": cells[:-1] + [cells[-1] + 1]}, {"pool_elements": pooled["pool_elements"] + 1},
++               {"sigma_seed": sig_bad}, {"rho1": pooled["rho1"] + 0.01}, {"rho1_numerator": pooled["rho1_numerator"] + 1}, {"ell_c": pooled["ell_c"] * 1.001},
++               {"rho1_sum_squares": 0}, {"rho1_numerator": pooled["rho1_sum_squares"] * 2, "rho1": 1.0}, {"origin": "synthetic"}, {"stops": [K.STOP_RHO1]}, {"stops": [K.STOP_FEW_BINS]}):
++        assert _refused(K.check_record, forged(pooled, **kw)), kw
++    for kw in ({"empty_bins": []}, {"bin_cells": [200] * 50}, {"pool_elements": 1}, {"rho1": 0.5}, {"rho1_numerator": 1}, {"rho1_sum_squares": 1}, {"origin": "pool"}, {"stops": ["x"]}, {"stops": [K.STOP_ZERO_VARIANCE]}):
++        assert _refused(K.check_record, forged(rec, **kw)), kw
+     ok = _pattern_pool()[0][0]
+     for bad in (ok.astype(np.float64), ok[:39], ok[:, :99], np.where(ok == 1000, 1001, ok), ok - 200):
+         assert _refused(K.transform, [bad])
+-    assert _refused(K.transform, [])
++    assert _refused(K.transform, [])                                        # an empty pool is refused, not turned into a stop
++
++
++def _usable_pool():
++    """One element with a positive ρ₁ below 0.99 and six non-empty bins: a pool whose record has no stop."""
++    return [_signed(_blocks(10, 10)) + (X[None] % 6) * 40]
+ 
+ 
+ # ======================= the noise =======================
+@@ -303,7 +342,8 @@
+         maps = G.sample(lv, cal)
+         assert type(maps) is np.ndarray and maps.dtype == np.float64 and maps.shape == (S, L, L) and maps.flags["C_CONTIGUOUS"] and not maps.flags.writeable
+         assert float(maps.min()) >= 0.0 and float(maps.max()) <= 1.0
+-        table = np.array(TABLE); sig = lv.c_sigma * table[np.minimum(np.rint(lv.mu0 * 1e6).astype(np.int64) // 20000, 49)]      # σ = c_σ·σ_seed(μ⁰), written out
++        table = np.array(TABLE); edges = np.array([k / 50 for k in range(1, 50)])
++        sig = lv.c_sigma * table[(lv.mu0[:, :, None] >= edges[None, None, :]).sum(axis=2)]      # σ = c_σ·σ_seed(μ⁰), written out: the bin is the number of edges not above the value
+         assert np.array_equal(G.sigma(lv, cal), sig) and lv.c_sigma == (1.5 if row == 17 else 1.0)
+         a = None if ell == 0.0 else _dense_root(ell)
+         for s in (0, 1, 17, 39):

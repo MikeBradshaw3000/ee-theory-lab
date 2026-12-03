@@ -1,0 +1,136 @@
+python 3.13.18 numpy 2.5.3 pytest 9.1.1
+calibration.py c3a1d169bb2b1333c083699cf331dbd2a4fad5d033b96a359b54c75999fbaaff
+generators.py da99edab9dafc66df8d8e68a28433333a4bd84004f738b55dbc4c93030e949ca
+test_f9_q2.py 2c8d6e3e336ace548145708be03f991a1f51f10871dd9fe624944fb6a1734706
+CAUGHT  calibration: the bin by float division | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: the value rounded to a micro-unit before it is binned (round 1's rule) | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: the value rounded to 12 places before it is binned | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: an edge value takes the bin below | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: the edges are k * 0.02, not k / 50 | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: the last bin is not closed at 1 | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: a pool cell on an edge takes the bin below | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: occupancies above 1 accepted by the table | test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used
+CAUGHT  calibration: the standard deviation with divisor 40 | test_sigma_seed_is_the_bin_median_of_the_cell_standard_deviations
+CAUGHT  calibration: the bin's value is the mean, not the median | test_sigma_seed_is_the_bin_median_of_the_cell_standard_deviations
+CAUGHT  calibration: the bin's value is the median of the first element only | test_sigma_seed_is_the_bin_median_of_the_cell_standard_deviations
+CAUGHT  calibration: sigma_seed read from the next bin | test_sigma_seed_is_the_bin_median_of_the_cell_standard_deviations
+CAUGHT  calibration: an empty bin takes the value below it, not the interpolation | test_an_empty_bin_is_interpolated_between_its_neighbours_or_takes_the_nearest_beyond_the_range
+CAUGHT  calibration: an empty bin is interpolated in the wrong proportion | test_an_empty_bin_is_interpolated_between_its_neighbours_or_takes_the_nearest_beyond_the_range
+CAUGHT  calibration: an empty bin beyond the occupied range is zero | test_an_empty_bin_is_interpolated_between_its_neighbours_or_takes_the_nearest_beyond_the_range
+CAUGHT  calibration: rho_1 from the x neighbour alone, doubled | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: rho_1 with the diagonal neighbour in place of y | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: the neighbours do not wrap along x | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: a spatial mean removed from each residual map | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: the residual centred on the lattice mean, not across seeds | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: the denominator without its factor 2 | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: the pooled ratio is the last element's ratio | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: ell_c with the wrong sign | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: ell_c = -ln(rho_1) | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: a negative rho_1 gives a negative ell_c, not 0 | test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it
+CAUGHT  calibration: rho_1 exactly 0.99 does not stop | test_the_three_stops_and_the_boundary_at_0_99
+CAUGHT  calibration: the 0.99 stop decided on the rounded ratio at 0.98 | test_the_three_stops_and_the_boundary_at_0_99
+CAUGHT  calibration: four non-empty bins are enough | test_the_three_stops_and_the_boundary_at_0_99
+CAUGHT  calibration: five non-empty bins are not enough | test_the_three_stops_and_the_boundary_at_0_99
+CAUGHT  calibration: zero residual variance is not a stop | test_the_three_stops_and_the_boundary_at_0_99
+CAUGHT  calibration: a record with a stop is usable | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: a record's identity is not recomputed | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits ell_c | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits empty_bins (round 1's defect) | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits the bin counts | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits the number of pool elements | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits the two integers of rho_1 | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits rho_1 | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity omits the origin | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the empty bins are not checked against the bin counts | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the bin counts are not checked against the pool's size | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the filled values are not checked against the empty-bin rule | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: rho_1 is not checked against its two integers | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: a pool record at or above 0.99 with no stop listed is accepted | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the tolerance on ell_c loosened to 1e-6 (L2 round 2, C1) | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the tolerance on ell_c loosened to 1e-11 | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the tolerance on ell_c tightened to 1e-13 | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: ell_c must equal -1/ln(rho_1) to the last bit | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the tolerance on ell_c is absolute, 1e-9 | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: ell_c is not checked against rho_1 | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: a synthetic record may carry pool statistics | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: the identity rounds sigma_seed to 12 places | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: a negative sigma_seed accepted | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: a pool element of floats accepted | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: counts above the tail accepted | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  calibration: an empty pool accepted | test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts
+CAUGHT  generators: the lag is not wrapped | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: the correlation length doubled | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: a Gaussian kernel in place of the exponential | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: the eigenvalues used without their square root | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: correlation along one axis only | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: the magnitude taken in place of the real part | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: ell_c = 0 is not independent cells | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: the positivity stop removed | test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance
+CAUGHT  generators: the seed map is not clipped | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: the seed map is clipped below at 0.001 | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: the seed map rounded to thousandths | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: the seed map passed through float32 | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: every seed map from the first seed's stream | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: the seed streams taken in reverse order | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: c_sigma ignored | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: ell_c scaled by c_sigma | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: sigma taken at the clipped-mean map, not the pre-noise map | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: the population map is the pre-noise map | test_without_noise_the_sample_is_the_pre_noise_map_and_the_population_is_the_clipped_mean
+CAUGHT  generators: the sample is writeable | test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded
+CAUGHT  generators: a calibration record is not checked by the sampler | test_without_noise_the_sample_is_the_pre_noise_map_and_the_population_is_the_clipped_mean
+CAUGHT  generators: the noise key ignores the level | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: the noise key ignores the slot | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: the evaluator key ignores the level | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: the key has no role | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: a retired master accepted | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: a case may have more than one stream | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: the stream seeded by the key's sum | test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own
+CAUGHT  generators: the pre-noise map is writeable | test_a_candidate_depends_on_its_own_index_and_on_nothing_generated_before_it
+CAUGHT  generators: the pre-noise map can be the caller's array | test_a_candidate_depends_on_its_own_index_and_on_nothing_generated_before_it
+CAUGHT  generators: the case's draws ignore the candidate index | test_a_candidate_depends_on_its_own_index_and_on_nothing_generated_before_it
+CAUGHT  generators: the case's draws ignore the quota | test_a_candidate_depends_on_its_own_index_and_on_nothing_generated_before_it
+CAUGHT  generators: the case's draws come from a noise stream | test_every_construction_makes_its_declared_draws_in_order_within_their_ranges
+CAUGHT  generators: a real draw is lo + hi*u | test_every_construction_makes_its_declared_draws_in_order_within_their_ranges
+CAUGHT  generators: an integer draw never reaches its upper end | test_every_construction_makes_its_declared_draws_in_order_within_their_ranges
+CAUGHT  generators: the terrain drawn from all eight, T0 among them | test_every_construction_makes_its_declared_draws_in_order_within_their_ranges
+CAUGHT  generators: the saturated map draws from the constant map's range | test_every_construction_makes_its_declared_draws_in_order_within_their_ranges
+CAUGHT  generators: a quota accepted on rows other than 15 | test_every_construction_makes_its_declared_draws_in_order_within_their_ranges
+CAUGHT  generators: the scaling divides by the maximum only | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: a translation toward lower index | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: a translation with its axes exchanged | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: class 4's map with x + 2y | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: class 4's map with the second coordinate unchanged | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: the rival-generated map is the arm's own array | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: the untranslated row is translated by one cell | test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes
+CAUGHT  generators: the island is one cell wider | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the island does not wrap in y | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the strips are six cells wide | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the absent map carries the island | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the present map lacks the island | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the strip contour lacks the island | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the strip map is 0.30 by literal on a 0.11 base | test_the_strip_fixture_is_the_declared_index_and_its_maps
+CAUGHT  generators: the empty region is 0.03 + 0.05 z squared | test_the_four_unavailable_states_and_the_constant_map_near_theta_are_their_recipes
+CAUGHT  generators: the constant index compares with the drawn array | test_the_four_unavailable_states_and_the_constant_map_near_theta_are_their_recipes
+CAUGHT  generators: the constant map is the drawn array's h | test_the_four_unavailable_states_and_the_constant_map_near_theta_are_their_recipes
+CAUGHT  generators: the sweep's c1 ends short of 0.6 | test_the_generic_sweep_and_the_three_arm_constructions
+CAUGHT  generators: the sweep's c0 does not rise | test_the_generic_sweep_and_the_three_arm_constructions
+CAUGHT  generators: the adverse arm is translated along axis 1 | test_the_generic_sweep_and_the_three_arm_constructions
+CAUGHT  generators: the arm rows all run at c_sigma = 1 | test_the_generic_sweep_and_the_three_arm_constructions
+CAUGHT  generators: the low-information arm has one generic level | test_the_generic_sweep_and_the_three_arm_constructions
+CAUGHT  generators: the low-information arm's generic levels are j and j + 2 | test_the_generic_sweep_and_the_three_arm_constructions
+CAUGHT  generators: no slot of the B flight is adverse | test_the_flight_constructions_b_and_d
+CAUGHT  generators: the B flight's adverse slot is the next one | test_the_flight_constructions_b_and_d
+CAUGHT  generators: the B flight's slots are in reverse terrain order | test_the_flight_constructions_b_and_d
+CAUGHT  generators: D one index: each arm keeps its own array | test_the_flight_constructions_b_and_d
+CAUGHT  generators: D one rival level: both arms take the rival level | test_the_flight_constructions_b_and_d
+CAUGHT  generators: D one rival level: the level after the drawn one | test_the_flight_constructions_b_and_d
+CAUGHT  generators: D one rival level: the rival level is the arm's own array | test_the_flight_constructions_b_and_d
+CAUGHT  generators: the near-theta sample count is the population's | test_the_near_theta_report_counts_cells_on_the_population_map_and_on_the_sample
+CAUGHT  generators: the near-theta population count is the pre-noise map's | test_the_near_theta_report_counts_cells_on_the_population_map_and_on_the_sample
+CAUGHT  generators: the evaluator's source identity is its declaration digest | test_a_case_carries_the_identities_of_what_made_it
+CAUGHT  generators: the calibration record's identity is the declaration's | test_a_case_carries_the_identities_of_what_made_it
+CAUGHT  generators: a comparison array's identity is its shape's | test_a_case_carries_the_identities_of_what_made_it
+CAUGHT  generators: any module's source can be asked for | test_a_case_carries_the_identities_of_what_made_it
+129 of 129 caught
+calibration.py restored c3a1d169bb2b1333c083699cf331dbd2a4fad5d033b96a359b54c75999fbaaff
+generators.py restored da99edab9dafc66df8d8e68a28433333a4bd84004f738b55dbc4c93030e949ca

@@ -1,0 +1,24 @@
+--- a/test_f9_q2.py
++++ b/test_f9_q2.py
+@@ -107,7 +107,7 @@
+     assert 0.10 + 0.20 == float(np.nextafter(0.30, 1.0)) and one(0.10 + 0.20) == 15         # the strip fixture's occupied value, as the float it is
+     # values near an edge are placed by their own value, not by a rounded one (L2 round 1, D1: 0.0999996 is below 0.10)
+     assert [one(v) for v in (0.0999996, 0.0999994, 0.09999999999, 0.1000004, 0.119999, 0.1199999999, 0.0199994, 0.9999999)] == [4, 4, 4, 5, 5, 5, 0, 49]
+-    # the rule against exact rational arithmetic on the float's own value, at many values
++    # the rule against a separate count, at many values, of the represented edges (each built from the rational k/50) that are not above the value
+     vals = [((i * 7919) % 100003) / 100003.0 for i in range(2000)] + [edge(k) for k in range(50)]
+     assert [one(v) for v in vals] == [sum(1 for k in range(1, 50) if v >= edge(k)) for v in vals]
+     assert np.array_equal(K.bins_of(np.array(vals).reshape(50, 41)), np.array([sum(1 for k in range(1, 50) if v >= edge(k)) for v in vals]).reshape(50, 41))   # any shape
+@@ -268,6 +268,12 @@
+                {"sigma_seed": sig_bad}, {"rho1": pooled["rho1"] + 0.01}, {"rho1_numerator": pooled["rho1_numerator"] + 1}, {"ell_c": pooled["ell_c"] * 1.001},
+                {"rho1_sum_squares": 0}, {"rho1_numerator": pooled["rho1_sum_squares"] * 2, "rho1": 1.0}, {"origin": "synthetic"}, {"stops": [K.STOP_RHO1]}, {"stops": [K.STOP_FEW_BINS]}):
+         assert _refused(K.check_record, forged(pooled, **kw)), kw
++    # THE TOLERANCE ON ell_c IS 1e-12, RELATIVE (L2 round 2, C1): a recomputed record inside it is accepted, one outside it is refused
++    assert pooled["rho1"] == 0.6 and pooled["ell_c"] == pytest.approx(-1.0 / math.log(0.6), rel=1e-12)
++    for factor, accepted in ((1.0 + 5e-13, True), (1.0 - 5e-13, True), (1.0 + 2e-12, False), (1.0 - 2e-12, False), (1.0 + 5e-7, False), (1.0 - 5e-7, False)):
++        changed = forged(pooled, ell_c=pooled["ell_c"] * factor)
++        assert changed["ell_c"] != pooled["ell_c"] and _refused(K.check_record, changed) is (not accepted), factor
++        assert _refused(K.check_record, dict(pooled, ell_c=pooled["ell_c"] * factor))                                        # and with the identity left as it was, refused either way
+     for kw in ({"empty_bins": []}, {"bin_cells": [200] * 50}, {"pool_elements": 1}, {"rho1": 0.5}, {"rho1_numerator": 1}, {"rho1_sum_squares": 1}, {"origin": "pool"}, {"stops": ["x"]}, {"stops": [K.STOP_ZERO_VARIANCE]}):
+         assert _refused(K.check_record, forged(rec, **kw)), kw
+     ok = _pattern_pool()[0][0]

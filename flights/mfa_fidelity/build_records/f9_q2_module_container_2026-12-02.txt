@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/q2/repo/flights/mfa_fidelity/instrument
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 26 items
+
+tests/test_f9_q2.py::test_declarations_registered_values_and_imports PASSED
+tests/test_f9_q2.py::test_a_value_on_a_bin_edge_takes_the_bin_above_and_float_division_is_not_used PASSED
+tests/test_f9_q2.py::test_sigma_seed_is_the_bin_median_of_the_cell_standard_deviations PASSED
+tests/test_f9_q2.py::test_an_empty_bin_is_interpolated_between_its_neighbours_or_takes_the_nearest_beyond_the_range PASSED
+tests/test_f9_q2.py::test_rho_1_is_the_pooled_ratio_and_ell_c_follows_it PASSED
+tests/test_f9_q2.py::test_the_three_stops_and_the_boundary_at_0_99 PASSED
+tests/test_f9_q2.py::test_a_calibration_record_is_its_identity_and_a_pool_element_is_integer_counts PASSED
+tests/test_f9_q2.py::test_the_noise_operator_is_a_square_root_of_exactly_the_declared_covariance PASSED
+tests/test_f9_q2.py::test_the_noise_drawn_from_streams_has_unit_variance_and_the_declared_neighbour_correlation PASSED
+tests/test_f9_q2.py::test_a_seed_map_is_the_clipped_sum_of_its_own_stream_and_is_not_rounded PASSED
+tests/test_f9_q2.py::test_without_noise_the_sample_is_the_pre_noise_map_and_the_population_is_the_clipped_mean PASSED
+tests/test_f9_q2.py::test_stream_keys_have_one_length_and_every_stream_of_a_case_is_its_own PASSED
+tests/test_f9_q2.py::test_a_candidate_depends_on_its_own_index_and_on_nothing_generated_before_it PASSED
+tests/test_f9_q2.py::test_every_construction_makes_its_declared_draws_in_order_within_their_ranges PASSED
+tests/test_f9_q2.py::test_translated_untranslated_rival_and_neither_family_maps_are_their_recipes PASSED
+tests/test_f9_q2.py::test_at_zero_noise_the_canonical_level_constructions_have_their_certified_truths PASSED
+tests/test_f9_q2.py::test_the_strip_fixture_is_the_declared_index_and_its_maps PASSED
+tests/test_f9_q2.py::test_at_zero_noise_the_strip_fixture_has_the_certified_values_of_appendix_a10 PASSED
+tests/test_f9_q2.py::test_the_four_unavailable_states_and_the_constant_map_near_theta_are_their_recipes PASSED
+tests/test_f9_q2.py::test_the_generic_sweep_and_the_three_arm_constructions PASSED
+tests/test_f9_q2.py::test_at_zero_noise_the_arm_constructions_have_the_level_truths_of_appendix_a10 PASSED
+tests/test_f9_q2.py::test_the_flight_constructions_b_and_d PASSED
+tests/test_f9_q2.py::test_one_sample_object_goes_to_the_certifier_and_to_the_evaluator_unchanged PASSED
+tests/test_f9_q2.py::test_the_near_theta_report_counts_cells_on_the_population_map_and_on_the_sample PASSED
+tests/test_f9_q2.py::test_a_case_carries_the_identities_of_what_made_it PASSED
+tests/test_f9_q2.py::test_everything_placed_before_q2_is_byte_unchanged_and_reaches_neither_new_module PASSED
+
+======================== 26 passed in 61.53s (0:01:01) =========================

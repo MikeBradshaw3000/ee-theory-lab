@@ -1,0 +1,14 @@
+--- a/f9_q2_mutation_check.py
++++ b/f9_q2_mutation_check.py
+@@ -64,6 +64,11 @@
+     (CAL, "the filled values are not checked against the empty-bin rule", REC, "    if sig != fill_empty_bins([None if k in empty else sig[k] for k in range(N_BINS)]): raise bad(\"a pool record's empty bins do not follow the empty-bin rule\")\n", ""),
+     (CAL, "rho_1 is not checked against its two integers", REC, " or rec[\"rho1\"] != num / (2 * den):", ":"),
+     (CAL, "a pool record at or above 0.99 with no stop listed is accepted", REC, "or den <= 0 or RHO1_STOP[1] * num >= RHO1_STOP[0] * 2 * den or", "or den <= 0 or"),
++    (CAL, "the tolerance on ell_c loosened to 1e-6 (L2 round 2, C1)", REC, "rel_tol=1e-12, abs_tol=0.0", "rel_tol=1e-6, abs_tol=0.0"),
++    (CAL, "the tolerance on ell_c loosened to 1e-11", REC, "rel_tol=1e-12, abs_tol=0.0", "rel_tol=1e-11, abs_tol=0.0"),
++    (CAL, "the tolerance on ell_c tightened to 1e-13", REC, "rel_tol=1e-12, abs_tol=0.0", "rel_tol=1e-13, abs_tol=0.0"),
++    (CAL, "ell_c must equal -1/ln(rho_1) to the last bit", REC, "not math.isclose(ell, -1.0 / math.log(rec[\"rho1\"]), rel_tol=1e-12, abs_tol=0.0)", "ell != -1.0 / math.log(rec[\"rho1\"])"),
++    (CAL, "the tolerance on ell_c is absolute, 1e-9", REC, "rel_tol=1e-12, abs_tol=0.0", "rel_tol=0.0, abs_tol=1e-9"),
+     (CAL, "ell_c is not checked against rho_1", REC, "    if (ell != 0.0) if num <= 0 else not math.isclose(ell, -1.0 / math.log(rec[\"rho1\"]), rel_tol=1e-12, abs_tol=0.0): raise bad(\"a pool record's ell_c does not follow its rho_1\")\n", ""),
+     (CAL, "a synthetic record may carry pool statistics", REC, "        if (rec[\"bin_cells\"], rec[\"empty_bins\"], rec[\"pool_elements\"], rec[\"rho1_numerator\"], rec[\"rho1_sum_squares\"], rec[\"rho1\"]) != (None, None, 0, None, None, None):\n            raise bad(\"a synthetic record carries no pool statistics\")\n", ""),
+     (CAL, "the identity rounds sigma_seed to 12 places", REC, "tuple(hx(v) for v in sig)", "tuple(round(v, 12) for v in sig)"),

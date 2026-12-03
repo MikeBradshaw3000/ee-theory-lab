@@ -1,0 +1,44 @@
+--- a/generators.py
++++ b/generators.py
+@@ -62,7 +62,9 @@
+      level, purpose = PURPOSE_NOISE, seed = s. Every key has the same length, so no key is another with zeros
+      appended. A candidate is keyed by its index among the row's candidates, never by a count of acceptances. The
+      evaluator's step-9 key for a level is the six integers (master, row, quota, candidate, slot, level), which the
+-     evaluator places under its own stream role.
++     evaluator places under its own stream role. A level has no stream but its forty seed maps': §6.2 prescribes
++     no draw at the level other than the noise, so the level enters every one of those keys and no separate level
++     generator is made or consumed.
+      Slot: 0 for a level or arm case; the slot 0..6 of a B flight; 0 (TB·P) or 1 (TB·H) of a D flight.
+      Level: 0 for a level case; 1..25 in an arm.
+ 
+@@ -149,7 +151,7 @@
+     ("evaluator_key", ("master", "row", "quota", "candidate", "slot", "level")),
+     ("calibration", K.CALIBRATION_DECLARATION_SHA256_LITERAL), ("kind", KIND),
+ )
+-GENERATOR_DECLARATION_SHA256_LITERAL = "f7a241851880daf0c828ac3d55c8cf8869b8559054fa328d1ad5d9a4e8e98d41"
++GENERATOR_DECLARATION_SHA256_LITERAL = "4ff30fd60394e9a21e44332a9a722731dba379c4b2b7cb5d3a2824c6ea37dccf"
+ 
+ 
+ class F9GeneratorError(F9ConfigError):
+@@ -447,7 +449,9 @@
+ 
+ 
+ def sample(level: Level, calibration) -> np.ndarray:
+-    """The 40 seed maps of a level (declaration 4): each from its own stream; float64, unrounded, not writeable."""
++    """The 40 seed maps of a level (declaration 4): each from its own stream; float64, unrounded, not writeable.
++    The write flag stops an accidental write in place. It does not stop a caller that turns the flag back on: that the
++    one object generated is the object certified and evaluated, unchanged between the two, is the harness's to keep."""
+     rec = K.check_record(calibration)
+     sig = sigma(level, rec); root = root_eigenvalues(rec["ell_c"])
+     maps = np.empty((C.F9_N_SEEDS, L, L), dtype=np.float64)
+@@ -460,7 +464,9 @@
+ # ======================= what a case carries beside its maps =======================
+ def near_theta(level: Level, calibration, maps: np.ndarray) -> Dict[str, int]:
+     """The certifier's count of cells within 1e-9 of θ, on the level's population map and on its sample (Mike's
+-    numerical policy of 2026-11-30). A disclosed measure: it gates nothing and removes no case."""
++    numerical policy of 2026-11-30). Both counts are of cells of a SMOOTHED map (at most 10,000): the 3×3 mean of the
++    population map, and the 3×3 mean of the sample's seed mean. Neither is a count over the 400,000 seed values.
++    A disclosed measure: it gates nothing and removes no case."""
+     return {"population": int(Q.population_region(population(level, calibration))[1]), "sample": int(Q.continuous_sample_geometry(maps)["cells_within_1e-9_of_theta"])}
+ 
+ 
