@@ -1,0 +1,250 @@
+--- round1/test_f9_q3.py
++++ round2/test_f9_q3.py
+@@ -8,11 +8,14 @@
+ and on class 18's constructed resamples; class 19's sweeps through the placed arm rule; class 20's comparison; the
+ noisy classes under a synthetic calibration record; the cross-trigger rule; and that nothing placed is touched.
+ 
+-WHAT THESE TESTS DO NOT RUN. The level lifecycle is 1,000 draws and takes about 13 s a case here. A deterministic
+-case has forty equal seed maps, so every draw of the declared stream is the observed map and the level's result is
+-the observed map's; the tests check every case at its observed map, and the whole lifecycle on a selection. The
+-whole deterministic corpus through the whole lifecycle is L1's dry-run record
+-(`build_records/f9_q3_run_deterministic_corpus.py`), not a test. The noisy classes' 100 cases are not run at all:
++WHAT THESE TESTS DO NOT RUN. The level lifecycle is 1,000 draws and takes about 13 s a case here. The tests check
++every deterministic case at its OBSERVED MAP, and the whole lifecycle on a selection. A deterministic case has forty
++equal seed maps. Through the integer entry every draw is then the observed map exactly (integer sums). Through the
++continuous entry it need not be: the weighted float sum rounds differently from row to row, and a cell at θ can fall
++either side (L2 round 1, D3: nine rows of class 14's graded edge, where L2 and L1 ran it). So an observed-map check
++is a check of the observed map and no more. The whole deterministic corpus through the whole lifecycle, and class 20
++on every distinct computed region of every case's rows, are L1's dry-run record
++(`build_records/f9_q3_run_deterministic_corpus.py`), not tests. The noisy classes' 100 cases are not run at all:
+ they need the calibration record, which does not exist.
+ 
+ Every map here is SYNTHETIC and every calibration record is SYNTHETIC. No run of the rule is made and no run record
+@@ -63,8 +66,9 @@
+ 
+ 
+ def _point_record(case, entry):
+-    """For a case of forty equal seed maps and no constructed resamples: the evaluator's observed map, and the level
+-    record its 1,000 equal draws must give (the result of the observed map for every index), without making the draws."""
++    """For a case of forty equal seed maps and no constructed resamples: the evaluator's record of the OBSERVED MAP,
++    with the index result that map alone gives, so that `check` can be put to every case without 1,000 draws. It is
++    not the lifecycle's record (see the head of this file)."""
+     assert case.multiplicities is None and all(np.array_equal(case.seeds[s], case.seeds[0]) for s in range(S))
+     point = E.evaluate_map(case.seeds, ONES, case.families) if entry == "integer" else E.evaluate_map_continuous(K3.occupancies(case.seeds), ONES, case.families)
+     indices = {}
+@@ -316,11 +320,81 @@
+     assert any("certified level" in b for b in K3.check(c._replace(truth=t), good))
+     c = cases[21][0]; good = _point_record(c, "integer")
+     t = copy.deepcopy(c.truth); t["indices"]["index"]["components_map"] = [[100, 9.0], [3900, 0.0]]
+-    assert any("100-bond component terms" in b for b in K3.check(c._replace(truth=t), good))
++    assert "index: the 100-bond component terms are [9.0, 10.0], not 10.0" in K3.check(c._replace(truth=t), good)
+     t = copy.deepcopy(c.truth); t["indices"]["index"]["contour_component_sizes"] = [4000]
+     assert any("contour component sizes" in b for b in K3.check(c._replace(truth=t), good))
+ 
+ 
++def _altered(record, name, **terms):
++    import copy
++    r = copy.deepcopy(record); r["point"]["indices"][name]["terms"].update(terms); return r
++
++
++def test_the_terms_a_class_names_are_checked_on_the_evaluators_record(cases, monkeypatch):
++    """L2 round 1, D2: a record with the right category and a wrong named term does not pass."""
++    import copy
++    for cls, subs in ((10, (0,)), (11, (0,)), (16, range(6)), (21, (0,))):   # the named terms, and the unaltered records pass
++        for sub in subs:
++            assert "terms" in cases[cls][sub].expected["point"] and all(len(f) == 1 for f in cases[cls][sub].families.values())
++    spec = lambda sub: cases[16][sub].expected["point"]["terms"]["strip"]
++    assert spec(0) == {"S": [0.0, 3], "no_component_of": [38]} and spec(1) == {"S": [6.569, 3], "global_zero": True, "component": [["C", 40, 6.569, 3]]}
++    assert spec(2) == {"S": [6.519, 3], "global_zero": True, "component": [["C", 42, 6.519, 3]]} and [spec(k) for k in (3, 4, 5)] == [{"S": [0.0, 3]}, {"S": [0.707, 3]}, {"S": [0.707, 3]}]
++    assert cases[10][0].expected["point"]["terms"] == {"index": {"S": [6.57, 2]}} and cases[11][0].expected["point"]["terms"] == {"index": {"S": [5.0, 6]}}
++    assert cases[21][0].expected["point"]["terms"] == {"index": {"component_sizes": {"E": [100, 3900], "C": [100, 3900]}, "component": [["E", 100, 10.0, 9], ["C", 100, 10.0, 9]]}}
++    for entry in ("integer", "continuous"):
++        c = cases[16][1]; good = _point_record(c, entry); t = good["point"]["indices"]["strip"]["terms"]
++        assert K3.check(c, good) == [] and (t["global_E"], t["global_C"]) == (0.0, 0.0) and (40, t["S"]) in [tuple(x) for x in t["components_C"]]
++        assert K3.check(c, _altered(good, "strip", global_C=t["S"])) == ["strip: evaluator global terms (0.0, 6.56907469440184), not both 0"]      # "both global terms 0"
++        assert any("evaluator global terms" in b for b in K3.check(c, _altered(good, "strip", global_E=1e-9)))
++        assert any("evaluator 40-bond component terms on C are []" in b for b in K3.check(c, _altered(good, "strip", components_C=[x for x in t["components_C"] if x[0] != 40])))   # "through the component term"
++        assert any("evaluator 40-bond component terms on C" in b for b in K3.check(c, _altered(good, "strip", components_C=[(m, v if m != 40 else 6.0) for m, v in t["components_C"]])))
++        assert any("evaluator 40-bond component terms on C" in b for b in K3.check(c, _altered(good, "strip", components_C=list(t["components_C"]) + [(40, t["S"])])))            # one such term, not two
++        assert any("evaluator S" in b for b in K3.check(c, _altered(good, "strip", S=6.56)))
++        c = cases[16][0]; good = _point_record(c, entry); t = good["point"]["indices"]["strip"]["terms"]
++        assert K3.check(c, good) == [] and all(m != 38 for m, _ in t["components_E"] + t["components_C"])
++        r = _altered(good, "strip", components_C=list(t["components_C"]) + [(38, 0.0)], resolved_C=t["resolved_C"] + 1)                                # "not checked as a component"
++        assert K3.check(c, r) == ["strip: evaluator record checks a 38-bond component"]
++        assert K3.check(c, _altered(good, "strip", components_E=list(t["components_E"]) + [(38, 0.0)])) == ["strip: evaluator record checks a 38-bond component"]
++        for cls, wrong in ((10, 6.5), (11, 5.000002)):                       # a wrong S with the right category
++            c = cases[cls][0]; good = _point_record(c, entry)
++            assert K3.check(c, good) == [] and any("evaluator S" in b for b in K3.check(c, _altered(good, "index", S=wrong)))
++        c = cases[16][4]; good = _point_record(c, entry)
++        assert any("evaluator S" in b for b in K3.check(c, _altered(good, "strip", S=0.5)))
++        c = cases[21][0]; good = _point_record(c, entry); t = good["point"]["indices"]["index"]["terms"]
++        for side in ("E", "C"):                                              # "the 100-bond term is 10", on each side
++            r = _altered(good, "index", **{"components_" + side: [(m, v if m != 100 else 9.0) for m, v in t["components_" + side]]})
++            assert K3.check(c, r) == [f"index: evaluator 100-bond component terms on {side} are [9.0], not one of 10.0"]
++            r = _altered(good, "index", **{"components_" + side: [(4000, 0.0)]})
++            assert any(f"evaluator component sizes on {side} are [4000]" in b for b in K3.check(c, r))
++        r = copy.deepcopy(good); del r["point"]["indices"]["index"]["terms"]
++        assert any("the evaluator record carries no terms" in b for b in K3.check(c, r))
++    # the same terms on the certifier's record
++    c = cases[16][1]; good = _point_record(c, "integer")
++    t = copy.deepcopy(c.truth); t["indices"]["strip"]["global_contour"] = 6.569
++    assert any("certified global terms" in b for b in K3.check(c._replace(truth=t), good))
++    c = cases[16][0]; good = _point_record(c, "integer")
++    t = copy.deepcopy(c.truth); t["indices"]["strip"]["components_contour"] = t["indices"]["strip"]["components_contour"] + [[38, 0.0]]
++    assert any("certified record checks a 38-bond component" in b for b in K3.check(c._replace(truth=t), good))
++    # and a case whose certified truth does not have a named term is not built; nor is one that names terms over several contours
++    st = K3.strips(); isl = K3.synthetic(K3.index_of(st | K3.block(8, 18, 20, 30)))
++    assert K3._case(10, 0, "x", K3.two_valued(st), isl, named={"index": K3.ADVERSE}, point={"terms": {"index": {"S": [6.57, 2]}}}).expected["point"]["terms"]
++    for bad in ({"S": [6.5, 2]}, {"global_zero": True, "component": [["C", 42, 6.57, 2]]}, {"no_component_of": [40]}, {"component_sizes": {"C": [100] * 10}}):
++        assert _refused(K3._case, 10, 0, "x", K3.two_valued(st), isl, named={"index": K3.ADVERSE}, point={"terms": {"index": bad}})
++    two = K3.synthetic(K3.steps_index())
++    assert _refused(K3._case, 23, 0, "x", K3.two_valued(K3.band(30, 70)), two, named={"index": K3.COMPATIBLE}, point={"terms": {"index": {"S": [0.0, 3]}}})
++    # L2's evaluator, wrong in the mechanism and right in the category, through the whole lifecycle
++    real = E._side
++    def wrong_side(mine, other, bound):
++        answer = real(mine, other, bound)
++        if answer is None: return None
++        g, comps = answer
++        return max([g] + [v for _, v in comps]), comps                       # the largest component term reported as the global term
++    monkeypatch.setattr(E, "_side", wrong_side)
++    c = cases[16][1]; r = K3.evaluate(c, "integer")["integer"]
++    assert (r["indices"]["strip"]["result"], r["indices"]["strip"]["n_A"]) == ("adverse", 1000) and r["point"]["indices"]["strip"]["terms"]["S"] == c.truth["indices"]["strip"]["delta"]
++    assert K3.check(c, r) == ["strip: evaluator global terms (0.0, 6.56907469440184), not both 0"]
++
++
+ def test_a_class_passes_exactly_or_on_95_of_100():
+     ok, bad = [], ["x"]
+     assert K3.class_result(16, [ok] * 12)["result"] == "pass" and K3.class_result(16, [ok] * 11 + [bad])["result"] == "fail"       # deterministic: exact
+@@ -413,6 +487,94 @@
+     assert [int(r[0]) for r in rows] == [0, 1, S]
+     bad = K3.pruned_against_unpruned(c, rows, "integer")
+     assert len(bad) == 1 and bad[0].startswith("map 3, index: pruned within=False, unpruned within=True")
++    assert K3.search_coverage(c, "integer")["differences"] == ["map 2, index: pruned within=False, unpruned within=True"]   # the coverage record carries it (regions in order of first row)
++    def other_minimizer(counts, weights, families, brute=False):             # the same Δ at another level: the minimizer alone differs
++        out = real(counts, weights, families, brute)
++        if brute:
++            for v in out["indices"].values():
++                if v.get("within"): v["level_index"] = v["level_index"] + 1
++        return out
++    monkeypatch.setattr(E, "evaluate_map", other_minimizer)
++    bad = K3.pruned_against_unpruned(cases[23][5], None, "integer")
++    assert bad == ["map 0, index: pruned (0, 2.0), unpruned (1, 2.0)"]
++
++
++def _regions_are_what_they_say(case, entry):
++    rows, groups = K3.resample_regions(case, entry)
++    seeds = case.seeds if entry == "integer" else K3.occupancies(case.seeds)
++    region = E.occupied_region if entry == "integer" else E.occupied_region_continuous
++    assert sorted(k for g in groups for k in g) == list(range(rows.shape[0])) and [g[0] for g in groups] == sorted(g[0] for g in groups) and all(g == sorted(g) for g in groups)
++    firsts = [region(seeds, rows[g[0]])[0] for g in groups]
++    for g, m in zip(groups, firsts):
++        for k in (g[0], g[len(g) // 2], g[-1]): assert np.array_equal(region(seeds, rows[k])[0], m)           # rows of a group: one region
++    assert all(not np.array_equal(a, b) for i, a in enumerate(firsts) for b in firsts[i + 1:])                # groups: different regions
++    return rows, groups
++
++
++def test_class_20_covers_every_distinct_computed_region_of_a_cases_resamples(cases, monkeypatch):
++    """L2 round 1, D3: forty equal seed maps do not make every continuous resample the observed map."""
++    c = cases[14][2]                                                         # the graded edge: a cell at θ
++    rows, groups = _regions_are_what_they_say(c, "integer")
++    assert rows.shape == (1000, S) and np.array_equal(rows, E.resample_multiplicities(c.key)) and groups == [list(range(1000))]   # integers: one region, exactly
++    rows, groups = _regions_are_what_they_say(c, "continuous")
++    cov = K3.search_coverage(c, "continuous")
++    assert cov["regions"] == [[g[0], len(g)] for g in groups] and sum(n for _, n in cov["regions"]) == cov["rows"] == 1000 and cov["maps_compared"] == 1 + len(groups)
++    assert cov["differences"] == [] and (cov["class"], cov["sub"], cov["entry"], cov["constructed_rows"]) == (14, 2, "continuous", False)
++    if len(groups) > 1:                                                      # where the float sums do tip a cell (they did where L1 and L2 ran this; no platform is pinned)
++        point = E.occupied_region_continuous(K3.occupancies(c.seeds), ONES)[0]; other = E.occupied_region_continuous(K3.occupancies(c.seeds), rows[groups[1][0]])[0]
++        assert not np.array_equal(point, other) and all(np.array_equal(c.seeds[s], c.seeds[0]) for s in range(S))
++    # on any platform: an estimator made to tip one cell on some rows. The observed map alone is then not the coverage.
++    real = E.occupied_region_continuous
++    def tipping(maps, weights):
++        mask, smooth = real(maps, weights)
++        if int(weights[0]) >= 3: mask = mask.copy(); mask[50, 50] = not mask[50, 50]
++        return mask, smooth
++    monkeypatch.setattr(E, "occupied_region_continuous", tipping)
++    rows, groups = K3.resample_regions(c, "continuous")
++    tipped = [k for k in range(1000) if int(rows[k, 0]) >= 3]
++    assert 0 < len(tipped) < 1000 and len(groups) >= 2 and any(g[0] == tipped[0] for g in groups) and all((k in tipped) == (g[0] in tipped) for g in groups for k in g)
++    monkeypatch.setattr(E, "occupied_region_continuous", real)
++    # constructed rows: the three maps of class 18, through both entries
++    for entry in ("integer", "continuous"):
++        c = cases[18][1]; rows, groups = _regions_are_what_they_say(c, entry)
++        assert np.array_equal(rows, c.multiplicities) and [[g[0], len(g)] for g in groups] == [[0, 949], [949, 1], [950, 50]]
++        cov = K3.search_coverage(c, entry)
++        assert (cov["maps_compared"], cov["rows"], cov["constructed_rows"], cov["differences"]) == (4, 1000, True, [])
++    c = K3.sweep_level(7, 12)                                                # class 19's unresolved level: two maps
++    assert [[g[0], len(g)] for g in K3.resample_regions(c, "integer")[1]] == [[0, 900], [900, 100]] and K3.search_coverage(c, "continuous")["maps_compared"] == 3
++    for cls, sub in ((22, 0), (10, 0)):                                      # integer rows of equal seed maps are one region; a continuous entry a case does not have is refused
++        assert len(K3.resample_regions(cases[cls][sub], "integer")[1]) == 1
++    assert _refused(K3.resample_regions, cases[22][0], "continuous") and _refused(K3.search_coverage, cases[24][0], "continuous")
++    # a difference on a row that is not the observed map reaches the coverage record
++    real_map = E.evaluate_map_continuous
++    def flipping_resamples(maps, weights, families, brute=False):
++        out = real_map(maps, weights, families, brute)
++        if brute and not bool(np.all(np.asarray(weights) == 1)):
++            for v in out["indices"].values(): v["within"] = not v["within"]
++        return out
++    monkeypatch.setattr(E, "evaluate_map_continuous", flipping_resamples)
++    cov = K3.search_coverage(cases[18][1], "continuous")
++    assert cov["differences"] == ["map 2, index: pruned within=False, unpruned within=True"]                 # map 1 is all ones; map 2 the adverse row; map 3 is not informative
++
++
++def test_the_pruning_endpoints_are_what_class_23_says_they_are(cases, monkeypatch):
++    """L2 round 1, Q5: each endpoint's ownership changed in the evaluator is seen by class 23's own sub-case."""
++    def admissible(lo_side, hi_side):
++        def fn(self, edge):
++            t = (edge.a % 2 == 0).astype(np.int64)
++            i = np.where(t == 0, (edge.a - 1) // 2, edge.a // 2); j = np.where(t == 0, edge.b // 2, (edge.b - 1) // 2)
++            lo = np.sort(self._lo[t, i, j]); hi = np.sort(self._hi[t, i, j])
++            need = (E.QUANTILE[0] * (edge.a.size - 1)) // E.QUANTILE[1] + 1
++            return np.flatnonzero(np.searchsorted(lo, self.levels, side=lo_side) - np.searchsorted(hi, self.levels, side=hi_side) >= need)
++        return fn
++    monkeypatch.setattr(E.IndexFamily, "admissible", admissible("left", "left"))          # the placed rule, written out: lo < l <= hi
++    for sub in range(6): assert K3.check(cases[23][sub], _point_record(cases[23][sub], "integer")) == []
++    monkeypatch.setattr(E.IndexFamily, "admissible", admissible("right", "left"))         # the lower endpoint made inclusive
++    bad = K3.check(cases[23][2], _point_record(cases[23][2], "integer"))
++    assert bad == ["index: 2 contours examined, not 1"]                                    # the decision is the same; the count is not
++    monkeypatch.setattr(E.IndexFamily, "admissible", admissible("left", "right"))         # the upper endpoint made exclusive
++    bad = K3.check(cases[23][1], _point_record(cases[23][1], "integer"))
++    assert any("result 'adverse', not 'compatible'" in b for b in bad)
+ 
+ 
+ # ======================= the noisy classes =======================
+@@ -450,6 +612,37 @@
+     # one noisy case through the continuous entry
+     c = first[8][0]; r = K3.evaluate(c)["continuous"]
+     assert K3.check(c, r) == [] and r["representation"] == "continuous occupancies" and r["declared_stream"] is True and r["stream_key"] == [M, 907, 8, 0, 0]
++    # class 8's certified discrepancies are exactly 1.0 and 3.0, and are part of what the case must have (L2 round 1, D1)
++    assert K3.NOISY_CERTIFIED == {8: ({"P": 1.0, "H": 1.0}, {"P": 3.0, "H": 3.0})}
++    assert [first[8][k].expected["point"] for k in (0, 1)] == [{"certified_delta_exact": {"P": 1.0, "H": 1.0}}, {"certified_delta_exact": {"P": 3.0, "H": 3.0}}]
++    assert [first[8][k].truth["indices"][n]["delta"] for k in (0, 1) for n in ("P", "H")] == [1.0, 1.0, 3.0, 3.0] and all("point" not in first[cls][0].expected for cls in (1, 2, 3, 4, 5))
++    import copy
++    assert Q.band(1.04) == "1.0" and round(1.04, 1) == 1.0 and round(3.04, 1) == 3.0
++    for k, off in ((0, 1.04), (1, 3.000000001)):                             # inside the "1.0" band, inside the printed place: not exactly the value
++        t = copy.deepcopy(first[8][k].truth); t["indices"]["H"]["delta"] = off
++        assert K3.check(first[8][k]._replace(truth=t), r if k == 0 else {"point": {}, "indices": {n: {"result": "adverse", "cause": None} for n in ("P", "H")}, "resampled": True})[-1] == f"H: certified discrepancy {off!r}, not exactly {float(1 + 2 * k)}"
++    sparse = [0.02] * 50; sparse[4] = 0.42; sparse[5] = 0.32                  # L2's table: the one-cell case certifies at sqrt(2), still compatible
++    try: list(K3.noisy_cases(8, arrays, K.synthetic_record(sparse, 0.0), M, range(1))); refused = None
++    except K3.F9CorpusError as err: refused = str(err)
++    assert refused is not None and "1.4142135623730951" in refused and "is not the named {'P': 1.0, 'H': 1.0}" in refused
++    real_certify = Q.certify_level
++    for which, off in ((0, 1.04), (1, 3.04)):                                # either sub-case, by a certifier made to answer otherwise: the same category, the same printed place, the same band
++        calls = []
++        def certify(population, families):
++            out = real_certify(population, families); calls.append(1)
++            if len(calls) == which + 1: out["indices"]["PH"[len(calls) % 2]]["delta"] = off   # one index only: H in the first sub-case, P in the second
++            return out
++        K3.Q.certify_level = certify
++        try: assert _refused(lambda: list(K3.noisy_cases(8, arrays, cal, M, range(1))))
++        finally: K3.Q.certify_level = real_certify
++    assert len(list(K3.noisy_cases(8, arrays, cal, M, range(1)))) == 2
++    def other_category(population, families):                               # a class that names no number: the category alone refuses it
++        out = real_certify(population, families); out["indices"]["H"]["within_epsilon"] = not out["indices"]["H"]["within_epsilon"]
++        return out
++    K3.Q.certify_level = other_category
++    try: assert _refused(lambda: list(K3.noisy_cases(5, arrays, cal, M, range(1)))) and _refused(lambda: list(K3.noisy_cases(1, arrays, cal, M, range(1))))
++    finally: K3.Q.certify_level = real_certify
++    assert len(list(K3.noisy_cases(5, arrays, cal, M, range(1)))) == 1
+     # a class whose truth is not the named one under a calibration record is not built
+     loud = K.synthetic_record([0.6] * 50, 0.0)
+     assert _refused(lambda: list(K3.noisy_cases(8, arrays, loud, M, range(1))))

@@ -1,0 +1,197 @@
+python 3.13.18 numpy 2.5.3 Linux
+corpus.py 0cf3c516ee68d5213b94ba447c25484a3b04b37e64834f54fd2bc9f416525e11
+evaluator.py b85bc135ec2455a0b3620b240832cfe7488403584e36d6266bbdba4ef62d1720
+certification.py 6a09ccb4cf80391740198dc371537186f3d0289c90bd35338099164c552843a4
+generators.py da99edab9dafc66df8d8e68a28433333a4bd84004f738b55dbc4c93030e949ca
+outcomes.py fac54ebd8de0953ce3c87d362b5a2263919af43d44eea85599f22ae73c1898d1
+corpus declaration 1f4d81ea04db4496be0d067deb040f2cabbae2f37049dcc0a2401cb94ab060c4
+class  6.0 integer    PASS   0.0s | everywhere below theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class  6.0 continuous PASS   0.0s | everywhere below theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class 20 on  6.0 integer    PASS 1 map(s)
+class 20 on  6.0 continuous PASS 1 map(s)
+class  6.1 integer    PASS   0.0s | everywhere above theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class  6.1 continuous PASS   0.0s | everywhere above theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class 20 on  6.1 integer    PASS 1 map(s)
+class 20 on  6.1 continuous PASS 1 map(s)
+CLASS 6: pass (4 of 4 case-entries)
+class  7.0 integer    PASS   0.0s | a region of 50 cells | {'P': ['not informative', 'below the informative minimum'], 'H': ['not informative', 'below the informative minimum']}
+class  7.0 continuous PASS   0.0s | a region of 50 cells | {'P': ['not informative', 'below the informative minimum'], 'H': ['not informative', 'below the informative minimum']}
+class 20 on  7.0 integer    PASS 1 map(s)
+class 20 on  7.0 continuous PASS 1 map(s)
+CLASS 7: pass (2 of 2 case-entries)
+class  9.0 integer    PASS  15.2s | four discs with one absent | {'P': ['adverse', None], 'H': ['adverse', None]}
+class  9.0 continuous PASS  14.4s | four discs with one absent | {'P': ['adverse', None], 'H': ['adverse', None]}
+class 20 on  9.0 integer    PASS 1 map(s)
+class 20 on  9.0 continuous PASS 1 map(s)
+CLASS 9: pass (2 of 2 case-entries)
+class 10.0 integer    PASS  14.5s | an island in the contour and not in the map | {'index': ['adverse', None]}
+class 10.0 continuous PASS  14.4s | an island in the contour and not in the map | {'index': ['adverse', None]}
+class 20 on 10.0 integer    PASS 1 map(s)
+class 20 on 10.0 continuous PASS 1 map(s)
+CLASS 10: pass (2 of 2 case-entries)
+class 11.0 integer    PASS  13.9s | a patch that has lost a quarter of its area | {'index': ['adverse', None]}
+class 11.0 continuous PASS  15.4s | a patch that has lost a quarter of its area | {'index': ['adverse', None]}
+class 20 on 11.0 integer    PASS 1 map(s)
+class 20 on 11.0 continuous PASS 1 map(s)
+CLASS 11: pass (2 of 2 case-entries)
+class 12.0 integer    PASS  14.7s | a one-cell stripe in a gap | {'index': ['compatible', None]}
+class 12.0 continuous PASS  13.6s | a one-cell stripe in a gap | {'index': ['compatible', None]}
+class 20 on 12.0 integer    PASS 1 map(s)
+class 20 on 12.0 continuous PASS 1 map(s)
+CLASS 12: pass (2 of 2 case-entries)
+class 13.0 integer    PASS  13.8s | a one-cell gap in a strip | {'index': ['compatible', None]}
+class 13.0 continuous PASS  14.2s | a one-cell gap in a strip | {'index': ['compatible', None]}
+class 20 on 13.0 integer    PASS 1 map(s)
+class 20 on 13.0 continuous PASS 1 map(s)
+CLASS 13: pass (2 of 2 case-entries)
+class 14.0 integer    PASS  12.3s | a three-cell channel | {'index': ['adverse', None]}
+class 14.0 continuous PASS  12.4s | a three-cell channel | {'index': ['adverse', None]}
+class 20 on 14.0 integer    PASS 1 map(s)
+class 20 on 14.0 continuous PASS 1 map(s)
+class 14.1 integer    PASS  12.0s | a 3x3 hole | {'index': ['adverse', None]}
+class 14.1 continuous PASS  12.0s | a 3x3 hole | {'index': ['adverse', None]}
+class 20 on 14.1 integer    PASS 1 map(s)
+class 20 on 14.1 continuous PASS 1 map(s)
+class 14.2 integer    PASS  12.2s | an asymmetric profile across an edge | {'index': ['compatible', None]}
+class 14.2 continuous PASS  12.5s | an asymmetric profile across an edge | {'index': ['compatible', None]}
+class 20 on 14.2 integer    PASS 1 map(s)
+class 20 on 14.2 continuous PASS 1 map(s)
+class 14.3 integer    PASS  12.7s | a plateau at 0.204 | {'index': ['adverse', None]}
+class 14.3 continuous PASS  12.8s | a plateau at 0.204 | {'index': ['adverse', None]}
+class 20 on 14.3 integer    PASS 1 map(s)
+class 20 on 14.3 continuous PASS 1 map(s)
+class 14.4 integer    PASS  12.3s | a plateau at 0.196 | {'index': ['compatible', None]}
+class 14.4 continuous PASS  12.3s | a plateau at 0.196 | {'index': ['compatible', None]}
+class 20 on 14.4 integer    PASS 1 map(s)
+class 20 on 14.4 continuous PASS 1 map(s)
+CLASS 14: pass (10 of 10 case-entries)
+class 15.0 integer    PASS  12.3s | two blocks touching at a corner | {'index': ['compatible', None]}
+class 15.0 continuous PASS  11.8s | two blocks touching at a corner | {'index': ['compatible', None]}
+class 20 on 15.0 integer    PASS 1 map(s)
+class 20 on 15.0 continuous PASS 1 map(s)
+class 15.1 integer    PASS  12.6s | a block with a hole | {'index': ['compatible', None]}
+class 15.1 continuous PASS  12.2s | a block with a hole | {'index': ['compatible', None]}
+class 20 on 15.1 integer    PASS 1 map(s)
+class 20 on 15.1 continuous PASS 1 map(s)
+class 15.2 integer    PASS  11.6s | a strip wrapping the torus | {'index': ['compatible', None]}
+class 15.2 continuous PASS  12.3s | a strip wrapping the torus | {'index': ['compatible', None]}
+class 20 on 15.2 integer    PASS 1 map(s)
+class 20 on 15.2 continuous PASS 1 map(s)
+CLASS 15: pass (6 of 6 case-entries)
+class 16.0 integer    PASS  14.7s | island of 38 bonds absent | {'strip': ['compatible', None]}
+class 16.0 continuous PASS  14.2s | island of 38 bonds absent | {'strip': ['compatible', None]}
+class 20 on 16.0 integer    PASS 1 map(s)
+class 20 on 16.0 continuous PASS 1 map(s)
+class 16.1 integer    PASS  13.4s | island of 40 bonds absent | {'strip': ['adverse', None]}
+class 16.1 continuous PASS  13.2s | island of 40 bonds absent | {'strip': ['adverse', None]}
+class 20 on 16.1 integer    PASS 1 map(s)
+class 20 on 16.1 continuous PASS 1 map(s)
+class 16.2 integer    PASS  13.8s | island of 42 bonds absent | {'strip': ['adverse', None]}
+class 16.2 continuous PASS  13.6s | island of 42 bonds absent | {'strip': ['adverse', None]}
+class 20 on 16.2 integer    PASS 1 map(s)
+class 20 on 16.2 continuous PASS 1 map(s)
+class 16.3 integer    PASS  13.0s | island of 38 bonds present | {'strip': ['compatible', None]}
+class 16.3 continuous PASS  13.8s | island of 38 bonds present | {'strip': ['compatible', None]}
+class 20 on 16.3 integer    PASS 1 map(s)
+class 20 on 16.3 continuous PASS 1 map(s)
+class 16.4 integer    PASS  14.8s | island of 40 bonds present | {'strip': ['compatible', None]}
+class 16.4 continuous PASS  15.0s | island of 40 bonds present | {'strip': ['compatible', None]}
+class 20 on 16.4 integer    PASS 1 map(s)
+class 20 on 16.4 continuous PASS 1 map(s)
+class 16.5 integer    PASS  14.9s | island of 42 bonds present | {'strip': ['compatible', None]}
+class 16.5 continuous PASS  14.2s | island of 42 bonds present | {'strip': ['compatible', None]}
+class 20 on 16.5 integer    PASS 1 map(s)
+class 20 on 16.5 continuous PASS 1 map(s)
+CLASS 16: pass (12 of 12 case-entries)
+class 17.0 integer    PASS   0.0s | T0's indices, an informative map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 17.0 continuous PASS   0.0s | T0's indices, an informative map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 20 on 17.0 integer    PASS 1 map(s)
+class 20 on 17.0 continuous PASS 1 map(s)
+class 17.1 integer    PASS   0.0s | the constant array 0.8 | {'constant index': ['not informative', 'no eligible contour']}
+class 17.1 continuous PASS   0.0s | the constant array 0.8 | {'constant index': ['not informative', 'no eligible contour']}
+class 20 on 17.1 integer    PASS 1 map(s)
+class 20 on 17.1 continuous PASS 1 map(s)
+class 17.2 integer    PASS   0.0s | T0's indices, a flat map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 17.2 continuous PASS   0.0s | T0's indices, a flat map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 20 on 17.2 integer    PASS 1 map(s)
+class 20 on 17.2 continuous PASS 1 map(s)
+CLASS 17: pass (6 of 6 case-entries)
+class 18.0 integer    PASS  13.3s | 950/0/50 | {'index': ['compatible', None]}
+class 18.0 continuous PASS  12.9s | 950/0/50 | {'index': ['compatible', None]}
+class 20 on 18.0 integer    PASS 3 map(s)
+class 20 on 18.0 continuous PASS 3 map(s)
+class 18.1 integer    PASS  13.7s | 949/1/50 | {'index': ['unresolved', None]}
+class 18.1 continuous PASS  13.0s | 949/1/50 | {'index': ['unresolved', None]}
+class 20 on 18.1 integer    PASS 4 map(s)
+class 20 on 18.1 continuous PASS 4 map(s)
+class 18.2 integer    PASS  13.1s | 0/950/50 | {'index': ['adverse', None]}
+class 18.2 continuous PASS  13.1s | 0/950/50 | {'index': ['adverse', None]}
+class 20 on 18.2 integer    PASS 3 map(s)
+class 20 on 18.2 continuous PASS 3 map(s)
+class 18.3 integer    PASS  12.8s | 949/0/51 | {'index': ['not informative', 'unstable edge']}
+class 18.3 continuous PASS  12.7s | 949/0/51 | {'index': ['not informative', 'unstable edge']}
+class 20 on 18.3 integer    PASS 3 map(s)
+class 20 on 18.3 continuous PASS 3 map(s)
+class 18.4 integer    PASS  11.8s | 0/949/51 | {'index': ['not informative', 'unstable edge']}
+class 18.4 continuous PASS  12.1s | 0/949/51 | {'index': ['not informative', 'unstable edge']}
+class 20 on 18.4 integer    PASS 3 map(s)
+class 20 on 18.4 continuous PASS 3 map(s)
+CLASS 18: pass (10 of 10 case-entries)
+class 21.0 integer    PASS  17.3s | a displaced loop | {'index': ['adverse', None]}
+class 21.0 continuous PASS  17.6s | a displaced loop | {'index': ['adverse', None]}
+class 20 on 21.0 integer    PASS 1 map(s)
+class 20 on 21.0 continuous PASS 1 map(s)
+CLASS 21: pass (2 of 2 case-entries)
+class 22.0 integer    PASS  12.7s | TC's highest contour moved two cells | {'P': ['compatible', None], 'H': ['compatible', None]}
+class 20 on 22.0 integer    PASS 1 map(s)
+CLASS 22: pass (1 of 1 case-entries)
+class 23.0 integer    PASS  13.4s | one eligible contour, matched | {'index': ['compatible', None]}
+class 23.0 continuous PASS  13.8s | one eligible contour, matched | {'index': ['compatible', None]}
+class 20 on 23.0 integer    PASS 1 map(s)
+class 20 on 23.0 continuous PASS 1 map(s)
+class 23.1 integer    PASS  12.3s | equality at epsilon; the inclusive upper endpoint | {'index': ['compatible', None]}
+class 23.1 continuous PASS  12.3s | equality at epsilon; the inclusive upper endpoint | {'index': ['compatible', None]}
+class 20 on 23.1 integer    PASS 1 map(s)
+class 20 on 23.1 continuous PASS 1 map(s)
+class 23.2 integer    PASS  12.9s | the strict lower endpoint | {'index': ['compatible', None]}
+class 23.2 continuous PASS  12.4s | the strict lower endpoint | {'index': ['compatible', None]}
+class 20 on 23.2 integer    PASS 1 map(s)
+class 20 on 23.2 continuous PASS 1 map(s)
+class 23.3 integer    PASS  12.6s | periodic wrapping | {'index': ['compatible', None]}
+class 23.3 continuous PASS  11.3s | periodic wrapping | {'index': ['compatible', None]}
+class 20 on 23.3 integer    PASS 1 map(s)
+class 20 on 23.3 continuous PASS 1 map(s)
+class 23.4 integer    PASS  11.8s | no admissible contour | {'index': ['adverse', None]}
+class 23.4 continuous PASS  11.9s | no admissible contour | {'index': ['adverse', None]}
+class 20 on 23.4 integer    PASS 1 map(s)
+class 20 on 23.4 continuous PASS 1 map(s)
+class 23.5 integer    PASS  12.6s | a lowest-level tie | {'index': ['compatible', None]}
+class 23.5 continuous PASS  12.8s | a lowest-level tie | {'index': ['compatible', None]}
+class 20 on 23.5 integer    PASS 1 map(s)
+class 20 on 23.5 continuous PASS 1 map(s)
+CLASS 23: pass (12 of 12 case-entries)
+class 24.0 integer    PASS  13.3s | the TD-1-2 raw cut | {'P': ['adverse', None], 'H': ['adverse', None]}
+class 20 on 24.0 integer    PASS 1 map(s)
+CLASS 24: pass (1 of 1 case-entries)
+class 19 sweep 0 integer    PASS | two adjacent adverse levels, nothing else informative | ADVERSE A2 []
+class 19 sweep 0 continuous PASS | two adjacent adverse levels, nothing else informative | ADVERSE A2 []
+class 19 sweep 1 integer    PASS | two compatible levels, nothing else informative | NOT DISTINGUISHED A4 ['insufficient informative levels']
+class 19 sweep 1 continuous PASS | two compatible levels, nothing else informative | NOT DISTINGUISHED A4 ['insufficient informative levels']
+class 19 sweep 2 integer    PASS | twenty-five compatible levels | COMPATIBLE A3 []
+class 19 sweep 2 continuous PASS | twenty-five compatible levels | COMPATIBLE A3 []
+class 19 sweep 3 integer    PASS | three compatible levels, nothing else informative | COMPATIBLE A3 []
+class 19 sweep 3 continuous PASS | three compatible levels, nothing else informative | COMPATIBLE A3 []
+class 19 sweep 4 integer    PASS | one adverse level among compatible | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 4 continuous PASS | one adverse level among compatible | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 5 integer    PASS | two adverse levels with a compatible level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 5 continuous PASS | two adverse levels with a compatible level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 6 integer    PASS | two adverse levels with an uninformative level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 6 continuous PASS | two adverse levels with an uninformative level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 7 integer    PASS | one unresolved level among compatible | NOT DISTINGUISHED A4 ['finite resolution']
+class 19 sweep 7 continuous PASS | one unresolved level among compatible | NOT DISTINGUISHED A4 ['finite resolution']
+class 19 sweep 8 integer    PASS | a missing level | no qualified determination A1 ['apparatus unevaluable (missing level record)']
+class 19 sweep 8 continuous PASS | a missing level | no qualified determination A1 ['apparatus unevaluable (missing level record)']
+CLASS 19: pass (18 of 18 sweep-entries; 108 distinct level evaluations)
+CLASS 20 on the deterministic cases: pass (98 maps compared, 0 differences)
+deterministic classes passed: 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24 | failed: none
+elapsed 1644 s. Not a job of record.

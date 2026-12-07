@@ -1,0 +1,65 @@
+# F9 Q3 placement note (prepared 2026-12-03)
+
+**What is placed.** Module Q3 of the Flight 9 qualification (Contract F9 v0.7 §6.1): the known-answer corpus (`f9/corpus.py`) with its tests. Built at Mike's word ("begin", 2026-12-03), against `main` at `803ab4fe3ead538b0ccd2209bfacc64e461363bd` (the Q2 placement), checked against the remote before the kit was built. **No placed file is edited.** The placement itself is Mike's act.
+
+**Qualification apparatus, never scored.** Q3 builds the cases of §6.1, states what each must return, and checks what the placed evaluator returned. It holds no master, makes and reads no calibration record, runs no job of record and writes no result of qualification.
+
+**Placed (instrument), all new:**
+
+| File | SHA-256 | |
+|---|---|---|
+| `mfa_instrument/f9/corpus.py` | `8d84d756658262fb27461929cf5b5c6372a932410df2e27b79013339a65b69f7` | declaration digest `3ac5e634af653597a706e9550b8769f5b84157f74520868bb49adeb1645b8146` |
+| `tests/test_f9_q3.py` | `67d66721faacb423564d3e7cd68d04ba48ea7d40056f854bb471e8874c64681a` | 18 tests |
+
+These are the bytes of L2's round-2 packet (`f9_q3_build_round2_L2.zip`, `410e0e6ccdd8031b9b99677a7aba5eef0ae70c5331cf0d1a9a5a3ed34370206b`), cleared `FINAL VERDICT: SOUND`.
+
+**Byte-unchanged, and asserted so by the new test:** the nineteen modules of `mfa_instrument/f9/` at the pin and the root, `e1`, `f8` and `gates` trees.
+
+**Review history (every L2 return a byte copy, `_RECEIVED`):**
+
+| Round | L1 document | L2 return | Verdict |
+|---|---|---|---|
+| 1 | `L1_TO_L2_F9_Q3_BUILD_PACKET_2026-12-03.md` `106eec52e4720340e6e140aa37329dbec22247ae2e4a22411bd84d1962eabbab` (packet `2478272c19570acdd0301a2f5997c4339027784bdd25a3e8e911bdd84d946cd0`) | `L2_F9_Q3_ROUND1_REVIEW_2026-12-03_RECEIVED.md` `b597881cdea6059a68d2caebd700bbeba72afad415df02e23c0f5147d88a04a2` | **NOT SOUND.** D1: class 8 was admitted on its category alone, without its certified Δ* of 1.0 and 3.0. D2: the numbers a class names were read from the certifier's record and not from the evaluator's. D3: equal seed maps were taken to make equal resample regions, which is false in the continuous arithmetic; and the packet said class 19's maps had been compared by the dry run when they had not. All L1's errors. The synthetic-family route, the class split, the entries, readings R1 to R6 and the class-20 comparison itself were found sound |
+| 2 | `L1_TO_L2_F9_Q3_ROUND2_RESPONSE_2026-12-03.md` `e8a8bf0f1db06107dce18ab1bb3b0aa59112cbd71f90864c04d43643d97ed5e8` (packet `410e0e6c…`) | `L2_F9_Q3_ROUND2_REVIEW_2026-12-03_RECEIVED.md` `21e26343e950daee299d4e2961f9297d8edaa3b942d1cf2b918518716002bd1a` | **SOUND.** D1 to D3 closed; no further blocking defect; the endpoint test to be kept |
+
+The round's change is in the four `f9_q3_round1_to_round2_*.diff`; applied in reverse they recover the round-1 bytes. L1 did so before sending and L2 in round 2. Round 1's `f9_q3_mutation_check.py` and `f9_q3_run_deterministic_corpus.py` are placed only as those diffs against the round-2 files.
+
+**Mike's decisions, for ratification with the governance record.**
+1. 2026-12-03, on `F9_Q3_BUILD_DECLARATION_2026-12-03.md` (`4844f276f2ec66f125bd232a6f7e626060abbfa974a815464f6b789fb16b558a`): "Accept to decisions 1, 2, 3 and 5, and to deferring the extent of class 20 as Decision 4 proposes." (1) a synthetic index's family as a subclass in the corpus module, with no placed edit, L2 to say whether it meets its gate; (2) classes 1, 2, 3, 4, 5 and 8 noisy (100 cases, pass at 95), every other class deterministic and exact; (3) deterministic cases through both evaluator entries, classes 22 and 24 through the integer entry only, noisy cases through the continuous entry; (4) class 20 built as a function, the extent of a run of record deferred; (5) constructions from the committed arithmetic scripts where they exist, otherwise concrete readings certified by the placed certifier.
+2. 2026-12-03, on L2's round-1 NOT SOUND: "accept 1 and your recommendation on 2". 1: D1 to D3 and the repair plan. 2: **class 8's certified Δ* is compared by exact equality, 1.0 and 3.0, for both indices; a refusal comes to Mike.** Neither the contract's printed place nor the §6.2 band stands in for it.
+
+**The class-20 extent is not decided.** §6.1 row 20 reads "on every point map and every valid resample of every class". For the deterministic classes and class 19's levels the placed function meets those words by comparing one row of every distinct computed region and accounting for every row. For the noisy classes nothing is decided: L1's container timings (unpruned, one map, both indices: 2.7 s on TD-4-2, 14.8 s on TA, 31.2 s on TB) put the words as written near 1.4 × 10⁷ s on one core; the canonical machine has not been timed. L2 (round 1, Q9; round 2, §5): an omission of non-identical valid resamples narrows the contract and needs an identified interpretation accepted by Mike before any corpus job; time the canonical machine and count exact reuse first. **L1 owes Mike that costed proposal before the corpus job is specified.**
+
+**Declarations and readings awaiting ratification.** Q3-1 to Q3-11 (round-1 packet §4), with Q3-6 as amended in round 2 (class 8's exact values; the constructed-resample exception: a case with constructed resamples names a lifecycle result, checked by its typed counts and not against the certified category) and Q3-11 as amended (coverage by distinct computed region); Q3-12 (round 2: the terms a class names are compared on the evaluator's observed-map record and on the certifier's, for one-contour indices only). Readings R1 to R6 (class 8 on TD-4-2; class 9's four-disc level; class 14's five maps; class 17's three cases; class 19's nine sweeps; class 23's six sub-cases): L2 classed all six as build declarations (round 1, Q5), R1 with the proviso that widening class 8's named truth would be an identified interpretation. One correction to the round-1 packet's wording of R6 stands in the round-2 response: in class 23's equality case the outer contour is kept at the inclusive upper endpoint and the inner one is excluded because it lies above it.
+
+**Standing limits.**
+- **No noisy class has been run.** Each noisy sub-case's case 0 was built under a synthetic calibration record in the tests and one case evaluated. Whether classes 1 to 5 and 8 have their named truths under the real calibration record is not known. Under it, class 8 may be refused by the exact rule; that comes to Mike and is not to be met by widening the rule.
+- Class 8's check is per sub-case and streaming: the first sub-case's cases can be yielded before the second is certified (L2 round 2, §3). A later refusal leaves the corpus incomplete or failed; it is never a whole-class pass on the cases already yielded.
+- The tests check every deterministic case at its observed map and the whole lifecycle on a selection. The whole deterministic corpus through the whole lifecycle is the dry-run record, made in L1's container; **it is not a qualification result.**
+- In the continuous entry forty equal seed maps do not make every resample the observed map. Where L1 and L2 ran it, nine of the 1,000 declared rows of class 14's graded edge compute another region (1,596 cells against 1,634), and the two searches agree on it. Which rows split on the canonical machine is not claimed; the corpus job's record will show its own regions.
+- The dry run's class-19 comparisons are of the 108 distinct level constructions, not of every occurrence in the nine sweeps (L2 round 2, §5, with its reason why that reuse is safe for those straight-band maps and is not a general argument).
+- Named terms are compared for one-contour indices only. Class 24's minimum of 19.506 is a statement about the certifier's record: an adverse pruned search reports a descriptive least S (§5.5).
+- Not named by the contract and so not checked: zero global terms for class 16's "present" cases and for classes 10, 11 and 21; class 11's 50-bond map-side term (L2 agreed, round 2, §4).
+- The synthetic-family subclass hands the placed constructor `TA`, `P` because that constructor refuses anything else; the constructor only stores them and the subclass overwrites both. L2 found no path by which either reaches a record of a synthetic index (round 1, Q1).
+- `test_the_pruning_endpoints_are_what_class_23_says_they_are` reads `_lo`, `_hi` and `QUANTILE` of the placed evaluator. L2: keep it; if a later reviewed evaluator changes their representation, adapt the fixture and keep the assertions.
+- No bit-for-bit claim across machines for a noisy case. No test pins a sample, a stream value or a rounding split.
+- `class_result` scores the failure lists it is given. It does not establish that the lists are complete.
+- The mutation campaign shows that 164 listed mutations are caught. It is not a completeness claim. Five were not caught on the way in round 1 and three in round 2; each is accounted for in the packet documents.
+
+**Obligations on what follows.**
+1. **The runner (corpus jobs of §8):** run the deterministic corpus before calibration and the noisy corpus after it; enumerate and bind every required sub-case and entry; keep every case's failure list, not only the class result; score class 8's two sets separately, each on its own 100 cases, never pooled; treat a truth refusal as an incomplete or failed corpus, never as a skipped class; refuse a synthetic calibration record and a test master; report the near-θ diagnostic for every noisy corpus case (`generators.near_theta` of `noisy_level`), by Mike's numerical policy of 2026-11-30; record the class-20 extent Mike rules and every region compared.
+2. **Q4:** the same synthetic-family route for the strip fixture's and the constant index's families (the Q2 note's integration gate, which L2 found met here); and the Q2 note's obligations on Q4, unchanged.
+3. Nothing in a construction, a tolerance or a named value is to be changed in response to a failed case.
+
+**What was run, and by whom.**
+- L2, round 1 (Linux, Python 3.12.16, NumPy 2.3.5): the 15 tests, passed; the nineteen placed identities; the three counterexamples of D1 to D3; 32,000 row-region comparisons; 112 class-19 map comparisons.
+- L2, round 2 (the same environment): the 18 tests, passed in 385.52 s; four inverse reconstructions; 8 of 8 builder and 8 of 8 checker negatives for D1; 62 altered evaluator records rejected for D2; the affected D3 constructions; an audit of every class-20 line of the dry run.
+- L2 ran neither the twelve-file suite, the whole mutation campaign nor the whole dry run in either round, did not fetch the remote, and did not run on Windows.
+- L1's container (Python 3.13.18, numpy 2.5.3, scipy 1.18.1, pytest 9.1.1; two cores, runs overlapped), round 2, the placed bytes: the test file, 18 passed in 239.38 s; the twelve Flight 9 test files in one process, 413 passed in 1934.51 s; the mutation check, 164 of 164; the dry run, 76 case-entries of the 16 deterministic classes and 18 sweep-entries passed, class 20 on 184 case-entries with 184,000 rows accounted for and 383 maps compared, no difference. Round 1's records are placed beside them (15 passed; 410 passed; 118 of 118; 76 and 18 passed, 98 maps). In round 2 the container restarted once and ended three runs part way; the placed records are whole runs on the same bytes.
+- The canonical machine: the twelve Flight 9 test files in one process on the placed bytes, before anything is staged (`f9_m1_to_q3_canonical_2026-12-03.txt`, written by the placement script; its identity of record is measured from a fresh clone after the push). **This is the first execution of Q3 in the canonical environment.** The record's name carries the date the kit was prepared; if the run happens on another day, the next note records the true date.
+
+**The Q2 canonical record's identity,** which the Q2 placement note left to be measured: from a fresh clone at `803ab4f`, `f9_m1_to_q2_canonical_2026-12-03.txt`, `b1cab3bdd6fd2ad303db73645390b547301fc17293beebe30b6ec15ec1367655`, 395 passed in 2346.69 s.
+
+**Carried, unchanged by this placement.** Q4; the runner with the authorization kit; the governance record (carrying the ratification of M1-1 to M5-11 of 2026-11-19, M6-1 to M6-10 with eight readings, M6B-1 to M6B-9 with seven readings, M6C-1 to M6C-15 with nine readings, Q1-1 to Q1-13 with seven readings, M3C-1 to M3C-10 with four readings, Q2-1 to Q2-18 with twelve readings, Q3-1 to Q3-12 with six readings, and Mike's decisions, when he ratifies them); the runner obligations of the M6 part 3 note; the narrowing of the two placed one-way tests; M3's two cause strings, deferred by Mike's ruling; L2's three further crossed-state tests for the next touch of `test_f9_m3.py`; L2's two optional parser bounds at the next touch of `dynamics.py`; the two Flight 8 test notes. Held, nothing authorized: Gemini commission v3.1; the third-order lattice-versus-ODE comparison; onset continuity; the PD7-versus-floor correspondence.
+
+**Placement authorizes no run.** No job has been run, no master has been drawn, and nothing here was computed on output of the rule.

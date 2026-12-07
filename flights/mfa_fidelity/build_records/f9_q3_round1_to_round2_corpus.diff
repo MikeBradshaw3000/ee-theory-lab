@@ -1,0 +1,226 @@
+--- round1/corpus.py
++++ round2/corpus.py
+@@ -45,7 +45,11 @@
+      expected result IS the certified one: compatible when Δ* ≤ ε, adverse when Δ* > ε, the unavailable state
+      otherwise. Where §6.1 names a result, the builder REFUSES to build the case if the certified truth is not the
+      named one (a noisy class whose truth moves under a calibration record is reported as not built, never scored
+-     against a truth it does not have).
++     against a truth it does not have). Where §6.1 names a NUMBER for the truth it is part of the truth: class 8's
++     certified Δ* must be exactly 1.0 and exactly 3.0 (Mike, 2026-12-03: exact equality; a refusal comes to him),
++     and the named terms of declaration 12 must hold on the certifier's record. THE EXCEPTION: a case with
++     constructed resamples (class 18; class 19's unresolved level) names a LIFECYCLE result, which its typed counts
++     give and its population map does not; the certified result is not compared with it, and its counts are.
+   7. THE LEVEL RECORD ON A DECLARED ARM is `outcomes.level_from_evaluation` on the evaluator's record, compared
+      whole with `outcomes.level_tier` of the named results. On a synthetic index there is no arm; the record
+      compared is the index's result and cause, and for class 19 the level record is `outcomes.level_tier` of the
+@@ -61,8 +65,17 @@
+      constructed draws 900 compatible and 100 adverse (unresolved), or absent (a missing record).
+  11. CLASS 20 is `pruned_against_unpruned`: for the maps it is given (the observed map and the listed resamples of
+      a case), the pruned and the unpruned search must reach the same decision for every index, and the same level
+-     and Δ where Δ ≤ ε. Which resamples of which cases a run of record covers is NOT decided by this module (Mike's
+-     decision 4: deferred, to be ruled before any corpus job).
++     and Δ where Δ ≤ ε. `search_coverage` applies it to a case's observed map and to its resamples, grouped by the
++     region each row ACTUALLY computes through the entry's own estimator (steps 3 to 7 read nothing but that
++     region, so rows of one region are one search input; equal seed maps do NOT make equal regions in the
++     continuous arithmetic, where the weighted sum rounds differently from row to row). One row of every distinct
++     region is compared, and every row is accounted for. Which resamples of which cases a run of record covers is
++     NOT decided by this module (Mike's decision 4: deferred, to be ruled before any corpus job).
++ 12. THE TERMS A CLASS NAMES are compared on the EVALUATOR's record of the observed map as well as on the
++     certifier's (L2 round 1, D2): S; "both global terms 0"; a component term and its size; a component size that
++     is NOT checked; the component sizes of each side. They are named only for one-contour indices, where the one
++     contour is the one examined and its S is the family's minimum. An adverse pruned search over a larger family
++     reports a descriptive least S only (§5.5), so class 24's minimum stays a statement about the certifier's record.
+ 
+ THE CLASSES, AS BUILT. §6.1 fixes some constructions and names others in a phrase. Each construction below is a
+ build declaration; those the contract gives only in a phrase are marked (reading).
+@@ -157,9 +170,12 @@
+     ("class_18", "seed 0 adverse, seed 1 flat, 38 compatible; rows: ones, 40 on seed 0, 40 on seed 1"),
+     ("class_19", "nested-band index; levels: on contour, moved 3 cells, flat, 900/100 constructed, absent"),
+     ("class_20", "same decision per index; same level and delta where delta <= epsilon; extent of record not decided here"),
++    ("class_20_coverage", "the observed map and one row of every distinct computed region of the case's resamples, through the entry's own estimator; every row accounted for"),
++    ("class_8_truth", "certified delta exactly 1.0 and exactly 3.0, both indices; refused otherwise", (1.0, 3.0)),
++    ("named_terms", "S, both global terms 0, a component term and its size, a size not checked, component sizes: on the evaluator's observed-map record and on the certifier's; one-contour indices only"),
+     ("generators", G.GENERATOR_DECLARATION_SHA256_LITERAL), ("kind", KIND),
+ )
+-CORPUS_DECLARATION_SHA256_LITERAL = "1f4d81ea04db4496be0d067deb040f2cabbae2f37049dcc0a2401cb94ab060c4"
++CORPUS_DECLARATION_SHA256_LITERAL = "3ac5e634af653597a706e9550b8769f5b84157f74520868bb49adeb1645b8146"
+ 
+ 
+ class F9CorpusError(F9ConfigError):
+@@ -312,6 +328,45 @@
+     return O.level_tier(own[0], rival[0], same)
+ 
+ 
++def _close(got, want, places: int) -> bool:
++    return got is not None and round(float(got), places) == round(float(want), places)
++
++
++def _certified_terms(cert_index: Dict[str, object]) -> Optional[Dict[str, object]]:
++    """The certifier's record of an index in the evaluator's term names (for a one-contour index, Δ* is its S)."""
++    if cert_index.get("state") != "certified": return None
++    return {"S": cert_index["delta"], "global_E": cert_index["global_map"], "global_C": cert_index["global_contour"],
++            "components_E": cert_index["components_map"], "components_C": cert_index["components_contour"]}
++
++
++def _evaluator_terms(index_point: Dict[str, object]) -> Optional[Dict[str, object]]:
++    """The terms of the contour the evaluator's observed-map record reports for an index, or None if it has none."""
++    t = index_point.get("terms") if isinstance(index_point, dict) else None
++    if not isinstance(t, dict) or any(k not in t for k in ("S", "global_E", "global_C", "components_E", "components_C")): return None
++    return t
++
++
++def _terms_bad(who: str, name: str, view: Optional[Dict[str, object]], spec: Dict[str, object]) -> List[str]:
++    """The ways one record's terms differ from the terms a class names (declaration 12). `spec` may hold: "S":
++    [value, places]; "global_zero": True; "component": [[side, size, value, places], ...] (exactly one term of
++    that size on that side, with that value); "no_component_of": [size, ...] (on neither side); "component_sizes":
++    {side: [sizes]}. A side is "E" (the map's edge) or "C" (the contour)."""
++    if view is None: return [f"{name}: the {who} record carries no terms"]
++    bad: List[str] = []
++    if "S" in spec and not _close(view["S"], *spec["S"]): bad.append(f"{name}: {who} S {view['S']!r}, not {spec['S'][0]}")
++    if spec.get("global_zero") and (view["global_E"] != 0.0 or view["global_C"] != 0.0):
++        bad.append(f"{name}: {who} global terms ({view['global_E']!r}, {view['global_C']!r}), not both 0")
++    for side, size, value, places in spec.get("component", ()):
++        terms = [v for m, v in view["components_" + side] if m == size]
++        if len(terms) != 1 or not _close(terms[0], value, places): bad.append(f"{name}: {who} {size}-bond component terms on {side} are {terms}, not one of {value}")
++    for size in spec.get("no_component_of", ()):
++        if any(m == size for m, _ in list(view["components_E"]) + list(view["components_C"])): bad.append(f"{name}: {who} record checks a {size}-bond component")
++    for side, sizes in spec.get("component_sizes", {}).items():
++        have = sorted(int(m) for m, _ in view["components_" + side])
++        if have != sorted(sizes): bad.append(f"{name}: {who} component sizes on {side} are {have}, not {sorted(sizes)}")
++    return bad
++
++
+ def _case(cls, sub, name, counts2d, families, arms=(), named=None, point=None, multiplicities=None, seeds=None, entries=None, key=None, population=None) -> Case:
+     """Build a case, certify its truth, and settle what it must return: the named results if the class names them
+     (refused if not certified), the certified ones otherwise."""
+@@ -327,6 +382,10 @@
+     expected: Dict[str, object] = {"indices": {n: list(v) for n, v in named.items()}}
+     if arms: expected["levels"] = {f"{t}.{c}": _level_expected(t, c, named) for t, c in arms}
+     if point: expected["point"] = dict(point)
++    for n, spec in (point or {}).get("terms", {}).items():                   # named terms are part of the truth (declarations 6, 12)
++        if len(families[n]) != 1: raise F9CorpusError(f"class {cls} ({name}): terms are named for a one-contour index only")
++        wrong = _terms_bad("certified", n, _certified_terms(truth["indices"][n]), spec)
++        if wrong: raise F9CorpusError(f"class {cls} ({name}): the certified truth does not have the named terms: {wrong}")
+     return Case(cls, sub, name, sd, tuple(entries), families, tuple(arms), (CORPUS_KEY, cls, sub) if key is None else key, multiplicities, expected, truth)
+ 
+ 
+@@ -384,10 +443,10 @@
+         return [_case(9, 0, "four discs with one absent", exact_counts(region), fams("TD-4-2"), BOTH("TD-4-2"), both(ADVERSE), point={"region_cells": int(region.sum())})]
+     if cls == 10:
+         return [_case(10, 0, "an island in the contour and not in the map", two_valued(st), synthetic(index_of(st | block(8, 18, 20, 30))), named={"index": ADVERSE},
+-                      point={"region_cells": 2500, "certified_delta": {"index": [6.57, 2]}})]
++                      point={"region_cells": 2500, "certified_delta": {"index": [6.57, 2]}, "terms": {"index": {"S": [6.57, 2]}}})]
+     if cls == 11:
+         return [_case(11, 0, "a patch that has lost a quarter of its area", exact_counts(st | block(8, 18, 20, 35)), synthetic(index_of(st | block(8, 18, 20, 40))), named={"index": ADVERSE},
+-                      point={"certified_delta": {"index": [5.0, 6]}})]
++                      point={"certified_delta": {"index": [5.0, 6]}, "terms": {"index": {"S": [5.0, 6]}}})]
+     if cls == 12:
+         m = np.where(st | (_X == 10), HI, LOW_BACKGROUND).astype(np.int64)
+         return [_case(12, 0, "a one-cell stripe in a gap", m, s_index(), named={"index": COMPATIBLE}, point={"region_cells": 2500, "component_sizes": [100] * 10, "delta": {"index": [0.0, 12]}})]
+@@ -418,8 +477,12 @@
+         table = ((10, False, COMPATIBLE, 0.0), (11, False, ADVERSE, 6.569), (12, False, ADVERSE, 6.519), (10, True, COMPATIBLE, 0.0), (11, True, COMPATIBLE, 0.707), (12, True, COMPATIBLE, 0.707))
+         for sub, (b, present, result, s) in enumerate(table):
+             occupied = st | G.island_mask(0, 20, b) if present else st
++            bonds = 2 * (9 + b)
++            terms: Dict[str, object] = {"S": [s, 3]}
++            if not present and bonds >= C.F9_COMPONENT_MIN_BONDS: terms.update({"global_zero": True, "component": [["C", bonds, s, 3]]})   # "through the component term alone"
++            if not present and bonds < C.F9_COMPONENT_MIN_BONDS: terms["no_component_of"] = [bonds]                                         # "not checked as a component"
+             out.append(_case(16, sub, f"island of {2 * (9 + b)} bonds {'present' if present else 'absent'}", two_valued(occupied), synthetic(G.strip_index(0, 20, b), "strip"),
+-                             named={"strip": result}, point={"certified_delta": {"strip": [s, 3]}}))
++                             named={"strip": result}, point={"certified_delta": {"strip": [s, 3]}, "terms": {"strip": terms}}))
+         return out
+     if cls == 17:
+         const = SyntheticFamily(G.constant_index(), "constant index")
+@@ -436,7 +499,8 @@
+         a = np.where(_Y % 2 == 0, 2, 40)
+         pred, obs = (_X >= a) & (_X < 60), (_X >= a) & (_X < 70)
+         return [_case(21, 0, "a displaced loop", exact_counts(obs), synthetic(index_of(pred)), named={"index": ADVERSE},
+-                      point={"component_sizes": [100, 3900], "contour_component_sizes": [100, 3900], "certified_component_term": {"index": [100, 10.0]}})]
++                      point={"component_sizes": [100, 3900], "contour_component_sizes": [100, 3900], "certified_component_term": {"index": [100, 10.0]},
++                             "terms": {"index": {"component_sizes": {"E": [100, 3900], "C": [100, 3900]}, "component": [["E", 100, 10.0, 9], ["C", 100, 10.0, 9]]}}})]
+     if cls == 22:
+         tc = G.canonical_array(arrays, "TC", "P")
+         mask = np.roll(tc >= float(np.unique(tc)[-1]), 2, axis=0)
+@@ -481,6 +545,7 @@
+     8: ("TD-4-2", (("moved one cell", ("TD-4-2", "P"), (1, 0), {"P": COMPATIBLE, "H": COMPATIBLE}), ("moved three cells", ("TD-4-2", "P"), (3, 0), {"P": ADVERSE, "H": ADVERSE}))),
+ }
+ NOISY_TABLE[2] = NOISY_TABLE[1]                      # "the same maps scored as the H arm"
++NOISY_CERTIFIED = {8: ({"P": 1.0, "H": 1.0}, {"P": 3.0, "H": 3.0})}   # §6.1 class 8: "certified Δ* = 1.0", "certified Δ* = 3.0"; exactly (declaration 6)
+ NOISY_ARMS = {1: (("TB", "P"),), 2: (("TB", "H"),), 3: (("TB", "H"), ("TB", "P")), 4: BOTH("TB"), 5: BOTH("TA"), 8: BOTH("TD-4-2")}
+ 
+ 
+@@ -514,6 +579,11 @@
+         certified = {n: _result_of(t) for n, t in truth["indices"].items()}
+         if certified != named: raise F9CorpusError(f"class {cls} ({name}): under this calibration record the certified truth {certified} is not the named one {named}")
+         expected = {"indices": {n: list(v) for n, v in named.items()}, "levels": {f"{t}.{c}": _level_expected(t, c, named) for t, c in NOISY_ARMS[cls]}}
++        if cls in NOISY_CERTIFIED:
++            exact = NOISY_CERTIFIED[cls][sub]
++            wrong = {n: truth["indices"][n]["delta"] for n, v in exact.items() if truth["indices"][n]["delta"] != v}
++            if wrong: raise F9CorpusError(f"class {cls} ({name}): under this calibration record the certified discrepancy {wrong} is not the named {exact}")
++            expected["point"] = {"certified_delta_exact": dict(exact)}
+         for case in (range(N_NOISY_CASES) if cases is None else cases):
+             lv = noisy_level(cls, sub, case, master, arrays)
+             yield Case(cls, sub, f"{name}, case {case}", G.sample(lv, rec), (ENTRY_CONTINUOUS,), fams, NOISY_ARMS[cls], lv.evaluator_key, None, expected, truth)
+@@ -531,10 +601,6 @@
+     return out
+ 
+ 
+-def _close(got, want, places: int) -> bool:
+-    return got is not None and round(float(got), places) == round(float(want), places)
+-
+-
+ def check(case: Case, record: Dict[str, object]) -> List[str]:
+     """The ways one entry's record of a case differs from what the case must return. Empty: the case passed. The
+     result AND the cause of every index are compared (the cross-trigger rule)."""
+@@ -565,6 +631,8 @@
+     # what the class states about the certified truth (the certifier's, not the evaluator's)
+     for name, (value, places) in p.get("certified_delta", {}).items():
+         if not _close(ti[name].get("delta"), value, places): bad.append(f"{name}: certified discrepancy {ti[name].get('delta')!r}, not {value}")
++    for name, value in p.get("certified_delta_exact", {}).items():
++        if ti[name].get("delta") != value: bad.append(f"{name}: certified discrepancy {ti[name].get('delta')!r}, not exactly {value}")
+     for name, level in p.get("certified_level", {}).items():
+         if ti[name].get("level") != level: bad.append(f"{name}: certified level {ti[name].get('level')!r}, not {level}")
+     if "contour_component_sizes" in p:
+@@ -573,6 +641,10 @@
+     for name, (n, value) in p.get("certified_component_term", {}).items():
+         terms = [v for m, v in ti[name]["components_map"] + ti[name]["components_contour"] if m == n]
+         if not terms or any(not _close(v, value, 9) for v in terms): bad.append(f"{name}: the {n}-bond component terms are {terms}, not {value}")
++    # the terms a class names, on the evaluator's own record of the observed map and on the certifier's (declaration 12)
++    for name, spec in p.get("terms", {}).items():
++        bad += _terms_bad("evaluator", name, _evaluator_terms(point.get("indices", {}).get(name)), spec)
++        bad += _terms_bad("certified", name, _certified_terms(ti[name]), spec)
+     return bad
+ 
+ 
+@@ -664,3 +736,31 @@
+             if fa["within"] != fb["within"]: bad.append(f"map {n}, {name}: pruned within={fa['within']}, unpruned within={fb['within']}")
+             elif fa["within"] and (fa["level_index"], fa["delta"]) != (fb["level_index"], fb["delta"]): bad.append(f"map {n}, {name}: pruned ({fa['level_index']}, {fa['delta']}), unpruned ({fb['level_index']}, {fb['delta']})")
+     return bad
++
++
++def resample_regions(case: Case, entry: Optional[str] = None) -> Tuple[np.ndarray, List[List[int]]]:
++    """A case's resample rows (its constructed ones, or the 1,000 of the declared stream for its key) and their
++    grouping by the region each row actually computes through the entry's own estimator: a list of lists of row
++    numbers, every row in exactly one, each list's rows giving one region cell for cell, in order of first row."""
++    e = case.entries[0] if entry is None else entry
++    if e not in case.entries: raise F9CorpusError(f"class {case.cls} does not go through the {e} entry")
++    rows = E.resample_multiplicities(case.key) if case.multiplicities is None else np.asarray(case.multiplicities)
++    if e == ENTRY_INTEGER: seeds, region = case.seeds, E.occupied_region
++    else: seeds, region = (case.seeds if case.seeds.dtype == np.float64 else occupancies(case.seeds)), E.occupied_region_continuous
++    groups: Dict[bytes, List[int]] = {}
++    for k in range(rows.shape[0]):
++        mask = region(seeds, E.check_weights(rows[k]))[0]
++        groups.setdefault(np.packbits(mask).tobytes(), []).append(k)
++    return rows, list(groups.values())
++
++
++def search_coverage(case: Case, entry: Optional[str] = None) -> Dict[str, object]:
++    """Class 20 on a case through one entry: the observed map and the first row of every distinct computed region
++    of its resamples, pruned against unpruned (declaration 11). `rows` = `sum of the regions' row counts`."""
++    e = case.entries[0] if entry is None else entry
++    rows, groups = resample_regions(case, e)
++    first = [g[0] for g in groups]
++    bad = pruned_against_unpruned(case, rows[first], e)
++    return {"class": case.cls, "sub": case.sub, "entry": e, "rows": int(rows.shape[0]), "constructed_rows": case.multiplicities is not None,
++            "regions": [[g[0], len(g)] for g in groups], "maps_compared": 1 + len(first), "differences": bad, "kind": KIND}
++

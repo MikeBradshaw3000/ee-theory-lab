@@ -1,0 +1,76 @@
+--- round1/f9_q3_mutation_check.py
++++ round2/f9_q3_mutation_check.py
+@@ -8,7 +8,8 @@
+ check inside `exact_counts`, which no region at L = 100 trips (the construction's inverse is exact in integers; the
+ test asserts the sums itself); the array check in `SyntheticFamily.__init__`, which the placed constructor repeats
+ with the same refusal; and class 24 cut on the raw P index, which is the same region (on TD-1-2 the two raw indices'
+-second-smallest cuts are equal cell for cell). Nothing here is part of the instrument."""
++second-smallest cuts are equal cell for cell). The mutations under "round 2" were added with the repairs of L2's
++round-1 findings D1 to D3 and L2's optional additions. Nothing here is part of the instrument."""
+ import hashlib, os, platform, subprocess, sys
+ import numpy, pytest
+ 
+@@ -17,6 +18,7 @@
+ SRC = open(PATH, encoding="utf-8").read()
+ SYN, EX, EST, TRUTH, NAMED, OBS, LIFE, C18 = "synthetic_family", "exact_counts", "estimator_erases", "certified_truth_and", "named_result", "observed_map", "whole_level_lifecycle", "class_18"
+ CHK, CR, C19, C20, NOISY = "check_applies", "passes_exactly", "class_19", "class_20", "noisy_classes"
++TERMS, COV, ENDS = "terms_a_class_names", "covers_every_distinct", "pruning_endpoints"
+ MUTATIONS = [
+     # ---- a synthetic index
+     ("a level's label is its position, not its value", SYN, "        return float(self.levels[k])", "        return float(k)"),
+@@ -144,6 +146,55 @@
+     ("the listed resamples are not compared", C20, "([] if rows is None else [E.check_weights(r) for r in np.asarray(rows)])", "[]"),
+     ("only the first listed resample is compared", C20, "([] if rows is None else [E.check_weights(r) for r in np.asarray(rows)])", "([] if rows is None else [E.check_weights(r) for r in np.asarray(rows)][:1])"),
+     ("class 20 compares an entry the case does not have", C20, "    if e not in case.entries: raise F9CorpusError(f\"class {case.cls} does not go through the {e} entry\")\n    if e == ENTRY_INTEGER: seeds, one", "    if e == ENTRY_INTEGER: seeds, one"),
++    # ---- round 2: class 8's certified values (L2 round 1, D1)
++    ("class 8's certified discrepancy is not enforced", NOISY, "            if wrong: raise F9CorpusError(f\"class {cls} ({name}): under this calibration record the certified discrepancy", "            if False: raise F9CorpusError(f\"class {cls} ({name}): under this calibration record the certified discrepancy"),
++    ("class 8's certified discrepancy is compared to one decimal", NOISY, "for n, v in exact.items() if truth[\"indices\"][n][\"delta\"] != v}", "for n, v in exact.items() if round(truth[\"indices\"][n][\"delta\"], 1) != v}"),
++    ("class 8's certified discrepancy is compared by its band", NOISY, "for n, v in exact.items() if truth[\"indices\"][n][\"delta\"] != v}", "for n, v in exact.items() if truth[\"indices\"][n][\"band\"] != str(v)}"),
++    ("class 8's certified discrepancy is enforced on the P index only", NOISY, "for n, v in exact.items() if truth[\"indices\"][n][\"delta\"] != v}", "for n, v in exact.items() if n == \"P\" and truth[\"indices\"][n][\"delta\"] != v}"),
++    ("class 8's exact values are not carried into what the case must have", NOISY, "            expected[\"point\"] = {\"certified_delta_exact\": dict(exact)}", "            pass"),
++    ("check does not compare class 8's exact value", NOISY, "        if ti[name].get(\"delta\") != value: bad.append(f\"{name}: certified discrepancy {ti[name].get('delta')!r}, not exactly", "        if False: bad.append(f\"{name}: certified discrepancy {ti[name].get('delta')!r}, not exactly"),
++    ("check compares class 8's value to nine places", NOISY, "        if ti[name].get(\"delta\") != value: bad.append(f\"{name}: certified discrepancy {ti[name].get('delta')!r}, not exactly", "        if not _close(ti[name].get(\"delta\"), value, 8): bad.append(f\"{name}: certified discrepancy {ti[name].get('delta')!r}, not exactly"),
++    ("class 8's three-cell value is named 3.5", NOISY, "NOISY_CERTIFIED = {8: ({\"P\": 1.0, \"H\": 1.0}, {\"P\": 3.0, \"H\": 3.0})}", "NOISY_CERTIFIED = {8: ({\"P\": 1.0, \"H\": 1.0}, {\"P\": 3.5, \"H\": 3.5})}"),
++    # ---- round 2: the named terms on the evaluator's record (L2 round 1, D2)
++    ("the named terms are not checked on the evaluator's record", TERMS, "        bad += _terms_bad(\"evaluator\", name, _evaluator_terms(point.get(\"indices\", {}).get(name)), spec)\n", ""),
++    ("the named terms are not checked on the certifier's record", TERMS, "        bad += _terms_bad(\"certified\", name, _certified_terms(ti[name]), spec)\n", ""),
++    ("a case whose truth lacks a named term is built", TERMS, "        if wrong: raise F9CorpusError(f\"class {cls} ({name}): the certified truth does not have the named terms", "        if False: raise F9CorpusError(f\"class {cls} ({name}): the certified truth does not have the named terms"),
++    ("terms may be named over several contours", TERMS, "        if len(families[n]) != 1: raise", "        if False: raise"),
++    ("a record with no terms passes", TERMS, "    if view is None: return [f\"{name}: the {who} record carries no terms\"]", "    if view is None: return []"),
++    ("the named S is not compared", TERMS, "    if \"S\" in spec and not _close(view[\"S\"], *spec[\"S\"]): bad.append", "    if False: bad.append"),
++    ("the global terms are not compared", TERMS, "    if spec.get(\"global_zero\") and (view[\"global_E\"] != 0.0 or view[\"global_C\"] != 0.0):", "    if False:"),
++    ("only the contour's global term is compared", TERMS, "(view[\"global_E\"] != 0.0 or view[\"global_C\"] != 0.0):", "(view[\"global_C\"] != 0.0):"),
++    ("only the map's global term is compared", TERMS, "(view[\"global_E\"] != 0.0 or view[\"global_C\"] != 0.0):", "(view[\"global_E\"] != 0.0):"),
++    ("a global term within 1e-6 is 0", TERMS, "(view[\"global_E\"] != 0.0 or view[\"global_C\"] != 0.0):", "(abs(view[\"global_E\"]) > 1e-6 or abs(view[\"global_C\"]) > 1e-6):"),
++    ("two component terms of the named size pass", TERMS, "        if len(terms) != 1 or not _close(terms[0], value, places): bad.append", "        if not terms or not _close(terms[0], value, places): bad.append"),
++    ("the named component term's value is not compared", TERMS, "        if len(terms) != 1 or not _close(terms[0], value, places): bad.append", "        if len(terms) != 1: bad.append"),
++    ("a missing named component term passes", TERMS, "        if len(terms) != 1 or not _close(terms[0], value, places): bad.append", "        if terms and (len(terms) != 1 or not _close(terms[0], value, places)): bad.append"),
++    ("the named component term is looked for on the other side", TERMS, "        terms = [v for m, v in view[\"components_\" + side] if m == size]", "        terms = [v for m, v in view[\"components_\" + (\"E\" if side == \"C\" else \"C\")] if m == size]"),
++    ("an unchecked size is looked for on the contour's side only", TERMS, "for m, _ in list(view[\"components_E\"]) + list(view[\"components_C\"])): bad.append", "for m, _ in list(view[\"components_C\"])): bad.append"),
++    ("an unchecked size is looked for on the map's side only", TERMS, "for m, _ in list(view[\"components_E\"]) + list(view[\"components_C\"])): bad.append", "for m, _ in list(view[\"components_E\"])): bad.append"),
++    ("the component sizes of a side are not compared", TERMS, "        if have != sorted(sizes): bad.append", "        if False: bad.append"),
++    ("class 16 does not name the zero global terms", TERMS, "terms.update({\"global_zero\": True, \"component\": [[\"C\", bonds, s, 3]]})", "terms.update({\"component\": [[\"C\", bonds, s, 3]]})"),
++    ("class 16 does not name the component term", TERMS, "terms.update({\"global_zero\": True, \"component\": [[\"C\", bonds, s, 3]]})", "terms.update({\"global_zero\": True})"),
++    ("class 16 does not name the unchecked island", TERMS, "terms[\"no_component_of\"] = [bonds]", "pass"),
++    ("class 16 names the unchecked island at 40 bonds too", TERMS, "            if not present and bonds < C.F9_COMPONENT_MIN_BONDS: terms", "            if not present and bonds <= C.F9_COMPONENT_MIN_BONDS: terms"),
++    ("class 10 does not name S on the evaluator's record", TERMS, "\"terms\": {\"index\": {\"S\": [6.57, 2]}}", "\"terms\": {\"index\": {}}"),
++    ("class 11 does not name S on the evaluator's record", TERMS, "\"terms\": {\"index\": {\"S\": [5.0, 6]}}", "\"terms\": {\"index\": {}}"),
++    ("class 21 names the 100-bond term on the map's side only", TERMS, "\"component\": [[\"E\", 100, 10.0, 9], [\"C\", 100, 10.0, 9]]", "\"component\": [[\"E\", 100, 10.0, 9]]"),
++    ("class 21 does not name the component sizes", TERMS, "\"terms\": {\"index\": {\"component_sizes\": {\"E\": [100, 3900], \"C\": [100, 3900]}, \"component\"", "\"terms\": {\"index\": {\"component\""),
++    ("the certifier's contour terms are read as the map's", TERMS, "\"components_E\": cert_index[\"components_map\"], \"components_C\": cert_index[\"components_contour\"]}", "\"components_E\": cert_index[\"components_contour\"], \"components_C\": cert_index[\"components_map\"]}"),
++    # ---- round 2: class 20's coverage (L2 round 1, D3)
++    ("the observed map alone is the coverage", COV, "    first = [g[0] for g in groups]\n", "    first = []\n"),
++    ("only the first region's row is compared", COV, "    first = [g[0] for g in groups]\n", "    first = [g[0] for g in groups][:1]\n"),
++    ("rows are grouped by the number of cells", COV, "groups.setdefault(np.packbits(mask).tobytes(), []).append(k)", "groups.setdefault(int(mask.sum()), []).append(k)"),
++    ("rows are grouped by the weights' sum", COV, "groups.setdefault(np.packbits(mask).tobytes(), []).append(k)", "groups.setdefault(int(rows[k].sum()), []).append(k)"),
++    ("the continuous entry's rows are grouped by the integer estimator", COV, "    else: seeds, region = (case.seeds if case.seeds.dtype == np.float64 else occupancies(case.seeds)), E.occupied_region_continuous\n    groups", "    else: seeds, region = case.seeds, E.occupied_region\n    groups"),
++    ("the first 100 declared rows are the rows", COV, "    rows = E.resample_multiplicities(case.key) if case.multiplicities is None", "    rows = E.resample_multiplicities(case.key)[:100] if case.multiplicities is None"),
++    ("constructed rows are replaced by the declared stream's", COV, "    rows = E.resample_multiplicities(case.key) if case.multiplicities is None else np.asarray(case.multiplicities)", "    rows = E.resample_multiplicities(case.key)"),
++    ("the declared rows are drawn under another key", COV, "    rows = E.resample_multiplicities(case.key) if case.multiplicities is None", "    rows = E.resample_multiplicities((CORPUS_KEY, 0, 0)) if case.multiplicities is None"),
++    ("regions are grouped for an entry the case does not have", COV, "    if e not in case.entries: raise F9CorpusError(f\"class {case.cls} does not go through the {e} entry\")\n    rows = E.resample_multiplicities", "    rows = E.resample_multiplicities"),
++    ("the coverage record drops the differences", C20 + " or " + COV, "\"maps_compared\": 1 + len(first), \"differences\": bad,", "\"maps_compared\": 1 + len(first), \"differences\": [],"),
++    ("the minimizer is not compared where the discrepancy is equal", C20, "(fa[\"level_index\"], fa[\"delta\"]) != (fb[\"level_index\"], fb[\"delta\"])", "fa[\"delta\"] != fb[\"delta\"]"),
++    ("class 23's lower-endpoint case does not name the contours examined", ENDS, "b(36), two(), named={\"index\": COMPATIBLE}, point={\"delta\": {\"index\": [2.0, 12]}, \"level\": {\"index\": 2.0}, \"examined\": {\"index\": 1}}", "b(36), two(), named={\"index\": COMPATIBLE}, point={\"delta\": {\"index\": [2.0, 12]}, \"level\": {\"index\": 2.0}}"),
+ ]
+ 
+ print(f"python {platform.python_version()} numpy {numpy.__version__} pytest {pytest.__version__}")

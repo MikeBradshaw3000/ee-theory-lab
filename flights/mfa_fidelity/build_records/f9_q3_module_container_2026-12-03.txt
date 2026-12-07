@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/q3/repo/flights/mfa_fidelity/instrument
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 15 items
+
+tests/test_f9_q3.py::test_declaration_classes_and_imports PASSED         [  6%]
+tests/test_f9_q3.py::test_a_synthetic_family_is_the_evaluators_family_but_for_its_terrain_and_label PASSED [ 13%]
+tests/test_f9_q3.py::test_exact_counts_give_exactly_the_region_drawn_through_both_estimators PASSED [ 20%]
+tests/test_f9_q3.py::test_the_estimator_erases_a_stripe_fills_a_gap_and_takes_the_corners_off_an_island PASSED [ 26%]
+tests/test_f9_q3.py::test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers PASSED [ 33%]
+tests/test_f9_q3.py::test_a_named_result_that_is_not_the_certified_truth_is_refused PASSED [ 40%]
+tests/test_f9_q3.py::test_the_observed_map_of_every_deterministic_case_gives_its_result_and_cause_through_both_entries PASSED [ 46%]
+tests/test_f9_q3.py::test_the_whole_level_lifecycle_on_a_selection_of_cases PASSED [ 53%]
+tests/test_f9_q3.py::test_class_18_typed_counts_through_constructed_resamples PASSED [ 60%]
+tests/test_f9_q3.py::test_check_applies_the_cross_trigger_rule_and_every_named_number PASSED [ 66%]
+tests/test_f9_q3.py::test_a_class_passes_exactly_or_on_95_of_100 PASSED  [ 73%]
+tests/test_f9_q3.py::test_class_19_sweeps_through_the_placed_arm_rule PASSED [ 80%]
+tests/test_f9_q3.py::test_class_20_compares_the_pruned_search_with_the_unpruned_one PASSED [ 86%]
+tests/test_f9_q3.py::test_the_noisy_classes_under_a_synthetic_calibration_record PASSED [ 93%]
+tests/test_f9_q3.py::test_everything_placed_before_q3_is_byte_unchanged_and_does_not_reach_the_corpus PASSED [100%]
+
+======================== 15 passed in 215.03s (0:03:35) ========================

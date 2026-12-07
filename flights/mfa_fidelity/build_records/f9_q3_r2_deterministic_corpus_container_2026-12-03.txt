@@ -1,0 +1,305 @@
+python 3.13.18 numpy 2.5.3 Linux
+corpus.py 8d84d756658262fb27461929cf5b5c6372a932410df2e27b79013339a65b69f7
+evaluator.py b85bc135ec2455a0b3620b240832cfe7488403584e36d6266bbdba4ef62d1720
+certification.py 6a09ccb4cf80391740198dc371537186f3d0289c90bd35338099164c552843a4
+generators.py da99edab9dafc66df8d8e68a28433333a4bd84004f738b55dbc4c93030e949ca
+outcomes.py fac54ebd8de0953ce3c87d362b5a2263919af43d44eea85599f22ae73c1898d1
+corpus declaration 3ac5e634af653597a706e9550b8769f5b84157f74520868bb49adeb1645b8146
+class  6.0 integer    PASS   0.0s | everywhere below theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class  6.0 continuous PASS   0.0s | everywhere below theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class 20 on  6.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on  6.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class  6.1 integer    PASS   0.0s | everywhere above theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class  6.1 continuous PASS   0.0s | everywhere above theta | {'P': ['not informative', 'no edge at theta'], 'H': ['not informative', 'no edge at theta']}
+class 20 on  6.1 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on  6.1 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 6: pass (4 of 4 case-entries)
+class  7.0 integer    PASS   0.0s | a region of 50 cells | {'P': ['not informative', 'below the informative minimum'], 'H': ['not informative', 'below the informative minimum']}
+class  7.0 continuous PASS   0.0s | a region of 50 cells | {'P': ['not informative', 'below the informative minimum'], 'H': ['not informative', 'below the informative minimum']}
+class 20 on  7.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on  7.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 7: pass (2 of 2 case-entries)
+class  9.0 integer    PASS  21.9s | four discs with one absent | {'P': ['adverse', None], 'H': ['adverse', None]}
+class  9.0 continuous PASS  22.0s | four discs with one absent | {'P': ['adverse', None], 'H': ['adverse', None]}
+class 20 on  9.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on  9.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 9: pass (2 of 2 case-entries)
+class 10.0 integer    PASS  20.1s | an island in the contour and not in the map | {'index': ['adverse', None]}
+class 10.0 continuous PASS  19.5s | an island in the contour and not in the map | {'index': ['adverse', None]}
+class 20 on 10.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 10.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 10: pass (2 of 2 case-entries)
+class 11.0 integer    PASS  19.7s | a patch that has lost a quarter of its area | {'index': ['adverse', None]}
+class 11.0 continuous PASS  18.7s | a patch that has lost a quarter of its area | {'index': ['adverse', None]}
+class 20 on 11.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 11.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 11: pass (2 of 2 case-entries)
+class 12.0 integer    PASS  18.8s | a one-cell stripe in a gap | {'index': ['compatible', None]}
+class 12.0 continuous PASS  18.4s | a one-cell stripe in a gap | {'index': ['compatible', None]}
+class 20 on 12.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 12.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 12: pass (2 of 2 case-entries)
+class 13.0 integer    PASS  19.6s | a one-cell gap in a strip | {'index': ['compatible', None]}
+class 13.0 continuous PASS  17.8s | a one-cell gap in a strip | {'index': ['compatible', None]}
+class 20 on 13.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 13.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 13: pass (2 of 2 case-entries)
+class 14.0 integer    PASS  16.6s | a three-cell channel | {'index': ['adverse', None]}
+class 14.0 continuous PASS  16.8s | a three-cell channel | {'index': ['adverse', None]}
+class 20 on 14.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 14.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 14.1 integer    PASS  17.0s | a 3x3 hole | {'index': ['adverse', None]}
+class 14.1 continuous PASS  18.3s | a 3x3 hole | {'index': ['adverse', None]}
+class 20 on 14.1 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 14.1 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 14.2 integer    PASS  17.7s | an asymmetric profile across an edge | {'index': ['compatible', None]}
+class 14.2 continuous PASS  17.1s | an asymmetric profile across an edge | {'index': ['compatible', None]}
+class 20 on 14.2 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 14.2 continuous PASS 1000 rows, 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 991], [54, 9]]
+class 14.3 integer    PASS  17.2s | a plateau at 0.204 | {'index': ['adverse', None]}
+class 14.3 continuous PASS  18.0s | a plateau at 0.204 | {'index': ['adverse', None]}
+class 20 on 14.3 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 14.3 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 14.4 integer    PASS  16.5s | a plateau at 0.196 | {'index': ['compatible', None]}
+class 14.4 continuous PASS  16.8s | a plateau at 0.196 | {'index': ['compatible', None]}
+class 20 on 14.4 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 14.4 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 14: pass (10 of 10 case-entries)
+class 15.0 integer    PASS  17.6s | two blocks touching at a corner | {'index': ['compatible', None]}
+class 15.0 continuous PASS  16.8s | two blocks touching at a corner | {'index': ['compatible', None]}
+class 20 on 15.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 15.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 15.1 integer    PASS  17.6s | a block with a hole | {'index': ['compatible', None]}
+class 15.1 continuous PASS  18.7s | a block with a hole | {'index': ['compatible', None]}
+class 20 on 15.1 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 15.1 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 15.2 integer    PASS  18.0s | a strip wrapping the torus | {'index': ['compatible', None]}
+class 15.2 continuous PASS  18.0s | a strip wrapping the torus | {'index': ['compatible', None]}
+class 20 on 15.2 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 15.2 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 15: pass (6 of 6 case-entries)
+class 16.0 integer    PASS  18.9s | island of 38 bonds absent | {'strip': ['compatible', None]}
+class 16.0 continuous PASS  18.6s | island of 38 bonds absent | {'strip': ['compatible', None]}
+class 20 on 16.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 16.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 16.1 integer    PASS  19.6s | island of 40 bonds absent | {'strip': ['adverse', None]}
+class 16.1 continuous PASS  19.5s | island of 40 bonds absent | {'strip': ['adverse', None]}
+class 20 on 16.1 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 16.1 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 16.2 integer    PASS  18.3s | island of 42 bonds absent | {'strip': ['adverse', None]}
+class 16.2 continuous PASS  19.0s | island of 42 bonds absent | {'strip': ['adverse', None]}
+class 20 on 16.2 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 16.2 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 16.3 integer    PASS  19.0s | island of 38 bonds present | {'strip': ['compatible', None]}
+class 16.3 continuous PASS  19.8s | island of 38 bonds present | {'strip': ['compatible', None]}
+class 20 on 16.3 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 16.3 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 16.4 integer    PASS  19.0s | island of 40 bonds present | {'strip': ['compatible', None]}
+class 16.4 continuous PASS  19.7s | island of 40 bonds present | {'strip': ['compatible', None]}
+class 20 on 16.4 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 16.4 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 16.5 integer    PASS  19.5s | island of 42 bonds present | {'strip': ['compatible', None]}
+class 16.5 continuous PASS  19.5s | island of 42 bonds present | {'strip': ['compatible', None]}
+class 20 on 16.5 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 16.5 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 16: pass (12 of 12 case-entries)
+class 17.0 integer    PASS   0.0s | T0's indices, an informative map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 17.0 continuous PASS   0.0s | T0's indices, an informative map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 20 on 17.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 17.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 17.1 integer    PASS   0.0s | the constant array 0.8 | {'constant index': ['not informative', 'no eligible contour']}
+class 17.1 continuous PASS   0.0s | the constant array 0.8 | {'constant index': ['not informative', 'no eligible contour']}
+class 20 on 17.1 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 17.1 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 17.2 integer    PASS   0.0s | T0's indices, a flat map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 17.2 continuous PASS   0.0s | T0's indices, a flat map | {'P': ['not informative', 'no eligible contour'], 'H': ['not informative', 'no eligible contour']}
+class 20 on 17.2 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 17.2 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 17: pass (6 of 6 case-entries)
+class 18.0 integer    PASS  18.2s | 950/0/50 | {'index': ['compatible', None]}
+class 18.0 continuous PASS  18.1s | 950/0/50 | {'index': ['compatible', None]}
+class 20 on 18.0 integer    PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 950], [950, 50]]
+class 20 on 18.0 continuous PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 950], [950, 50]]
+class 18.1 integer    PASS  18.0s | 949/1/50 | {'index': ['unresolved', None]}
+class 18.1 continuous PASS  18.1s | 949/1/50 | {'index': ['unresolved', None]}
+class 20 on 18.1 integer    PASS 1000 rows (constructed), 3 region(s), 4 maps compared | regions [first row, rows]: [[0, 949], [949, 1], [950, 50]]
+class 20 on 18.1 continuous PASS 1000 rows (constructed), 3 region(s), 4 maps compared | regions [first row, rows]: [[0, 949], [949, 1], [950, 50]]
+class 18.2 integer    PASS  17.6s | 0/950/50 | {'index': ['adverse', None]}
+class 18.2 continuous PASS  18.3s | 0/950/50 | {'index': ['adverse', None]}
+class 20 on 18.2 integer    PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 950], [950, 50]]
+class 20 on 18.2 continuous PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 950], [950, 50]]
+class 18.3 integer    PASS  18.1s | 949/0/51 | {'index': ['not informative', 'unstable edge']}
+class 18.3 continuous PASS  19.7s | 949/0/51 | {'index': ['not informative', 'unstable edge']}
+class 20 on 18.3 integer    PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 949], [949, 51]]
+class 20 on 18.3 continuous PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 949], [949, 51]]
+class 18.4 integer    PASS  18.8s | 0/949/51 | {'index': ['not informative', 'unstable edge']}
+class 18.4 continuous PASS  18.5s | 0/949/51 | {'index': ['not informative', 'unstable edge']}
+class 20 on 18.4 integer    PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 949], [949, 51]]
+class 20 on 18.4 continuous PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 949], [949, 51]]
+CLASS 18: pass (10 of 10 case-entries)
+class 21.0 integer    PASS  27.0s | a displaced loop | {'index': ['adverse', None]}
+class 21.0 continuous PASS  26.7s | a displaced loop | {'index': ['adverse', None]}
+class 20 on 21.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 21.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 21: pass (2 of 2 case-entries)
+class 22.0 integer    PASS  18.7s | TC's highest contour moved two cells | {'P': ['compatible', None], 'H': ['compatible', None]}
+class 20 on 22.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 22: pass (1 of 1 case-entries)
+class 23.0 integer    PASS  19.2s | one eligible contour, matched | {'index': ['compatible', None]}
+class 23.0 continuous PASS  19.4s | one eligible contour, matched | {'index': ['compatible', None]}
+class 20 on 23.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 23.0 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 23.1 integer    PASS  17.3s | equality at epsilon; the inclusive upper endpoint | {'index': ['compatible', None]}
+class 23.1 continuous PASS  16.9s | equality at epsilon; the inclusive upper endpoint | {'index': ['compatible', None]}
+class 20 on 23.1 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 23.1 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 23.2 integer    PASS  18.3s | the strict lower endpoint | {'index': ['compatible', None]}
+class 23.2 continuous PASS  18.6s | the strict lower endpoint | {'index': ['compatible', None]}
+class 20 on 23.2 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 23.2 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 23.3 integer    PASS  17.4s | periodic wrapping | {'index': ['compatible', None]}
+class 23.3 continuous PASS  17.5s | periodic wrapping | {'index': ['compatible', None]}
+class 20 on 23.3 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 23.3 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 23.4 integer    PASS  16.3s | no admissible contour | {'index': ['adverse', None]}
+class 23.4 continuous PASS  16.3s | no admissible contour | {'index': ['adverse', None]}
+class 20 on 23.4 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 23.4 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 23.5 integer    PASS  17.6s | a lowest-level tie | {'index': ['compatible', None]}
+class 23.5 continuous PASS  18.5s | a lowest-level tie | {'index': ['compatible', None]}
+class 20 on 23.5 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 23.5 continuous PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 23: pass (12 of 12 case-entries)
+class 24.0 integer    PASS  17.3s | the TD-1-2 raw cut | {'P': ['adverse', None], 'H': ['adverse', None]}
+class 20 on 24.0 integer    PASS 1000 rows, 1 region(s), 2 maps compared
+CLASS 24: pass (1 of 1 case-entries)
+class 20 on 19 level  1 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  2 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  3 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  4 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  5 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  6 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  7 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  8 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  9 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 10 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 11 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 12 kind A integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 13 kind A integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 14 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 15 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 16 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 17 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 18 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 19 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 20 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 21 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 22 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 23 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 24 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 25 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 0 integer    PASS | two adjacent adverse levels, nothing else informative | ADVERSE A2 []
+class 20 on 19 level  1 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  2 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  3 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  4 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  5 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  6 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  7 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  8 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  9 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 10 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 11 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 12 kind A continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 13 kind A continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 14 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 15 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 16 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 17 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 18 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 19 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 20 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 21 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 22 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 23 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 24 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 25 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 0 continuous PASS | two adjacent adverse levels, nothing else informative | ADVERSE A2 []
+class 20 on 19 level 12 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 13 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 1 integer    PASS | two compatible levels, nothing else informative | NOT DISTINGUISHED A4 ['insufficient informative levels']
+class 20 on 19 level 12 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 13 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 1 continuous PASS | two compatible levels, nothing else informative | NOT DISTINGUISHED A4 ['insufficient informative levels']
+class 20 on 19 level  1 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  2 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  3 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  4 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  5 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  6 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  7 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  8 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  9 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 10 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 11 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 14 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 15 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 16 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 17 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 18 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 19 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 20 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 21 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 22 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 23 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 24 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 25 kind C integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 2 integer    PASS | twenty-five compatible levels | COMPATIBLE A3 []
+class 20 on 19 level  1 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  2 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  3 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  4 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  5 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  6 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  7 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  8 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level  9 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 10 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 11 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 14 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 15 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 16 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 17 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 18 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 19 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 20 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 21 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 22 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 23 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 24 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 25 kind C continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 2 continuous PASS | twenty-five compatible levels | COMPATIBLE A3 []
+class 20 on 19 level 12 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 13 kind - integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 3 integer    PASS | three compatible levels, nothing else informative | COMPATIBLE A3 []
+class 20 on 19 level 12 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 20 on 19 level 13 kind - continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 3 continuous PASS | three compatible levels, nothing else informative | COMPATIBLE A3 []
+class 19 sweep 4 integer    PASS | one adverse level among compatible | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 4 continuous PASS | one adverse level among compatible | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 20 on 19 level 10 kind A integer    PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 5 integer    PASS | two adverse levels with a compatible level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 20 on 19 level 10 kind A continuous PASS 1000 rows, 1 region(s), 2 maps compared
+class 19 sweep 5 continuous PASS | two adverse levels with a compatible level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 6 integer    PASS | two adverse levels with an uninformative level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 19 sweep 6 continuous PASS | two adverse levels with an uninformative level between | NOT DISTINGUISHED A4 ['isolated adverse level']
+class 20 on 19 level 12 kind U integer    PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 900], [900, 100]]
+class 19 sweep 7 integer    PASS | one unresolved level among compatible | NOT DISTINGUISHED A4 ['finite resolution']
+class 20 on 19 level 12 kind U continuous PASS 1000 rows (constructed), 2 region(s), 3 maps compared | regions [first row, rows]: [[0, 900], [900, 100]]
+class 19 sweep 7 continuous PASS | one unresolved level among compatible | NOT DISTINGUISHED A4 ['finite resolution']
+class 19 sweep 8 integer    PASS | a missing level | no qualified determination A1 ['apparatus unevaluable (missing level record)']
+class 19 sweep 8 continuous PASS | a missing level | no qualified determination A1 ['apparatus unevaluable (missing level record)']
+CLASS 19: pass (18 of 18 sweep-entries; 108 distinct level evaluations)
+CLASS 20 on the deterministic cases and class 19's levels: pass (184 case-entries, 184000 resample rows accounted for, 13 case-entries with more than one region, 383 maps compared, 0 differences)
+deterministic classes passed: 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24 | failed: none
+elapsed 2561 s. Not a job of record.

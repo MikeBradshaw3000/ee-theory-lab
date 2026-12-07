@@ -1,0 +1,123 @@
+python 3.13.18 numpy 2.5.3 pytest 9.1.1
+corpus.py 0cf3c516ee68d5213b94ba447c25484a3b04b37e64834f54fd2bc9f416525e11
+test_f9_q3.py 8aa96faa62d27371d33abb04a073bcf48344bf330dedf4343288c225e15e66b9
+CAUGHT  a level's label is its position, not its value | test_a_synthetic_family_is_the_evaluators_family_but_for_its_terrain_and_label
+CAUGHT  a synthetic index may take a composition's or a terrain's name | test_a_synthetic_family_is_the_evaluators_family_but_for_its_terrain_and_label
+CAUGHT  the family keeps the terrain the placed constructor was given | test_a_synthetic_family_is_the_evaluators_family_but_for_its_terrain_and_label
+CAUGHT  a synthetic index can be shared between compositions | test_a_synthetic_family_is_the_evaluators_family_but_for_its_terrain_and_label
+CAUGHT  the certifier's family is given a terrain | test_a_synthetic_family_is_the_evaluators_family_but_for_its_terrain_and_label
+CAUGHT  exact counts two units either side of the base | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  exact counts outside [0, 1000] are returned | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  exact counts above 1000 are returned | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  a two-valued map with its values exchanged | test_the_estimator_erases_a_stripe_fills_a_gap_and_takes_the_corners_off_an_island
+CAUGHT  a count above the tail is accepted as a seed map | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  a negative count is accepted as a seed map | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  seed maps are writeable | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  occupancies are counts / 1024 | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  a band does not wrap | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  the inner step is three cells from the outer | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  the nested bands are about row 49 | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  a centred band one row short each side | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  components are 8-connected | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  components do not wrap | test_exact_counts_give_exactly_the_region_drawn_through_both_estimators
+CAUGHT  the certified result read backwards | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  a named result that is not certified is built | test_a_named_result_that_is_not_the_certified_truth_is_refused
+CAUGHT  a named cause that is not certified is built | test_a_named_result_that_is_not_the_certified_truth_is_refused
+CAUGHT  the rival's result is the arm's own | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  every terrain is scored as one family | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  the truth is certified on the first seed map | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  every sub-case has sub-case 0's key | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  classes 22 and 24 go through both entries | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 7's region is 100 cells | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 9 removes no disc | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 9 takes the lowest four-disc level | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 10's island is 38 bonds | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 11's patch has lost a fifth | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 12's stripe is two cells | error in test_the_estimator_erases_a_stripe_fills_a_gap_and_takes_the_corners_off_an_island
+CAUGHT  class 12 has no stripe | test_the_estimator_erases_a_stripe_fills_a_gap_and_takes_the_corners_off_an_island
+CAUGHT  class 13 has no gap | test_the_estimator_erases_a_stripe_fills_a_gap_and_takes_the_corners_off_an_island
+CAUGHT  class 14's channel is two cells | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 14's hole is 2x2 | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 14's profile is symmetric | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 14's upper plateau is at 0.205 | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 14's lower plateau is at 0.195 | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 15's hole is not a hole | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 15's strip does not cross the seam | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 16's third island is 44 bonds | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 16's absent maps carry the island | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 16's contour lacks the island | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 17's constant index is the five strips | error in test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 18's adverse and invalid rows exchanged | test_class_18_typed_counts_through_constructed_resamples
+CAUGHT  class 18's adverse seed map is one cell off | test_class_18_typed_counts_through_constructed_resamples
+CAUGHT  class 18's typed counts need not sum to 1,000 | test_class_18_typed_counts_through_constructed_resamples
+CAUGHT  class 18's boundary is 951 | test_class_18_typed_counts_through_constructed_resamples
+CAUGHT  class 21's loop is displaced five cells | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 22's contour is moved one cell | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 22 cuts at TC's second-highest level | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 23's equality case is one cell inside | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 23's strict-endpoint case is at the inner contour | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 23's wrapped band is moved two cells | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 23's tie is not a tie | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  class 24 cuts at the third raw level | test_every_deterministic_case_carries_its_certified_truth_and_the_contracts_numbers
+CAUGHT  the noisy map is not translated | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  the noisy map is 0.06 + 0.40 times the raw array | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  class 2 draws its own samples | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  class 3 is the P array's map | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  class 4 is the P array's map | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  class 8's second map is moved two cells | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  class 3 is scored as P first | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  the noise is scaled by zero | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  the noise is drawn under the generators' role | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  every case draws case 0's noise | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  the noise does not depend on the master | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  the evaluator's key does not carry the case | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  a retired master is accepted | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  case 100 is accepted | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  a noisy class whose truth is not the named one is built | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  a noisy case's truth is certified on the pre-noise map | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  a noisy case goes through the integer entry too | test_the_noisy_classes_under_a_synthetic_calibration_record
+CAUGHT  a case goes through an entry it does not have | test_the_whole_level_lifecycle_on_a_selection_of_cases
+CAUGHT  the integer entry ignores constructed resamples | test_class_18_typed_counts_through_constructed_resamples
+CAUGHT  the continuous entry ignores constructed resamples | test_class_18_typed_counts_through_constructed_resamples
+CAUGHT  every case runs under one key | test_the_whole_level_lifecycle_on_a_selection_of_cases
+CAUGHT  the cause is not compared (no cross-trigger rule) | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the result is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  a record with an index missing is passed | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the level record on the arm is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the region's cell count is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the component sizes are not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the fitted discrepancy is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the fitted level is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the number of contours examined is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the typed counts are not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the certified discrepancy is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the certified level is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the contour's component sizes are not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  the 100-bond component term is not compared | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  a discrepancy within 1.5 is close | test_check_applies_the_cross_trigger_rule_and_every_named_number
+CAUGHT  a noisy class passes on 96 | test_a_class_passes_exactly_or_on_95_of_100
+CAUGHT  a noisy class passes on 94 | test_a_class_passes_exactly_or_on_95_of_100
+CAUGHT  a deterministic class passes with one failure | test_a_class_passes_exactly_or_on_95_of_100
+CAUGHT  a deterministic class passes on 95 in 100 | test_a_class_passes_exactly_or_on_95_of_100
+CAUGHT  a noisy class is scored on any number of cases | test_a_class_passes_exactly_or_on_95_of_100
+CAUGHT  classes 19 and 20 are scored as classes with cases | test_a_class_passes_exactly_or_on_95_of_100
+CAUGHT  a sweep's on-contour band is one row wider | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  a sweep's adverse level is moved two cells | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the unresolved level is 950/50 | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  a missing level is an uninformative one | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  a synthetic level is scored against a rival family | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  an uninformative synthetic level is scored compatible | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the arm's determination is not compared | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the arm's rule is not compared | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the arm's causes are not compared (no cross-trigger rule) | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the arm's informative levels are not compared | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the sweep's levels are put on the grid one step up | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  sweep 0's adverse levels are not adjacent | test_class_19_sweeps_through_the_placed_arm_rule
+CAUGHT  the unpruned search is the pruned one | test_class_20_compares_the_pruned_search_with_the_unpruned_one
+CAUGHT  a different decision is not reported | test_class_20_compares_the_pruned_search_with_the_unpruned_one
+CAUGHT  a different discrepancy within epsilon is not reported | test_class_20_compares_the_pruned_search_with_the_unpruned_one
+CAUGHT  the listed resamples are not compared | test_class_20_compares_the_pruned_search_with_the_unpruned_one
+CAUGHT  only the first listed resample is compared | test_class_20_compares_the_pruned_search_with_the_unpruned_one
+CAUGHT  class 20 compares an entry the case does not have | test_class_20_compares_the_pruned_search_with_the_unpruned_one
+118 of 118 caught
+corpus.py restored 0cf3c516ee68d5213b94ba447c25484a3b04b37e64834f54fd2bc9f416525e11
