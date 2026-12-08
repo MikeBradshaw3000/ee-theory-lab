@@ -1,0 +1,19 @@
+PROVENANCE: output of f9_class20_timing_probe_v1.ps1 (as sent: f9_class20_timing_probe_v1.ps1.txt, SHA-256
+94d51835f73de45e216e3f34555d32f71a3bb9a6b24048968777350321bf04e7) run by Mike on the canonical machine on 2026-12-07,
+pasted by him into the L1 chat at 11:35 EST and transcribed here by L1 from that paste. The script's own output file
+(f9_class20_timing_probe_output.txt, in Mike's Downloads) was not measured by L1. SYNTHETIC cases; not a job of record.
+
+HEAD d2cd0624568ae4aca61b3cca05676991e909d5cb; working tree entries before the run: 115
+exit code 0 after 11.6 min; logical processors: 8
+python 3.14.4 numpy 2.4.4 Windows AMD64
+corpus declaration 3ac5e634af653597a706e9550b8769f5b84157f74520868bb49adeb1645b8146
+SYNTHETIC calibration record (sigma_seed 0.02 + 0.001k, ell_c 1.5), test master 4242. Not a job of record.
+class 1.0 h of the P array, case 0 contours {'P': 2600, 'H': 50} | 1000 rows -> 1000 distinct regions (largest group 1), grouped in 0.5 s | per map: pruned 2.12 s, unpruned 39.73 s (mean of 4; 4 informative)
+class 3.0 h of the H array, case 0 contours {'P': 2600, 'H': 50} | 1000 rows -> 1000 distinct regions (largest group 1), grouped in 0.5 s | per map: pruned 0.04 s, unpruned 51.68 s (mean of 4; 4 informative)
+class 4.0 h of class 4's map, case 0 contours {'P': 2600, 'H': 50} | 1000 rows -> 1000 distinct regions (largest group 1), grouped in 0.5 s | per map: pruned 0.02 s, unpruned 39.75 s (mean of 4; 4 informative)
+class 5.0 h of the TA array, case 0 contours {'P': 1300, 'H': 1300} | 1000 rows -> 1000 distinct regions (largest group 1), grouped in 0.5 s | per map: pruned 1.16 s, unpruned 22.00 s (mean of 4; 4 informative)
+class 8.0 moved one cell, case 0 contours {'P': 250, 'H': 250} | 1000 rows -> 823 distinct regions (largest group 20), grouped in 0.6 s | per map: pruned 0.11 s, unpruned 1.33 s (mean of 4; 4 informative)
+class 8.1 moved three cells, case 0 contours {'P': 250, 'H': 250} | 1000 rows -> 788 distinct regions (largest group 13), grouped in 1.0 s | per map: pruned 0.02 s, unpruned 0.03 s (mean of 4; 4 informative)
+one case of each of the 6 noisy sets: 5617 maps to compare, about 157884 s; 100 cases of each: about 15788359 s = 4386 core-hours = 182.7 core-days
+Classes 1 and 2 share one set of samples. Not a job of record.
+working tree entries after the run: 115

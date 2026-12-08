@@ -1,0 +1,64 @@
+--- draft1/FLIGHT_9_CLOSE_RECORD_DRAFT1.md
++++ v1_0/FLIGHT_9_CLOSE_RECORD_v1_0.md
+@@ -1,9 +1,9 @@
+-# Flight 9 — close record (DRAFT 1, for Mike's ruling)
++# Flight 9 — close record v1.0
+ 
+ **Disposition:** discontinued at the Q3 placement, before canonical qualification and scientific execution.
+ **Decided by:** Mike, Theory Architect, **2026-12-07** (direction to L1, Part A, given in the build chat at 22:12 EST: "This is my direction. Flight 9 is discontinued at Q3."). It replaces his hold of the same day.
+ **Repository:** `github.com/MikeBradshaw3000/ee-theory-lab`, `main` at `d2cd0624568ae4aca61b3cca05676991e909d5cb` (2026-12-07 10:58:41 −0500, "PLACE Flight 9 qualification Q3: the known-answer corpus; L2 SOUND round 2").
+-**Status of this document:** a draft by L1. It is not ratified and is not in the repository. It changes no placed byte and no frozen text. Every identity in it was measured by L1 from a fresh clone at the commit above on 2026-12-07, unless marked otherwise.
++**Status of this document:** drafted by L1 at Mike's direction and placed at his word. Draft 1 (`766ecf67b92c09372429cb949bac112c85b91e617ff76bf17a64b4a1429c6625`) was put to him on 2026-12-07 with four items for his ruling; he answered "Build the kit". L1 reads that as his acceptance of the text, of the proposed location and of the proposed accompanying files; the word "ratify" was not used, and his commit of this record is the act that enters it. It differs from draft 1 only in its title, this status line, three sentences that spoke of files as uncommitted or unplaced, its last section and its closing line; `f9_close_record_draft1_to_v1_0.diff` is the whole difference. It changes no placed byte and no frozen text. Every identity in it was measured by L1 from a fresh clone at the commit above on 2026-12-07, unless marked otherwise.
+ 
+ ## 1. The decision and its authority
+ 
+@@ -147,7 +147,7 @@
+ - **Test runs:** the module and suite runs in L1's container and the canonical test logs of section 4. The tests build identity bundles in temporary directories; that is not the `build_identities` job.
+ - **Mutation campaigns**, where a module's packet records one (Q3's: 164 of 164 listed mutations caught). They are not completeness claims.
+ - **Container dry runs of the known-answer corpus** (Q3, two rounds): every deterministic class through the whole lifecycle, and class 20 on 184 case-entries with no difference. A container record on synthetic maps; **not a qualification result.**
+-- **Synthetic timings:** L1's container timings quoted in the Q3 notes; a class-20 timing probe run by Mike on the canonical machine on 2026-12-07 on synthetic cases with a synthetic calibration record and a test master (script `94d51835f73de45e216e3f34555d32f71a3bb9a6b24048968777350321bf04e7`; output as Mike pasted it, transcribed by L1, `a69786e810730b60627d97c7d9f4d1f7a9f10d73f49a38fc729c5ca1581c6029`); and seven levels timed in L1's container for the Q4 cost estimate. None is committed. None is a benchmark.
++- **Synthetic timings:** L1's container timings quoted in the Q3 notes; a class-20 timing probe run by Mike on the canonical machine on 2026-12-07 on synthetic cases with a synthetic calibration record and a test master (script `94d51835f73de45e216e3f34555d32f71a3bb9a6b24048968777350321bf04e7`; output as Mike pasted it, transcribed by L1, `a69786e810730b60627d97c7d9f4d1f7a9f10d73f49a38fc729c5ca1581c6029`); and seven levels timed in L1's container for the Q4 cost estimate. The probe's Python source and its transcribed output are placed with this record (section 12); the PowerShell wrapper and the seven container timings are not. None is a benchmark.
+ - **L2's own executions**, as each return states them.
+ 
+ ## 8. Cost of what was not done: estimates only
+@@ -164,8 +164,8 @@
+ 
+ ## 9. Decisions left unused
+ 
+-- **Interpretation 004** (class 20, r = 20): Mike's ruling and his acceptance of draft 1 as right (2026-12-07). Draft 1 is `e602acc784104f0372bf7e692b669c46d5ba97bf4079193dd3620f611f2483d6`. **It is not placed and does not go to L2.** No corpus job exists for it to govern.
+-- **The Q4 build declaration** (`6c7a132e3d8072968b849c6ff67727ae781cb3a5b49232213aa515368971771a`): Mike accepted decisions 1 to 7 (2026-12-07). Nothing was built.
++- **Interpretation 004** (class 20, r = 20): Mike's ruling and his acceptance of draft 1 as right (2026-12-07). Draft 1 is `e602acc784104f0372bf7e692b669c46d5ba97bf4079193dd3620f611f2483d6`. **It is not placed as a ruling record and does not go to L2**; its bytes are kept with this record, named as unused. No corpus job exists for it to govern.
++- **The Q4 build declaration** (`6c7a132e3d8072968b849c6ff67727ae781cb3a5b49232213aa515368971771a`): Mike accepted decisions 1 to 7 (2026-12-07). Nothing was built. Its bytes are kept with this record, named as unused.
+ - Neither binds a later flight. A later flight that wants either must adopt it afresh.
+ 
+ ## 10. What a later flight may and may not inherit
+@@ -180,11 +180,23 @@
+ 
+ Build Q4, the runner or the kit; draw a master; run a job of §8; or begin a prospectus or design for a next flight, until Mike directs it. The Flight 10 parts of L2's return are for information only.
+ 
+-## 12. For Mike's ruling
++## 12. Placed with this record
+ 
+-1. **This text.** Ratify, or name changes.
+-2. **Where it is placed.** Proposed: `flights/mfa_fidelity/governance/f9_stage1/FLIGHT_9_CLOSE_RECORD_v1_0.md`, beside the Flight 8 and E1 stage folders.
+-3. **What is placed with it.** Proposed, as byte copies: your direction; L2's return (`_RECEIVED`); and, so that section 9 and the cost figures can be checked, Interpretation 004 draft 1 and the Q4 build declaration (each marked unused), and the timing probe's script and transcribed output. Say if any should stay out of the repository.
+-4. **The consultation file.** It was written in the discussion chat. If it is to be placed, it should come from there with its measured identity.
++All new, under `flights/mfa_fidelity/`. No tracked file is changed.
+ 
+-*Draft 1 by L1, 2026-12-07. Not ratified.*
++| File | SHA-256 | What it is |
++|---|---|---|
++| `governance/f9_stage1/FLIGHT_9_CLOSE_RECORD_v1_0.md` | this record | |
++| `governance/f9_stage1/DIRECTION_TO_L1_PART_A_FLIGHT9_CLOSE_2026-12-07.md` | `39a6448f04de3249155a02800f6b1f667f44b4b8032eba5da04ad29d0238c810` | Mike's direction, a byte copy of his upload |
++| `governance/f9_stage1/L2_F9_Q3_CLOSE_AND_F10_PLAN_RETURN_2026-12-07_RECEIVED.md` | `dfa94cc3222bdbeb3dd17df697f70a94d42e94af29fc9fb33e885bb44b848522` | L2's advisory return, a byte copy of the upload. Its Flight 10 parts are for information; nothing here adopts them |
++| `governance/f9_stage1/f9_close_record_draft1_to_v1_0.diff` | `@DIFF@` | draft 1 to this text |
++| `build_records/F9_INTERPRETATION_004_CLASS_20_EXTENT_DRAFT1_UNUSED.md` | `e602acc784104f0372bf7e692b669c46d5ba97bf4079193dd3620f611f2483d6` | the unused draft of section 9; not a ruling record |
++| `build_records/F9_Q4_BUILD_DECLARATION_2026-12-07_UNUSED.md` | `6c7a132e3d8072968b849c6ff67727ae781cb3a5b49232213aa515368971771a` | the unused build declaration of section 9 |
++| `build_records/f9_class20_timing_probe.py` | `a935b9cff1f459d8908cc5d156ae33fdd08b62dc5d1b3b753b347d5b48059b69` | the timing probe's Python source. The PowerShell wrapper Mike ran (`94d51835f73de45e216e3f34555d32f71a3bb9a6b24048968777350321bf04e7`, as sent) embeds this source verbatim and is not placed |
++| `build_records/f9_class20_timing_probe_canonical_2026-12-07_RECEIVED.txt` | `a69786e810730b60627d97c7d9f4d1f7a9f10d73f49a38fc729c5ca1581c6029` | the probe's output as Mike pasted it, transcribed by L1 under a provenance header |
++
++**Not placed:** the consultation L2 answered. It was written in the discussion chat; if it is to be in the repository it comes from there with its measured identity.
++
++**No test was run for this placement.** It adds records only; no instrument or test file is touched, and the canonical test log of record remains the Q3 placement's.
++
++*Drafted by L1, 2026-12-07. Entered by Mike's commit.*
