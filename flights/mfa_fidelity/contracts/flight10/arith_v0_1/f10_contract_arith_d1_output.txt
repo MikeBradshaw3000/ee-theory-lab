@@ -1,0 +1,108 @@
+f10_contract_arith_d1 :: python 3.13.18, numpy 2.5.3, scipy 1.18.1, Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39
+
+[A.1] rule constants (float64 on this machine; the canonical machine's floats are of record)
+q = 1 - exp(-mu*dt)            = 0.18126924692201818  (hex 0x1.733d4a7a67a9cp-3)
+ceiling 1/(1+q)                = 0.84654705318508572
+eta_ind(0.25)                 = 0.062325592598896105  (hex 0x1.fe923dbd5083bp-5)   target below ceiling: True
+   candidates j*eta_ind/8, j=0..8: 0.0000000000, 0.0077906991, 0.0155813981, 0.0233720972, 0.0311627963, 0.0389534954, 0.0467441944, 0.0545348935, 0.0623255926
+eta_ind(0.50)                 = 0.20000000000000004  (hex 0x1.999999999999bp-3)   target below ceiling: True
+   candidates j*eta_ind/8, j=0..8: 0.0000000000, 0.0250000000, 0.0500000000, 0.0750000000, 0.1000000000, 0.1250000000, 0.1500000000, 0.1750000000, 0.2000000000
+
+[A.2] Student critical values, 23 degrees of freedom
+ordinary 95%   t(23, .975)       prob 0.97500 : quadrature+bisection 2.068657610419 | scipy 2.068657610419 | abs diff 3.55e-15
+ordering, 4    t(23, 1-.05/8)    prob 0.99375 : quadrature+bisection 2.709720420119 | scipy 2.709720420119 | abs diff 1.55e-14
+matching, 10   t(23, 1-.05/20)   prob 0.99750 : quadrature+bisection 3.103996963141 | scipy 3.103996963141 | abs diff 8.13e-14
+
+[edges] 8x8: |E| = 256 (4N = 256);  32x32: |E| = 4096 (4N = 4096)
+
+[A.3] analytic population answers of the thirteen planted cases (8x8, N = 64, |E| = 256)
+case | construction                         | D1         | D2          | D2a          | L1          | L4          | L16           | D3            | tol
+   1 | independent Markov p=1/4 r=0         | 0          | 0           | 0            | 0           | 0           | 0             | 0             | .002
+   2 | independent Markov p=1/4 r=4/5       | 0          | 0           | 0            | 0           | 0           | 0             | 0             | .002
+   3 | independent Markov p=1/2 r=0         | 0          | 0           | 0            | 0           | 0           | 0             | 0             | .002
+   4 | independent Markov p=1/2 r=4/5       | 0          | 0           | 0            | 0           | 0           | 0             | 0             | .002
+   5 | shared iid mixture p=1/4 theta=1/2   | 0.09375    | 378         | 0.09375      | 0           | 0           | 0             | 0             | .005
+   6 | shared iid mixture p=1/4 theta=1     | 0.1875     | 756         | 0.1875       | 0           | 0           | 0             | 0             | .005
+   7 | shared iid mixture p=1/2 theta=1/2   | 0.125      | 504         | 0.125        | 0           | 0           | 0             | 0             | .005
+   8 | shared iid mixture p=1/2 theta=1     | 0.25       | 1008        | 0.25         | 0           | 0           | 0             | 0             | .005
+   9 | shared Markov p=1/4 r=4/5            | 0.1875     | 756         | 0.1875       | 0.15        | 0.0768      | 0.005277655813 | 0.0773592186  | .010
+  10 | shared Markov p=1/2 r=4/5            | 0.25       | 1008        | 0.25         | 0.2         | 0.1024      | 0.007036874418 | 0.1031456248  | .010
+  11 | shared fair iid, local pairs         | 0.03125    | 16          | 0.003968253968 | 0           | 0           | 0             | 0             | .002
+  12 | shared fair iid, distant pairs       | 0          | 16          | 0.003968253968 | 0           | 0           | 0             | 0             | .002
+  13 | complementary fair iid, local pairs  | -0.03125   | -16         | -0.003968253968 | 0           | 0           | 0             | 0             | .002
+local pairs that are Moore edges: 32 of 32;  distant pairs that are Moore edges: 0 of 32
+shared Markov L16 exact: p=1/4 -> 805306368/152587890625 = 0.0052776558133 ; p=1/2 -> 1073741824/152587890625 = 0.0070368744178
+
+[A.4] deterministic fixtures, exact (t = 0..T-1, row r, column c, cell index 8r + c)
+  F1 both replicas all zero  (T = 64, N = 64)
+    integer sums: S1 = 0, S2 = 0, SL1 = 0, SL4 = 0, SL16 = 0, all-pairs = 0, non-edge = 0
+    D1  = 0 = 0
+    D2  = 0 = 0
+    D2a = 0 = 0
+    L1  = 0 = 0
+    L4  = 0 = 0
+    L16 = 0 = 0
+    D3  = 0 = 0
+    finite-record identity S2 == 2 * all-pairs sum: True ;  D2 - 2|E|D1 = 0
+  F2 both replicas all one  (T = 64, N = 64)
+    integer sums: S1 = 0, S2 = 0, SL1 = 0, SL4 = 0, SL16 = 0, all-pairs = 0, non-edge = 0
+    D1  = 0 = 0
+    D2  = 0 = 0
+    D2a = 0 = 0
+    L1  = 0 = 0
+    L4  = 0 = 0
+    L16 = 0 = 0
+    D3  = 0 = 0
+    finite-record identity S2 == 2 * all-pairs sum: True ;  D2 - 2|E|D1 = 0
+  F3 retained pair, mod 7 / mod 11  (T = 64, N = 64)
+    integer sums: S1 = -1298, S2 = -1814, SL1 = -1546, SL4 = 1138, SL16 = -628, all-pairs = -907, non-edge = 391
+    D1  = -649/16384 = -0.03961181640625
+    D2  = -907/64 = -14.171875
+    D2a = -907/258048 = -0.00351484995039683
+    L1  = -773/32256 = -0.0239645337301587
+    L4  = 569/30720 = 0.0185221354166667
+    L16 = -157/12288 = -0.0127766927083333
+    D3  = -23507/3870720 = -0.00607303034060847
+    finite-record identity S2 == 2 * all-pairs sum: True ;  D2 - 2|E|D1 = 391/64
+  F4 period three, complementary  (T = 64, N = 64)
+    integer sums: S1 = 16384, S2 = 258048, SL1 = -10752, SL4 = -10240, SL16 = -8192, all-pairs = 129024, non-edge = 112640
+    D1  = 1/2 = 0.5
+    D2  = 2016 = 2016
+    D2a = 1/2 = 0.5
+    L1  = -1/6 = -0.166666666666667
+    L4  = -1/6 = -0.166666666666667
+    L16 = -1/6 = -0.166666666666667
+    D3  = -1/6 = -0.166666666666667
+    finite-record identity S2 == 2 * all-pairs sum: True ;  D2 - 2|E|D1 = 1760
+  F5 length 16 (F3's first 16 ticks)  (T = 16, N = 64)
+    integer sums: S1 = -323, S2 = -454, SL1 = -358, SL4 = 217, SL16 = None, all-pairs = -227, non-edge = 96
+    D1  = -323/8192 = -0.0394287109375
+    D2  = -227/16 = -14.1875
+    D2a = -227/64512 = -0.0035187251984127
+    L1  = -179/7680 = -0.0233072916666667
+    L4  = 217/12288 = 0.0176595052083333
+    L16 = unavailable
+    D3  = unavailable
+    finite-record identity S2 == 2 * all-pairs sum: True ;  D2 - 2|E|D1 = 6
+
+[A.5] budgets, sizes and keys
+qualification histories 13*24*2 = 624 ; calibration trajectories 2*2*9*4 = 144 ; evaluation trajectories 2*3*24*2 = 288
+lattice advances (calibration + evaluation) = 2211840 ; full-grid uniforms per lattice stream = 5121
+bit-packed bytes: one 8x8 history of 4096 states = 32768 ; one 32x32 retained segment = 524288
+  qualification total = 20447232 bytes ; evaluation total = 150994944 bytes ; calibration if histories were kept = 75497472 bytes
+calibration: cell-ticks per candidate = 16777216 ; exact target totals: p=.25 -> 4194304 ; p=.5 -> 8388608
+evaluation: cell-ticks per replica pair = 8388608
+distinct key tuples of phases 1-4 (enumerated as tuples only; none instantiated): 1058 = 624 + 144 + 288 + 2
+accumulator bounds, 32x32, T = 4096: |S2| <= 4294967296 ; |SL| <= 33554432 ; both far inside int64
+
+[A.6] forecasts carried by reference from Part A draft 2 (calculations; no rule reads them)
+target 0.25 gain 0.1 : closure best j = 5, floor 0.03895350, occupancy 0.25660610, error +0.00660610 ; dp/deta = 4.11556, step 0.03206 ; mean-hazard floor share 0.6029
+target 0.25 gain 0.2 : closure best j = 2, floor 0.01558140, occupancy 0.27110944, error +0.02110944 ; dp/deta = 6.99397, step 0.05449 ; mean-hazard floor share 0.2232
+target 0.50 gain 0.1 : closure best j = 6, floor 0.15000000, occupancy 0.50000000, error +0.00000000 ; dp/deta = 1.27289, step 0.03182 ; mean-hazard floor share 0.7500
+target 0.50 gain 0.2 : closure best j = 4, floor 0.10000000, occupancy 0.50000000, error +0.00000000 ; dp/deta = 1.45855, step 0.03646 ; mean-hazard floor share 0.5000
+first-order D1 coefficient at p = 0.25 : 0.05894 per unit gain ; per 0.1 gain 0.00589 (declared resolution .001)
+first-order D1 coefficient at p = 0.50 : 0.02747 per unit gain ; per 0.1 gain 0.00275 (declared resolution .001)
+shared Markov p = 0.25 : one-pair Var(D1) = 9.0522485e-05 ; half-width t(23,.975)*sqrt(Var/24) = 0.004018
+shared Markov p = 0.50 : one-pair Var(D1) = 6.9475468e-05 ; half-width t(23,.975)*sqrt(Var/24) = 0.003520
+
+end

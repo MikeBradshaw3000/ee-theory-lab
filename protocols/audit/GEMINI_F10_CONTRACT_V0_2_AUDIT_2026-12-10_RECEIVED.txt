@@ -1,0 +1,168 @@
+# Consistency Audit Report — Contract F10 v0.2 (Pre-Freeze Focused Run)
+
+* **Repository:** `[github.com/MikeBradshaw3000/ee-theory-lab](https://github.com/MikeBradshaw3000/ee-theory-lab)`
+* **Branch:** `main`
+* **Audited commit:** `d8b6f4cc1b02a48cf6cfbdcfedce79bf8e904945` (plus 7 uncommitted Flight 10 freeze-candidate and design/review files per Run Particulars §4(b))
+* **Date:** 2026-12-10
+* **Audited object:** `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md` (59,336 bytes, blob `c0ebf8d52634698183506a1519e308c356765ba0`)
+* **Bundle completeness:** Bundle 1 (Part 2, focused Tier 1 selection) — **15 received / 15 declared**
+
+
+
+---
+
+## Findings
+
+### 1. Uncovered C-domain reuse and internal collision of `m`
+
+* **File path:** `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md`
+* **Quotations:**
+* §3.4: `"From the 24 pair scores y_k: m = their mean, s = their sample standard deviation (divisor 23), and the interval is m ± t·s/√24."`
+* §4.2: `"[READING R11] A2 writes r for the planted persistence and r, c for row and column. This contract writes r_M, and m, n for row and column, because r and c also name bases."`
+* §4.5: `"(8×8, t = 0, …, T − 1; cell (m, n))"`
+
+
+* **Conflicting source:** `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md`
+* §2a: `"| Control coordinate | Λ/Λ* (implicit) | **m** = gλ̄Δt/(1 − e^(−μΔt)) |"`
+* §2b: `"| Permitted discrepancy; component resolution | — | **ε** in cells; **m** in bonds |"`
+* §2b: `"**Two letters to read with care (rule 1.2).** Contract F9's **m** is the component resolution in bonds; Contract F8's **m** (§2a) is the control coordinate."`
+
+
+* **Nature of conflict:** Produces a Target 2 conflict. Within `FLIGHT_10_CONTRACT_v0_2.md`, `m` is assigned to both the 24-pair sample mean (§3.4) and the lattice row coordinate (§§4.2, 4.5). Neither use is covered in `NOTATION_SCOPE_RULING_v1_2.md`, where `m` already carries two C-domain assignments (F8 control coordinate, F9 component resolution), and `m` is absent from `FLIGHT_10_CONTRACT_v0_2.md` §14 ("Notation rows to append").
+* **Classification:** `mechanical defect`
+* **Severity:** `minor`
+
+
+
+### 2. Uncovered C-domain reuse of `c` in §4.1, conflicting with §4.2's stated avoidance
+
+* **File path:** `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md`
+* **Quotations:**
+* §4.1: `"The answers are exact population values: with c = θ·p(1 − p), cases 5 to 8 have D1 = c and D2 = N(N − 1)·c;"`
+* §4.2: `"This contract writes r_M, and m, n for row and column, because r and c also name bases."`
+
+
+* **Conflicting source:** `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md` §2:
+* `"| Structural bases | v, c, r | v, c, r | v, c, r (u_base ≡ 1 − c is the cost-complement base; u_t is the exogenous drive — never the same symbol) |"`
+
+
+* **Nature of conflict:** Produces a Target 2 conflict. Section 4.1 retains bare `c` for the shared-mixture covariance `θ·p(1 − p)`, colliding with the C-domain structural base `c` in `NOTATION_SCOPE_RULING_v1_2.md` §2 and with §4.2's own stated reason for renaming coordinates away from `c`, with no entry in §14.
+* **Classification:** `mechanical defect`
+* **Severity:** `minor`
+
+
+
+### 3. Uncovered C-domain reuse of `θ`
+
+* **File path:** `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md`
+* **Quotations:**
+* §4.1: `"| 5 | Shared iid mixture | p = .25, θ = .5 |"`
+* §4.2: `"At each tick independently, B ~ Bernoulli(θ), Z ~ Bernoulli(p), and Y_i ~ Bernoulli(p) independently over cells; X_i = B·Z + (1 − B)·Y_i."`
+
+
+* **Conflicting source:** `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md` §2b:
+* `"| Observed boundary | activation surface Λ = Λ* (PD7) | operational occupancy boundary: edge of {p̃ ≥ θ} |"`
+
+
+* **Nature of conflict:** Produces a Target 2 conflict. Contract F10 uses `θ` for the shared-mixture Bernoulli probability, whereas `NOTATION_SCOPE_RULING_v1_2.md` §2b uses `θ` in the C domain (Contract F9) for the operational occupancy threshold. This reuse is not covered by `NOTATION_SCOPE_RULING_v1_2.md` and is omitted from `FLIGHT_10_CONTRACT_v0_2.md` §14.
+* **Classification:** `mechanical defect`
+* **Severity:** `minor`
+
+
+
+### 4. Uncovered C-domain use and internal reuse of `u`
+
+* **File path:** `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md`
+* **Quotations:**
+* §5.1: `"32×32 periodic Moore lattice; v = u = r = 1, so λ_i = 1 throughout; Q off"`
+* §12.1: `"The successor calls mfa_instrument.f9.dynamics.step(x, u, *, eta_floor, g, lam, mu, dt) from S2 as it stands at the pin."`
+* §12.1: `"an inactive cell activates where u < that probability, and an active cell stays active where u ≥ q."`
+
+
+* **Conflicting source:** `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md` §2:
+* `"| Structural bases | v, c, r | v, c, r | v, c, r (u_base ≡ 1 − c is the cost-complement base; u_t is the exogenous drive — never the same symbol) |"`
+
+
+* **Nature of conflict:** Produces a Target 2 conflict. Within `FLIGHT_10_CONTRACT_v0_2.md`, bare `u` denotes both the cost-complement structural base (§5.1) and the full-grid uniform draw (§12.1). In `NOTATION_SCOPE_RULING_v1_2.md` §2, the C column lists `v, c, r` rather than `u` (while the S column separates `u_base` from `u_t`, and §2b uses `u` in S only). Neither C-domain use of `u` is covered by `NOTATION_SCOPE_RULING_v1_2.md` or listed in `FLIGHT_10_CONTRACT_v0_2.md` §14.
+* **Classification:** `mechanical defect`
+* **Severity:** `minor`
+
+
+
+### 5. Uncovered C-domain symbol `q` and pre-freeze `δ` collision pending table append
+
+* **File path:** `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md`
+* **Quotations:**
+* §5.2: `"With q = 1 − exp(−μΔt) = .181269246922018…"`
+* §5.5: `"Does the mean of D1 increase by more than **δ = .001** covariance units at each adjacent gain change, at both targets?"`
+* §14: `"| Declared resolution | none | δ = .001 covariance units | C-only |"`
+
+
+* **Conflicting source:** `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md` §2:
+* `"| Self-reinforcement coupling | **g₀** in g₀Λρ(1 − ρ) | **g** in the activation hazard h + g·λ·d (Flight 8) | **β** in drive = αΛ + β·(density/8) − δ·(density/8)² − γ_offset (symmetric chain) |"`
+
+
+* **Nature of conflict:** Produces a Target 2 gap against the currently committed v1.2 table. First, `q` (per-tick deactivation probability, also used in `f9/config.py` as `q_deact`) is not in `NOTATION_SCOPE_RULING_v1_2.md` and is not listed in `FLIGHT_10_CONTRACT_v0_2.md` §14. Second, `FLIGHT_10_CONTRACT_v0_2.md` §14 proposes appending `D1`, `D2`, `D2a`, `L_ℓ`, `D3`, `δ`, `p`, and `r_M` to the translation table; until that append is ratified, `δ` (used in S in v1.2 §2 as the quadratic overcrowding coefficient) and the other §14 symbols are not yet governed by `NOTATION_SCOPE_RULING_v1_2.md`.
+* **Classification:** `possible inconsistency`
+* **Severity:** `minor`
+
+
+
+---
+
+## Conforming Collisions Checked (Target 2)
+
+The following governed symbol reuses and cross-domain assignments in `NOTATION_SCOPE_RULING_v1_2.md` were checked across the delivered files and found conforming:
+
+* **`μ` (deactivation rate in C vs. coherence coefficient `μ(ρ)` in O/C and lapse rate `β` in O):** Used consistently as the deactivation rate (`μ = .2`) in `FLIGHT_10_CONTRACT_v0_2.md` (§§4.6, 5.1, 5.2, 12.1), `F10_MEASUREMENT_DECLARATION_AND_DESIGN_DRAFT2_2026-12-08.md` (§§4, 5), and `f9/config.py` (`F9_MU = 0.2`, carrying the reminder comment). Governed by `NOTATION_SCOPE_RULING_v1_2.md` §§2 and 3 (option (a)).
+* **`g` (literal self-reinforcement coupling in C vs. `g₀` in O and `β` in S):** Used as literal `g` in `η_floor + g·λ_i·d_i` (`g = 0, .1, .2`, no spectral normalization) in `FLIGHT_10_CONTRACT_v0_2.md` (§§1.2, 5.1, 12.1, 14) and `f9/dynamics.py`. Governed by `NOTATION_SCOPE_RULING_v1_2.md` §2.
+* **`η_floor` (per-tick hazard in C vs. per-tick probability in S):** Used as a per-tick hazard in `1 − exp(−(η_floor + g·λ_i·d_i)·Δt)` in `FLIGHT_10_CONTRACT_v0_2.md` (§§5.2, 12.1) and `f9/dynamics.py`, matching `NOTATION_SCOPE_RULING_v1_2.md` §2a.
+* **`λ_i` / `Λ` (per-cell index in C/S vs. aggregate control quantity in O):** Used as per-cell `λ_i = 1` in `FLIGHT_10_CONTRACT_v0_2.md` (§§5.1, 12.1) and `f9/dynamics.py`. Governed by `NOTATION_SCOPE_RULING_v1_2.md` §§2 and 2b.
+* **`Q` (feedback operator):** Used consistently for the feedback operator (`Q off` in F10; Q prospectus in Part B) across all delivered Flight 10 documents and `mfa_instrument/dynamics.py`. Governed by `NOTATION_SCOPE_RULING_v1_2.md` §2.
+* **`Ψ` (coherence):** Referenced only in exclusion clauses (`FLIGHT_10_CONTRACT_v0_2.md` §§14, 16; `DIRECTION_TO_L1_FLIGHT10_2026-12-08.md`) and as `Psi_local` in `mfa_instrument/dynamics.py`. Governed by `NOTATION_SCOPE_RULING_v1_2.md` §2.
+* **`r_M` vs. structural base `r`:** `FLIGHT_10_CONTRACT_v0_2.md` §4.2 (`[READING R11]`) and §14 explicitly distinguish planted persistence `r_M` from the structural base `r` (replacing `A2`'s bare `r`).
+* **Four-column table in `FLIGHT_10_CONTRACT_v0_2.md` §14 (no S column):** Conforms to the precedent recorded in `NOTATION_SCOPE_RULING_v1_2.md` §2b for Contract F9 §10.
+
+
+
+---
+
+## Coverage Statement
+
+### Target execution summary
+
+* **Target 1 (Theory tier vs. program tier):** **Unexecuted** — `theory/overview/EE_emergence_overview_v1_8_1.md` (and v1.8.2) was not delivered in Part 2 (per Run Particulars §5).
+* **Target 2 (Notation collisions):** Executed in full against `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md`. Produced Findings 1–5 and the conforming-collisions list above.
+* **Target 3 (Vocabulary quarantine):** Executed in full against `protocols/foundational/vocabulary_quarantine.md`. Failed to produce a conflict (uses of `"field"` in technical ABM/MFA context and `"confirm"` for git checkout or deterministic arithmetic verification fall outside the prohibited contexts).
+* **Target 4 (Citation precision):** Executed in full across all 15 delivered files. Failed to produce a conflict (references to Gate R in `mfa_instrument/dynamics.py` are naming uses, not passage claims).
+* **Target 5 (Cross-document facts):** Executed in full across all 15 delivered files (identities, SHA-256 digests, byte sizes, pinned commit/tree hashes, dates, budgets, stream counts, and the `f9/dynamics.py`, `f9/config.py`, `f9/streams.py`, and `dynamics.py` function/type names and call paths cited in `FLIGHT_10_CONTRACT_v0_2.md`). Failed to produce a conflict.
+* **Target 6 (Dangling references):** Executed against the 15 delivered files. Failed to produce a dangling reference within the delivered set; citations to undelivered files are listed below as not checkable in this run.
+
+
+
+### Files read in full (15 of 15 delivered)
+
+1. `flights/mfa_fidelity/contracts/flight10/FLIGHT_10_CONTRACT_v0_2.md`
+2. `flights/mfa_fidelity/design/flight10/F10_MEASUREMENT_DECLARATION_AND_DESIGN_DRAFT2_2026-12-08.md`
+3. `flights/mfa_fidelity/design/flight10/DIRECTION_TO_L1_FLIGHT10_2026-12-08.md`
+4. `flights/mfa_fidelity/design/flight10/RULING_NOTE_TO_L1_F10_AND_Q_DRAFT1_2026-12-08.md`
+5. `flights/mfa_fidelity/design/flight10/RULING_NOTE_TO_L1_F10_AND_Q_DRAFT2_2026-12-09.md`
+6. `flights/mfa_fidelity/contracts/flight10/L2_F10_CONTRACT_v0_1_DRAFT1_REVIEW_2026-12-10_RECEIVED.md`
+7. `flights/mfa_fidelity/contracts/flight10/L2_F10_CONTRACT_v0_2_DRAFT2_REVIEW_2026-12-10_RECEIVED.md`
+8. `protocols/foundational/vocabulary_quarantine.md`
+9. `flights/mfa_fidelity/rulings/NOTATION_SCOPE_RULING_v1_2.md`
+10. `flights/mfa_fidelity/governance/f9_stage1/FLIGHT_9_CLOSE_RECORD_v1_0.md`
+11. `flights/mfa_fidelity/build_records/F9_M2_PLACEMENT_NOTE_2026-11-17.md`
+12. `flights/mfa_fidelity/instrument/mfa_instrument/f9/dynamics.py`
+13. `flights/mfa_fidelity/instrument/mfa_instrument/f9/config.py`
+14. `flights/mfa_fidelity/instrument/mfa_instrument/f9/streams.py`
+15. `flights/mfa_fidelity/instrument/mfa_instrument/dynamics.py`
+
+
+
+### Citations not checkable in this run (not delivered in Part 2)
+
+* **Flight 10 design, contract, and arithmetic artifacts:** `FLIGHT_10_CONTRACT_v0_1.md`, `FLIGHT_10_CONTRACT_v0_1_to_v0_2.diff`, `L2_F10_QUICK_TEST_CONSULTATION_RETURN_2026-12-08.md`, `L2_F10_Q_ROUND2_RETURN_2026-12-08.md`, `F10_MEASUREMENT_DECLARATION_AND_DESIGN_DRAFT1_2026-12-08.md`, `Q_ALLOCATION_PROSPECTUS_DRAFT1_2026-12-08.md`, `Q_ALLOCATION_PROSPECTUS_DRAFT2_2026-12-08.md`, `L2_Q_ALLOCATION_PROSPECTUS_DRAFT2_SHORT_ROUND_2026-12-09.md`, `f10_contract_arith_d1.py`, `f10_contract_arith_d1_output.txt`.
+* **Theory and foundational protocol documents:** `theory/overview/EE_emergence_overview_v1_8_1.md`, Overview v1.8.2, `standing_rules.md`, `protocol_primer.md`, `theoretical_context.md`, `protocols/onboarding/chatgpt_new_chat_primer.md`, `protocols/onboarding/gemini_new_chat_primer.md`.
+* **MFA-fidelity specifications, rulings, and prior flight records:** `flights/mfa_fidelity/spec/MERGE_SPECIFICATION_v0_4_FROZEN.md`, `rulings/D2_RULING_RECORD.md`, `rulings/D5_RULING_RECORD.md`, Contract F8 (`v0.8.4`), Contract F9 (`contracts/flight9/FLIGHT_9_CONTRACT_v0_7.md`), Flight 9 freeze records, rulings, placement notes (other than M2), canonical test logs, and the non-delivered `mfa_instrument/` modules (`f9/identities.py`, `f9/spectral.py`, `f9/terrain.py`, `f8/dynamics.py`, `config.py`, `init.py`, `rng.py`, and test files).
+* **Planned future Flight 10 paths** declared in `FLIGHT_10_CONTRACT_v0_2.md` §§8–9 (`instrument/mfa_instrument/f10/`, `instrument/tests/test_f10_m1.py`–`test_f10_m4.py`, `governance/f10/`, and `build_records/F10_*`).
