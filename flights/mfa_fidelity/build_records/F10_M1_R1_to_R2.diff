@@ -1,0 +1,606 @@
+--- a/flights/mfa_fidelity/instrument/mfa_instrument/f10/config.py
++++ b/flights/mfa_fidelity/instrument/mfa_instrument/f10/config.py
+@@ -45,8 +45,11 @@
+ F10_SCORE_NAMES: Tuple[str, ...] = ("D1", "D2", "D2a", "L_1", "L_4", "L_16", "D3")            # "the seven values"
+ F10_ACCUMULATOR_NAMES: Tuple[str, ...] = ("acc_D1", "acc_D2", "acc_L1", "acc_L4", "acc_L16")  # §3.3
+ F10_EDGE_RULE = "each unordered pair of distinct Moore neighbours once; periodic boundaries; no self-pair"
+-F10_REFERENCE = "independence between whole cell histories; signed estimates kept; nothing clipped at zero"
+-F10_TEMPORAL_RULE = "arithmetic average of instantaneous products; overlapping time pairs included; no wrap from end to beginning"
++F10_REFERENCE = "independence between whole cell histories; shuffling single ticks is not the reference; signed estimates kept; nothing clipped at zero"
++F10_TEMPORAL_RULE = ("arithmetic average of instantaneous products; overlapping time pairs included; no wrap from end to beginning; "
++                     "no active-at-any-tick windows")
++F10_LAG_WEIGHTS = "equal"
++F10_D2A_ROLE = "D2a = D2 / [N*(N - 1)], the all-pairs mean covariance, reported solely as a comparison scale"
+ 
+ # ---------------------------------------------------------------------------------------------------
+ # §3 Estimator, uncertainty, unavailable and invalid cases
+@@ -60,7 +63,10 @@
+     ("D3", "(L_1 + L_4 + L_16) / 3 in float64, in that order"),
+     ("score", "one float64 division of an integer by an integer; no range check of a per-pair score"),
+ )
++F10_REPLICA_RULE = "one replication unit is two independent complete replicas a and b with identical settings and independent initialization and dynamics streams"   # §3.1
+ F10_N_PAIRS = 24                                                      # §3.4 independent replica pairs per mean
++F10_REPLICATE_RULE = "the replicates are the 24 pair scores; cells and ticks are not replicates"
++F10_CRITICAL_VALUE_RULE = "the instrument uses the three literals; it calls no library quantile at run time"
+ F10_T_DOF = 23
+ F10_T_ORDINARY = 2.068657610419                                       # t(23, .975): qualification and reported quantities
+ F10_T_ORDERING = 2.709720420119                                       # t(23, 1 - .05/8): the four D1 contrasts (§5.5)
+@@ -84,7 +90,11 @@
+     ("L_l", "T > l and a valid non-empty E"),
+     ("D3", "all three lag components, so T > 16"),
+ )
++F10_MISSING_RULE = "missing samples are never silently omitted"                                # §3.5
++F10_VARIANCE_DENOMINATOR_RULE = "no empirical variance appears in a denominator"
+ F10_INVALID_RULE = "nonfinite or malformed input is invalid and is refused"
++F10_INADEQUATE_EFFECT = "inadequate evidence, not a conclusive null; it prevents a stochastic qualification pass and a resolved lattice ordering"
++F10_FAILED_CASES_RULE = "failed cases keep their records"
+ F10_INADEQUATE_RULE = ("s = 0 for any quantity a rule reads in a stochastic case, arm or contrast; or every sampled history of a "
+                        "stochastic case or arm constant over cells and ticks")       # reading R5
+ F10_INADEQUATE_SCOPE: Tuple[Tuple[str, str], ...] = (
+@@ -105,7 +115,8 @@
+ F10_ROW1_RULES: Tuple[Tuple[str, str], ...] = (                       # §4.4, reading R4
+     ("qualified", "every fixture and the recorder check returns its prescribed outcome, F5 unavailable values and F6 refusal included; "
+                   "and all 78 stochastic intervals are available, valid and adequate and lie wholly inside their bands"),
+-    ("disagreement", "a fixture or the recorder check does not return its prescribed outcome, or at least one stochastic interval is disjoint from its band"),
++    ("disagreement", "a fixture or the recorder check does not return its prescribed outcome, or at least one stochastic interval is disjoint from its band; "
++                     "an inadequacy flag on such an interval is kept beside the disagreement"),
+     ("unresolved", "neither of the above"),
+ )
+ # (case, construction, parameters, tolerance). Case numbers by reading R1. r_M is the planted persistence (reading R11).
+@@ -124,6 +135,8 @@
+     (12, "distant_pairs_shared", (), 0.002),
+     (13, "local_pairs_complementary", (), 0.002),
+ )
++F10_QUAL_INCOMPLETE_RULE = "disagreement and unresolved both leave qualification incomplete"            # §4.4
++F10_QUAL_FIXED_RULE = "the cases, their tolerances and their repetitions are not changed after any result exists"   # §4.1
+ F10_CONSTRUCTION_RULES: Tuple[Tuple[str, str], ...] = (              # §4.2
+     ("markov", "P(0->1) = p*(1 - r_M); P(1->0) = (1 - p)*(1 - r_M); r_M = 0 is iid"),
+     ("mixture", "each tick independently: B ~ Bernoulli(theta), Z ~ Bernoulli(p), Y_i ~ Bernoulli(p) independent over cells; X_i = B*Z + (1 - B)*Y_i"),
+@@ -149,15 +162,21 @@
+ F10_RECORDER_CHECK_START_P = 0.25
+ F10_RECORDER_CHECK_CASES: Tuple[Tuple[int, float, float], ...] = ((0, 0.02, 0.0), (1, 0.02, 0.2))
+ F10_RECORDER_CHECK_REQUIRED = "identical states at every tick and identical final generator states"
++F10_RECORDER_CHECK_KEY_RULE = "each trajectory's key is used only for its own on and off replay; the toggle never enters the key"
+ 
+ # ---------------------------------------------------------------------------------------------------
+ # §5 The lattice application
+ # ---------------------------------------------------------------------------------------------------
+ F10_GRID = 32                                                         # 32x32 periodic Moore lattice; N = 1024; |E| = 4096
+-F10_LAMBDA = 1.0                                                      # v = u = r = 1, so lambda_i = 1 throughout; Q off
++F10_GEOMETRY = "32x32 periodic Moore lattice"                                                  # §5.1
++F10_BASES: Tuple[Tuple[str, float], ...] = (("v", 1.0), ("u", 1.0), ("r", 1.0))               # §5.1: conditions fixed and uniform
++F10_LAMBDA = 1.0                                                      # v = u = r = 1, so lambda_i = 1 throughout
++F10_CONDITIONS_RULE = "conditions fixed and uniform: v = u = r = 1, so lambda_i = 1 throughout"
++F10_Q_OPERATOR = "off"                                                # §5.1: Q off
+ F10_MU = 0.2                                                          # deactivation rate (the Overview's lapse rate; not the Overview's mu(rho))
+ F10_DT = 1
+-F10_GAINS: Tuple[float, ...] = (0.0, 0.1, 0.2)                        # literal gains by gain_id; no spectral normalization
++F10_GAINS: Tuple[float, ...] = (0.0, 0.1, 0.2)                        # literal gains by gain_id
++F10_GAIN_RULE = "literal gains g; no spectral gain normalization"                             # §5.1
+ F10_TARGETS: Tuple[float, ...] = (0.25, 0.5)                          # target activities by target_id
+ F10_ADVANCES = 5120
+ F10_DISCARD = 1024                                                    # ticks 1..1024 discarded
+@@ -165,8 +184,16 @@
+ F10_RETAIN_LAST = 5120                                                # T = 4096 retained states
+ F10_HALVES: Tuple[Tuple[int, int], ...] = ((1025, 3072), (3073, 5120))                         # §5.4 transient diagnostic
+ F10_INIT_RULE = "independent Bernoulli(p) cells in every trajectory; a cell is active where the uniform is below p"
++F10_INIT_STATUS = "for g = 0 the chosen floor makes this start the stationary law; for coupled arms it is only a declared start"
++F10_UNIFORM_RULE = "one full-grid uniform per advance, including through any zero-activity period"
++F10_N_ARMS = 6                                                        # two targets by three gains
++F10_EVALUATION_STREAM_RULE = "24 independent replica pairs per target and gain arm, on unused streams"
++F10_LABEL_RULE = ("the comparison follows a path through both floor and gain; worlds are labelled by their actual floor and gain; "
++                  "no event-cause share is inferred and no hazard-share recording is added")
+ F10_Q_RULE = "q = 1 - exp(-mu*dt)"                                                             # §5.2
+ F10_ETA_IND_RULE = "eta_ind(p) = -log(1 - q*p/(1 - p)), for p < 1/(1 + q)"
++F10_FLOOR_OF_RECORD_RULE = "the expressions govern, not the rounded displays; the canonical machine's float64 values are of record"
++F10_G0_FLOOR_RULE = "at g = 0 the floor is the analytical eta_ind(p); it needs no search"
+ F10_CANDIDATE_RULE = "eta_j = j*eta_ind(p)/8, j = 0..8"                                        # §5.3
+ F10_N_CANDIDATES = 9
+ F10_CANDIDATE_DIVISOR = 8
+@@ -176,6 +203,12 @@
+ F10_CAL_CELL_TICKS = 16777216                                         # 4 trajectories x 1024 cells x 4096 ticks (reading R6)
+ F10_CAL_TARGET_TOTALS: Tuple[int, ...] = (4194304, 8388608)
+ F10_CAL_FLAG = 0.03                                                   # descriptive flag only (reading R6)
++F10_CAL_FLAG_RULE = ("flagged when the selected candidate's calibration mean is more than .03 from the target, strictly; the flag changes nothing: "
++                     "the chosen candidate is evaluated anyway on the fixed unused streams")
++F10_CAL_HORIZON_RULE = "four independent calibration trajectories per candidate, with the same initialization and time horizon as evaluation"
++F10_CAL_KEPT_RULE = "all candidate means and the chosen floor are kept"
++F10_CAL_NO_MATCH_RULE = "if no candidate appears to match, that is recorded as failure to match within this candidate set, not as proof that no floor could work"
++F10_CAL_TERMINAL_RULE = "nine points and the fixed budget remain; a failed or unresolved match stays visible and is terminal"
+ F10_PAIR_CELL_TICKS = 8388608                                         # 2 copies x 1024 cells x 4096 ticks (reading R7)
+ F10_MATCH_BAND = 0.03                                                 # §5.4: all ten intervals wholly inside [-.03, +.03]
+ F10_MATCH_QUANTITIES = 10                                             # six target deviations and four adjacent-gain differences
+@@ -189,7 +222,11 @@
+     ("unresolved", "otherwise"),
+     ("effect", "a failed or unresolved match makes Row 2 cannot tell; it removes no trajectory"),
+ )
++F10_HALVES_RULE = ("targets refer to expected activity over the fixed observation segment; first-half and second-half occupancy are reported as a "
++                   "transient diagnostic; no claim of stationarity is made for coupled arms")                # §5.4
+ F10_DELTA = 0.001                                                     # §5.5 declared resolution, covariance units
++F10_PRIMARY_QUESTION = "does the mean of D1 increase by more than delta at each adjacent gain change, at both targets"
++F10_PRIMARY_FAMILY = "four contrasts; an approximate simultaneous 95% family under the Student approximation"
+ F10_CONTRASTS: Tuple[Tuple[int, int, int], ...] = ((0, 1, 0), (0, 2, 1), (1, 1, 0), (1, 2, 1))  # (target_id, gain_id, minus gain_id), same replication index
+ F10_CONTRAST_RULE = "D1(g) - D1(g - .1) at the same replication index; mean and Student interval from the 24 differences"   # §5.5
+ F10_ROW2_VALUES: Tuple[str, ...] = ("ordered", "not ordered at the declared resolution", "cannot tell")   # §1.6, §5.6
+@@ -204,7 +241,12 @@
+     ("negligible change", "-delta <= lo <= 0 <= hi"),
+     ("an increase of delta is excluded and the sign is not resolved", "otherwise"),
+ )
++F10_ROW2_READ_RULE = "read only after qualification and activity matching"                     # §5.6
++F10_KIND_STATUS = "these labels describe; they do not alter the outcome"
+ F10_REPORTED_NOT_GATED: Tuple[str, ...] = ("D2", "D2a", "L_1", "L_4", "L_16", "D3")            # §5.7
++F10_REPORTED_RULE = "the six quantities and their fixed adjacent contrasts are reported with ordinary uncertainty; they form no gate; there is no all-three requirement"
++F10_REPORTED_CRITICAL_VALUE = "ordinary"                              # not the ordering value, which belongs to the four D1 contrasts alone
++F10_REPORTED_GATE = "none"
+ 
+ # ---------------------------------------------------------------------------------------------------
+ # §6 Streams, §7 budget
+@@ -219,11 +261,21 @@
+     (3, "evaluation", ((0, 0), (0, 1), (0, 2), (0, 0), (0, 23), (0, 1))),
+     (4, "recorder checks", ((0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0))),
+ )
++F10_KEY_ID_RULES: Tuple[Tuple[str, str], ...] = (                     # §6.1
++    ("target_id", "0 and 1 are p = .25 and .5"),
++    ("gain_id", "0, 1 and 2 are g = 0, .1 and .2, in displayed order"),
++    ("floor_id", "the candidate index j in calibration"),
++    ("unused", "every unused element is zero, the evaluation floor_id included"),
++    ("phase_4", "case 0 is (eta, g) = (.02, 0) and case 1 is (.02, .2); the on and off replays use the same key, and the toggle never enters the key"),
++    ("flight_9", "these keys are outside the Flight 9 key system; f9.streams is not used"),
++)
+ F10_TEST_PHASE = 0                                                    # §6.4: keys (10, 20261208, 0, ...) are never of record
+ F10_PRE_RUN_MAX_GRID = 8                                              # §6.4: before the run of record the lattice runs at g > 0 only for
+ F10_PRE_RUN_MAX_ADVANCES = 64                                         # mechanics, on at most 8x8 cells and 64 advances; nothing is estimated
+ F10_PRE_RUN_RULE = ("keys of phases 1 to 4 are instantiated only in the run of record; before it the lattice is run at g > 0 only for mechanics, "
+-                    "on at most 8x8 cells and 64 advances, and no one estimates D1, D2 or D3 on a coupled lattice; at g = 0 tests may run at full scale")
++                    "on at most 8x8 cells and 64 advances, and no one estimates D1, D2 or D3 on a coupled lattice; at g = 0 tests may run at full scale; "
++                    "planted constructions and fixtures may be tested at any scale with phase 0 keys; once any output of phases 1 to 3 exists, "
++                    "no declaration is changed; no key of phases 1 to 4 is replayed outside the run of record")
+ F10_STREAM_COUNTS: Tuple[int, ...] = (624, 144, 288, 2)               # phases 1 to 4
+ F10_DISTINCT_KEYS = 1058
+ F10_LATTICE_GRIDS_PER_STREAM = 5121                                   # one initialization grid, then one per advance (§6.2)
+@@ -283,23 +335,27 @@
+ 
+ def _settings() -> Dict[str, object]:
+     """Every setting of contract §§2–7, assembled from the literals above. A fresh object at each call."""
++    adjacent = [list(c) for c in F10_CONTRASTS]
+     return {
+         "measurements": {
+-            "names": list(F10_SCORE_NAMES), "lags": list(F10_LAGS), "edge_rule": F10_EDGE_RULE,
+-            "reference": F10_REFERENCE, "temporal_rule": F10_TEMPORAL_RULE,
++            "names": list(F10_SCORE_NAMES), "lags": list(F10_LAGS), "lag_weights": F10_LAG_WEIGHTS, "edge_rule": F10_EDGE_RULE,
++            "reference": F10_REFERENCE, "temporal_rule": F10_TEMPORAL_RULE, "d2a_role": F10_D2A_ROLE,
+         },
+         "estimator": {
+-            "accumulators": list(F10_ACCUMULATOR_NAMES), "rules": dict(F10_ESTIMATOR_RULES),
+-            "pairs_per_mean": F10_N_PAIRS, "degrees_of_freedom": F10_T_DOF, "interval_rule": F10_INTERVAL_RULE,
++            "replica_pairs": F10_REPLICA_RULE, "accumulators": list(F10_ACCUMULATOR_NAMES), "rules": dict(F10_ESTIMATOR_RULES),
++            "pairs_per_mean": F10_N_PAIRS, "replicates": F10_REPLICATE_RULE, "degrees_of_freedom": F10_T_DOF, "interval_rule": F10_INTERVAL_RULE,
+             "critical_values": [{"use": u, "point": pt, "value": v} for u, pt, v in F10_CRITICAL_VALUES],
+-            "band_rules": dict(F10_BAND_RULES), "availability": dict(F10_AVAILABILITY_RULES),
+-            "invalid": F10_INVALID_RULE, "inadequate": F10_INADEQUATE_RULE, "inadequate_scope": dict(F10_INADEQUATE_SCOPE),
++            "critical_value_rule": F10_CRITICAL_VALUE_RULE, "band_rules": dict(F10_BAND_RULES),
++            "availability": dict(F10_AVAILABILITY_RULES), "missing": F10_MISSING_RULE, "variance_denominator": F10_VARIANCE_DENOMINATOR_RULE,
++            "invalid": F10_INVALID_RULE, "inadequate": F10_INADEQUATE_RULE, "inadequate_effect": F10_INADEQUATE_EFFECT,
++            "inadequate_scope": dict(F10_INADEQUATE_SCOPE), "failed_cases": F10_FAILED_CASES_RULE,
+         },
+         "qualification": {
+             "grid": F10_QUAL_GRID, "states_per_history": F10_QUAL_T, "pairs_per_case": F10_N_PAIRS, "start": F10_QUAL_START,
+             "quantities": list(F10_QUAL_QUANTITIES), "intervals": F10_QUAL_INTERVALS, "critical_value": "ordinary", "rule": F10_QUAL_RULE,
+             "cases": [{"case": c, "construction": k, "parameters": dict(par), "tolerance": tol} for c, k, par, tol in F10_CASES],
+-            "constructions": dict(F10_CONSTRUCTION_RULES), "row1_values": list(F10_ROW1_VALUES), "row1_rules": dict(F10_ROW1_RULES),
++            "fixed": F10_QUAL_FIXED_RULE, "constructions": dict(F10_CONSTRUCTION_RULES),
++            "row1_values": list(F10_ROW1_VALUES), "row1_rules": dict(F10_ROW1_RULES), "incomplete": F10_QUAL_INCOMPLETE_RULE,
+         },
+         "fixtures": {
+             "grid": F10_QUAL_GRID, "tolerance": F10_FIXTURE_TOL,
+@@ -307,32 +363,41 @@
+         },
+         "recorder_check": {
+             "grid": F10_RECORDER_CHECK_GRID, "advances": F10_RECORDER_CHECK_ADVANCES, "lambda": F10_LAMBDA, "mu": F10_MU, "dt": F10_DT,
+-            "start_probability": F10_RECORDER_CHECK_START_P, "required": F10_RECORDER_CHECK_REQUIRED,
++            "start_probability": F10_RECORDER_CHECK_START_P, "required": F10_RECORDER_CHECK_REQUIRED, "key_rule": F10_RECORDER_CHECK_KEY_RULE,
+             "cases": [{"case": c, "eta": e, "g": g} for c, e, g in F10_RECORDER_CHECK_CASES],
+         },
+         "lattice": {
+-            "rule": "the placed mfa_instrument.f9.dynamics.step, imported unchanged", "grid": F10_GRID, "lambda": F10_LAMBDA,
+-            "mu": F10_MU, "dt": F10_DT, "gains": list(F10_GAINS), "targets": list(F10_TARGETS), "initialization": F10_INIT_RULE,
++            "rule": "the placed mfa_instrument.f9.dynamics.step, imported unchanged", "grid": F10_GRID, "geometry": F10_GEOMETRY,
++            "conditions": {"bases": dict(F10_BASES), "lambda": F10_LAMBDA, "rule": F10_CONDITIONS_RULE, "Q": F10_Q_OPERATOR},
++            "mu": F10_MU, "dt": F10_DT, "gains": list(F10_GAINS), "gain_rule": F10_GAIN_RULE, "targets": list(F10_TARGETS),
++            "initialization": F10_INIT_RULE, "initialization_status": F10_INIT_STATUS, "uniform_rule": F10_UNIFORM_RULE,
+             "advances": F10_ADVANCES, "discarded_ticks": [1, F10_DISCARD], "retained_ticks": [F10_RETAIN_FIRST, F10_RETAIN_LAST],
+-            "halves": [list(h) for h in F10_HALVES], "pairs_per_arm": F10_N_PAIRS,
++            "halves": [list(h) for h in F10_HALVES], "halves_rule": F10_HALVES_RULE, "arms": F10_N_ARMS, "pairs_per_arm": F10_N_PAIRS,
++            "evaluation_streams": F10_EVALUATION_STREAM_RULE, "labelling": F10_LABEL_RULE,
+         },
+-        "floors": {"q": F10_Q_RULE, "eta_ind": F10_ETA_IND_RULE, "candidates": F10_CANDIDATE_RULE},
++        "floors": {"q": F10_Q_RULE, "eta_ind": F10_ETA_IND_RULE, "g0": F10_G0_FLOOR_RULE, "candidates": F10_CANDIDATE_RULE, "of_record": F10_FLOOR_OF_RECORD_RULE},
+         "calibration": {
+             "candidates": F10_N_CANDIDATES, "divisor": F10_CANDIDATE_DIVISOR, "trajectories_per_candidate": F10_CAL_TRAJECTORIES,
+-            "combinations": [list(c) for c in F10_CAL_COMBINATIONS], "selection": F10_CAL_SELECTION_RULE,
+-            "cell_ticks_per_candidate": F10_CAL_CELL_TICKS, "target_totals": list(F10_CAL_TARGET_TOTALS), "flag": F10_CAL_FLAG,
++            "trajectories": F10_CAL_HORIZON_RULE, "combinations": [list(c) for c in F10_CAL_COMBINATIONS], "selection": F10_CAL_SELECTION_RULE,
++            "cell_ticks_per_candidate": F10_CAL_CELL_TICKS, "target_totals": list(F10_CAL_TARGET_TOTALS), "kept": F10_CAL_KEPT_RULE,
++            "flag": F10_CAL_FLAG, "flag_rule": F10_CAL_FLAG_RULE, "no_match": F10_CAL_NO_MATCH_RULE, "terminal": F10_CAL_TERMINAL_RULE,
+         },
+         "match": {
+             "cell_ticks_per_pair": F10_PAIR_CELL_TICKS, "band": F10_MATCH_BAND, "quantities": F10_MATCH_QUANTITIES,
+             "critical_value": "match", "values": list(F10_MATCH_VALUES), "rules": dict(F10_MATCH_RULES),
+         },
+         "primary": {
+-            "endpoint": "D1", "delta": F10_DELTA, "contrasts": [list(c) for c in F10_CONTRASTS], "contrast_rule": F10_CONTRAST_RULE, "critical_value": "ordering",
+-            "row2_values": list(F10_ROW2_VALUES), "row2_rules": dict(F10_ROW2_RULES), "kinds": dict(F10_KIND_RULES),
+-            "reported_not_gated": list(F10_REPORTED_NOT_GATED),
++            "endpoint": "D1", "question": F10_PRIMARY_QUESTION, "delta": F10_DELTA, "contrasts": adjacent, "contrast_rule": F10_CONTRAST_RULE,
++            "critical_value": "ordering", "family": F10_PRIMARY_FAMILY, "read": F10_ROW2_READ_RULE,
++            "row2_values": list(F10_ROW2_VALUES), "row2_rules": dict(F10_ROW2_RULES), "kinds": dict(F10_KIND_RULES), "kind_status": F10_KIND_STATUS,
++        },
++        "reported_not_gated": {
++            "quantities": list(F10_REPORTED_NOT_GATED), "adjacent_contrasts": adjacent, "rule": F10_REPORTED_RULE,
++            "critical_value": F10_REPORTED_CRITICAL_VALUE, "gate": F10_REPORTED_GATE,
+         },
+         "streams": {
+-            "rule": F10_STREAM_RULE, "label": list(F10_KEY_LABEL), "elements": list(F10_KEY_ELEMENTS), "test_phase": F10_TEST_PHASE,
++            "rule": F10_STREAM_RULE, "label": list(F10_KEY_LABEL), "elements": list(F10_KEY_ELEMENTS), "ids": dict(F10_KEY_ID_RULES),
++            "test_phase": F10_TEST_PHASE,
+             "phases": [{"phase": ph, "use": use, "ranges": [list(r) for r in ranges]} for ph, use, ranges in F10_PHASES],
+             "counts": list(F10_STREAM_COUNTS), "distinct_keys": F10_DISTINCT_KEYS,
+             "lattice_grids_per_stream": F10_LATTICE_GRIDS_PER_STREAM,
+@@ -365,7 +430,7 @@
+     return F10DependenceSpec(canonical_json({"type": F10_SPEC_TYPE, "version": F10_SPEC_VERSION, "settings": _settings()}))
+ 
+ 
+-F10_SPEC_SHA256_LITERAL = "5d39daafd81172fca47700edcf4f6216afe46831ac0b771571708a20765648de"
++F10_SPEC_SHA256_LITERAL = "8a7fc634a5ebe2e33af0acf71a78ad43b68c553b01f69f7b930130790db985df"
+ 
+ F10_DECLARATION = (
+     ("version", F10_VERSION), ("contract_sha256", F10_CONTRACT_SHA256), ("freeze_record_sha256", F10_FREEZE_RECORD_SHA256),
+@@ -379,7 +444,7 @@
+     return hashlib.sha256(repr(obj).encode()).hexdigest()
+ 
+ 
+-F10_DECLARATION_SHA256_LITERAL = "fd4117cd4803e235510900c2268abf19630a59d8e2c1cfcbe37c726a3f7d2628"
++F10_DECLARATION_SHA256_LITERAL = "e65385e4cd39db7de8827fba0f38cdafb757f93f460a0828777e5bce3870918c"
+ 
+ 
+ def _is_sha256(s) -> bool:
+@@ -431,6 +496,10 @@
+         raise F10ConfigError("the advance budget does not follow from the trajectories")
+     if F10_LATTICE_GRIDS_PER_STREAM != F10_ADVANCES + 1 or F10_RECORDER_CHECK_GRIDS_PER_STREAM != F10_RECORDER_CHECK_ADVANCES + 1:
+         raise F10ConfigError("a stream's grid count is not one initialization grid and one per advance")
++    if F10_N_ARMS != len(F10_TARGETS) * len(F10_GAINS) or F10_LAMBDA != F10_BASES[0][1] * F10_BASES[1][1] * F10_BASES[2][1] or F10_Q_OPERATOR != "off":
++        raise F10ConfigError("the arms or the fixed uniform conditions are not those of contract §5.1")
++    if F10_REPORTED_CRITICAL_VALUE != F10_CRITICAL_VALUES[0][0] or F10_REPORTED_GATE != "none" or set(F10_REPORTED_NOT_GATED) & {"D1"}:
++        raise F10ConfigError("the reported quantities are not ungated and at ordinary uncertainty (contract §5.7)")
+     if n_q != 64 or n_l != 1024 or not all(p < stationary_ceiling() for p in F10_TARGETS):
+         raise F10ConfigError("a grid or a target is not as declared")
+     for lit in (F10_CONTRACT_SHA256, F10_FREEZE_RECORD_SHA256, F10_SPEC_SHA256_LITERAL, F10_DECLARATION_SHA256_LITERAL) + tuple(h for _, _, h in F10_IMPORTED_SOURCE_SHA256):
+--- a/flights/mfa_fidelity/instrument/mfa_instrument/f10/measures.py
++++ b/flights/mfa_fidelity/instrument/mfa_instrument/f10/measures.py
+@@ -17,7 +17,10 @@
+ 
+ Unavailable, by component (§3.5, reading R2): D1 needs T ≥ 1 and a non-empty E; D2 and D2a need T ≥ 1
+ and N ≥ 2; L_ℓ needs T > ℓ and a non-empty E; D3 needs all three components. Nonfinite or malformed
+-input is invalid and is refused with `F10InvalidInput`. No empirical variance is in any denominator, and
++input is invalid and is refused with `F10InvalidInput`. A history is a plain `numpy.ndarray`: a masked
++array, or any other subclass, is refused before any arithmetic, so a missing observation is never scored
++and never silently omitted. Two valid replicas of different shapes are refused with the subtype
++`F10ShapeMismatch`, which is the prescribed refusal of fixture F6. No empirical variance is in any denominator, and
+ a per-pair score is not checked against the range of a population covariance.
+ 
+ Nothing in this file draws a random number or advances a lattice.
+@@ -39,6 +42,14 @@
+     """Nonfinite or malformed input: invalid, refused (contract §3.5)."""
+ 
+ 
++class F10ShapeMismatch(F10InvalidInput):
++    """Two replicas, each valid by itself, whose shapes differ. Fixture F6's prescribed refusal (§4.5) is this and nothing else."""
++
++    def __init__(self, shape_a, shape_b):
++        self.shape_a, self.shape_b = tuple(int(x) for x in shape_a), tuple(int(x) for x in shape_b)
++        super().__init__("the two replicas have different shapes: %s and %s" % (self.shape_a, self.shape_b))
++
++
+ @dataclasses.dataclass(frozen=True)
+ class PairScore:
+     """The record of one replica pair: its integer accumulators and its seven scores. None marks an unavailable value."""
+@@ -82,8 +93,10 @@
+ 
+ 
+ def _history(x, name: str) -> np.ndarray:
+-    if not isinstance(x, np.ndarray):
+-        raise F10InvalidInput("%s is not an array" % name)
++    if type(x) is not np.ndarray:                                     # a subclass can change arithmetic: a masked array skips cells
++        if isinstance(x, np.ma.MaskedArray):
++            raise F10InvalidInput("%s is a masked array; a missing observation is neither scored nor omitted" % name)
++        raise F10InvalidInput("%s is not a plain numpy array" % name)
+     if x.ndim != 3:
+         raise F10InvalidInput("%s is not a history of shape (T, rows, cols)" % name)
+     if x.shape[1] < 1 or x.shape[2] < 1:
+@@ -105,7 +118,7 @@
+     """Δ = Xa − Xb as an int8 array of shape (T, N), after validation. Never a Boolean subtraction."""
+     xa, xb = _history(xa, "replica a"), _history(xb, "replica b")
+     if xa.shape != xb.shape:
+-        raise F10InvalidInput("the two replicas have different shapes: %s and %s" % (xa.shape, xb.shape))
++        raise F10ShapeMismatch(xa.shape, xb.shape)
+     t, n = xa.shape[0], xa.shape[1] * xa.shape[2]
+     return xa.astype(np.int8).reshape(t, n) - xb.astype(np.int8).reshape(t, n)
+ 
+--- a/flights/mfa_fidelity/instrument/mfa_instrument/f10/recorder.py
++++ b/flights/mfa_fidelity/instrument/mfa_instrument/f10/recorder.py
+@@ -7,13 +7,16 @@
+ 
+ Recording consumes no dynamics randomness and cannot write to live states (§9): a recorder holds no
+ generator, and it only reads the array it is given and copies from it. It never keeps a reference to it.
++A state or history is a plain Boolean `numpy.ndarray`. A masked array, or any other subclass, is refused
++before anything is counted, copied or packed, and a refused state leaves the recorder as it was.
+ 
+ `score_recorded` scores a replica pair from the two recorders' packed records, so a score obtained
+ "through the recorder" has passed through the stored form.
+ 
+ The fixture harness returns, for each fixture, whether its prescribed outcome was returned. F5's
+ unavailable values and F6's refusal are prescribed outcomes: returning them is a pass (§4.5, §10.4).
+-An exception other than F6's refusal is not caught here.
++F6's refusal is one thing only: `F10ShapeMismatch` for the declared shapes, raised by the scorer after each
++replica has passed validation. Any other exception, another invalid-input error included, is not caught here.
+ 
+ Nothing in this file draws a random number or advances a lattice.
+ """
+@@ -33,6 +36,11 @@
+     """A recorder was given something it does not record, or was asked for something it does not hold."""
+ 
+ 
++def _plain_boolean(x, ndim: int) -> bool:
++    """True for a plain numpy.ndarray of Boolean dtype with ndim dimensions. A subclass, a masked array included, is not one."""
++    return type(x) is np.ndarray and x.dtype == np.bool_ and x.ndim == ndim
++
++
+ def _positive_int(x, what: str) -> int:
+     if isinstance(x, (bool, np.bool_)) or not isinstance(x, (int, np.integer)) or x < 1:
+         raise F10RecorderError("%s is a positive integer" % what)
+@@ -41,8 +49,8 @@
+ 
+ def pack_states(states: np.ndarray) -> bytes:
+     """Bit-pack Boolean states of shape (T, rows, cols): tick, then row, then column; most significant bit first; zero-padded."""
+-    if not isinstance(states, np.ndarray) or states.dtype != np.bool_ or states.ndim != 3:
+-        raise F10RecorderError("states to pack are a Boolean array of shape (T, rows, cols)")
++    if not _plain_boolean(states, 3):
++        raise F10RecorderError("states to pack are a plain Boolean array of shape (T, rows, cols); a masked array or other subclass is refused")
+     return np.packbits(states.reshape(-1), bitorder="big").tobytes()
+ 
+ 
+@@ -106,8 +114,8 @@
+         """Record the next state. The array is read and copied from; it is not written to and no reference to it is kept."""
+         if self._observed >= self._n_states:
+             raise F10RecorderError("the recorder has already been given all %d states" % self._n_states)
+-        if not isinstance(state, np.ndarray) or state.dtype != np.bool_ or state.shape != (self._rows, self._cols):
+-            raise F10RecorderError("a state is a Boolean array of shape (%d, %d)" % (self._rows, self._cols))
++        if not _plain_boolean(state, 2) or state.shape != (self._rows, self._cols):
++            raise F10RecorderError("a state is a plain Boolean array of shape (%d, %d); a masked array or other subclass is refused" % (self._rows, self._cols))
+         tick = self._observed
+         self._counts[tick] = int(np.count_nonzero(state))
+         if self._first <= tick <= self._last:
+@@ -142,8 +150,8 @@
+ 
+ def record_history(history: np.ndarray) -> Recorder:
+     """Pass a whole Boolean history (T, rows, cols) through a recorder that retains every tick."""
+-    if not isinstance(history, np.ndarray) or history.dtype != np.bool_ or history.ndim != 3 or history.shape[0] < 1:
+-        raise F10RecorderError("a history to record is a Boolean array (T, rows, cols) with T >= 1")
++    if not _plain_boolean(history, 3) or history.shape[0] < 1:
++        raise F10RecorderError("a history to record is a plain Boolean array (T, rows, cols) with T >= 1; a masked array or other subclass is refused")
+     rec = Recorder(history.shape[1], history.shape[2], history.shape[0], retain=(0, history.shape[0] - 1))
+     for t in range(history.shape[0]):
+         rec.observe(history[t])
+@@ -151,10 +159,12 @@
+ 
+ 
+ def score_recorded(rec_a: Recorder, rec_b: Recorder) -> M.PairScore:
+-    """Score a replica pair from the two recorders' packed records. Both must be complete."""
++    """Score a replica pair from the two recorders' packed records. Both must be complete and must have watched and retained the same ticks."""
+     for rec in (rec_a, rec_b):
+         if not isinstance(rec, Recorder) or not rec.complete or rec.retain is None:
+             raise F10RecorderError("scoring needs two complete recorders that retain states")
++    if rec_a.n_states != rec_b.n_states or rec_a.retain != rec_b.retain:
++        raise F10RecorderError("the two recorders of a pair watch the same number of states and retain the same ticks")
+     return M.score_pair(rec_a.retained_states(), rec_b.retained_states())
+ 
+ 
+@@ -184,10 +194,14 @@
+         raise F10RecorderError("no fixture is named %r" % (name,))
+     tol = C.F10_FIXTURE_TOL
+     if name == "F6":
++        xa, xb = M.fixture_histories(name)
++        rec_a, rec_b = record_history(xa), record_history(xb)         # a failure here is not F6's refusal and is not caught
++        g, ticks = C.F10_QUAL_GRID, dict((n, t) for n, t, _, _ in C.F10_FIXTURES)["F6"]
+         try:
+-            score = _through_recorder(name)
+-        except M.F10InvalidInput as refusal:
+-            return FixtureResult(name, True, "refused as prescribed", str(refusal), None, None)
++            score = score_recorded(rec_a, rec_b)
++        except M.F10ShapeMismatch as refusal:                     # the prescribed cause only; any other invalid input propagates (§10.4)
++            ok = (refusal.shape_a, refusal.shape_b) == ((ticks, g - 1, g), (ticks, g, g))
++            return FixtureResult(name, ok, "refused as prescribed" if ok else "not as prescribed", str(refusal), None, None)
+         return FixtureResult(name, False, "not as prescribed", "replicas of different shapes were scored", score, None)
+     score = _through_recorder(name)
+     if name in ("F1", "F2"):
+--- a/flights/mfa_fidelity/instrument/tests/test_f10_m1.py
++++ b/flights/mfa_fidelity/instrument/tests/test_f10_m1.py
+@@ -80,7 +80,7 @@
+     assert hashlib.sha256(spec.canonical).hexdigest() == spec.sha256
+     s = body["settings"]
+     assert set(s) == {"measurements", "estimator", "qualification", "fixtures", "recorder_check", "lattice", "floors",
+-                      "calibration", "match", "primary", "streams", "budget"}
++                      "calibration", "match", "primary", "reported_not_gated", "streams", "budget"}
+     assert s["measurements"]["lags"] == [1, 4, 16] and s["measurements"]["names"] == list(SCORES)
+     assert s["estimator"]["pairs_per_mean"] == 24 and s["estimator"]["degrees_of_freedom"] == 23
+     assert [(c["use"], c["value"]) for c in s["estimator"]["critical_values"]] == [
+@@ -100,6 +100,41 @@
+         spec.canonical = b"{}"
+ 
+ 
++def test_specification_carries_the_settings_found_missing_in_round_1():
++    """L2 round 1, D3. Expectations typed here from contract sections 5.1, 5.2, 5.3, 5.7 and 6.4; the identity alone would not show an omission."""
++    s = C.specification().as_dict()["settings"]
++    critical = {c["use"]: c["value"] for c in s["estimator"]["critical_values"]}
++    lattice = s["lattice"]
++    assert lattice["conditions"]["bases"] == {"v": 1.0, "u": 1.0, "r": 1.0} and lattice["conditions"]["lambda"] == 1.0      # section 5.1
++    assert lattice["conditions"]["Q"] == "off" and "lambda_i = 1 throughout" in lattice["conditions"]["rule"]
++    assert lattice["geometry"] == "32x32 periodic Moore lattice" and lattice["arms"] == 6
++    assert "literal gains" in lattice["gain_rule"] and "no spectral gain normalization" in lattice["gain_rule"]
++    assert "including through any zero-activity period" in lattice["uniform_rule"] and "unused streams" in lattice["evaluation_streams"]
++    reported = s["reported_not_gated"]                                                                                    # section 5.7
++    assert reported["quantities"] == ["D2", "D2a", "L_1", "L_4", "L_16", "D3"] and "D1" not in reported["quantities"]
++    assert reported["adjacent_contrasts"] == [[0, 1, 0], [0, 2, 1], [1, 1, 0], [1, 2, 1]]
++    assert reported["critical_value"] == "ordinary" and critical[reported["critical_value"]] == 2.068657610419
++    assert reported["gate"] == "none" and "no all-three requirement" in reported["rule"] and "ordinary uncertainty" in reported["rule"]
++    primary = s["primary"]                                                                                                # section 5.5: the ordering value is D1's alone
++    assert primary["critical_value"] == "ordering" and critical[primary["critical_value"]] == 2.709720420119
++    assert primary["contrasts"] == [[0, 1, 0], [0, 2, 1], [1, 1, 0], [1, 2, 1]] and primary["endpoint"] == "D1"
++    assert reported["critical_value"] != primary["critical_value"] and "reported_not_gated" not in primary
++    assert s["qualification"]["critical_value"] == "ordinary" and s["match"]["critical_value"] == "match" and critical["match"] == 3.103996963141
++    calibration = s["calibration"]                                                                                        # section 5.3
++    assert calibration["flag"] == 0.03 and "more than .03" in calibration["flag_rule"] and "strictly" in calibration["flag_rule"]
++    assert "the flag changes nothing" in calibration["flag_rule"] and "evaluated anyway" in calibration["flag_rule"]
++    assert "not as proof that no floor could work" in calibration["no_match"] and "terminal" in calibration["terminal"]
++    assert "analytical eta_ind(p)" in s["floors"]["g0"] and "no search" in s["floors"]["g0"]                                # section 5.2
++    assert "the expressions govern" in s["floors"]["of_record"]
++    rule = s["streams"]["pre_run_boundary"]["rule"]                                                                       # section 6.4
++    assert "once any output of phases 1 to 3 exists, no declaration is changed" in rule
++    assert "no key of phases 1 to 4 is replayed outside the run of record" in rule
++    assert s["streams"]["ids"]["unused"] == "every unused element is zero, the evaluation floor_id included"
++    assert s["estimator"]["missing"] == "missing samples are never silently omitted"
++    assert "no library quantile" in s["estimator"]["critical_value_rule"] and "24 pair scores" in s["estimator"]["replicates"]
++    assert "transient diagnostic" in lattice["halves_rule"] and "read only after qualification" in primary["read"]
++
++
+ def test_a_changed_literal_is_refused(monkeypatch):
+     monkeypatch.setattr(C, "F10_DELTA", 0.002)
+     with pytest.raises(C.F10ConfigError, match="specification differs"):
+@@ -121,6 +156,14 @@
+     with pytest.raises(C.F10ConfigError, match="retained segment"):
+         C.verify_frozen_identity()
+     monkeypatch.undo()
++    monkeypatch.setattr(C, "F10_REPORTED_CRITICAL_VALUE", "ordering")
++    with pytest.raises(C.F10ConfigError, match="ordinary uncertainty"):
++        C.verify_frozen_identity()
++    monkeypatch.undo()
++    monkeypatch.setattr(C, "F10_Q_OPERATOR", "on")
++    with pytest.raises(C.F10ConfigError, match="fixed uniform conditions"):
++        C.verify_frozen_identity()
++    monkeypatch.undo()
+     assert C.verify_frozen_identity()["version"] == C.F10_VERSION
+ 
+ 
+@@ -740,6 +783,112 @@
+     assert early.retained_ticks() == 0 and early.packed() == b""
+ 
+ 
++class _Subclass(np.ndarray):
++    """Any subclass of numpy.ndarray: refused, because a subclass can change what arithmetic means."""
++
++
++def _masked(x, all_false=False):
++    mask = np.zeros(x.shape, dtype=bool)
++    if not all_false:
++        mask[..., 0, 0] = True                                        # cell (0, 0) missing, at every tick of a history
++    return np.ma.array(x, mask=mask)
++
++
++def test_masked_and_subclassed_arrays_are_refused_before_any_arithmetic():
++    """L2 round 1, D1. Deterministic arrays; no stream and no lattice."""
++    ones, zeros = np.ones((17, 8, 8), dtype=bool), np.zeros((17, 8, 8), dtype=bool)
++    assert M.score_pair(ones, zeros).scores["D1"] == 0.5 and M.score_pair(ones, zeros).scores["D2"] == 2016.0
++    refused = [_masked(ones), _masked(ones, all_false=True), _masked(ones.astype(np.int64)), _masked(ones.astype(np.uint8), all_false=True),
++               ones.view(_Subclass), ones.astype(np.int8).view(_Subclass)]
++    for bad in refused:
++        for pair in ((bad, zeros), (zeros, bad), (bad, bad)):         # both replica positions
++            for scorer in (M.score_pair, M.direct_sum_score, M.direct_sums, M.signed_difference):
++                with pytest.raises(M.F10InvalidInput) as info:
++                    scorer(*pair)
++                assert type(info.value) is M.F10InvalidInput          # the declared refusal, not numpy's MaskError and not the shape subtype
++    with pytest.raises(M.F10InvalidInput, match="masked array"):
++        M.score_pair(_masked(ones), zeros)
++    for bad in (_masked(ones), _masked(ones, all_false=True), ones.view(_Subclass)):
++        with pytest.raises(R.F10RecorderError):
++            R.record_history(bad)
++        with pytest.raises(R.F10RecorderError):
++            R.pack_states(bad)
++    rec = R.Recorder(8, 8, 3, retain=(0, 2))
++    rec.observe(ones[0])
++    before = (rec.observed, rec.counts().tolist(), rec.packed(), rec.retained_ticks(), rec.complete)
++    for bad in (_masked(ones[1]), _masked(ones[1], all_false=True), ones[1].view(_Subclass), _masked(ones[1].astype(np.int64))):
++        with pytest.raises(R.F10RecorderError):
++            rec.observe(bad)
++        assert (rec.observed, rec.counts().tolist(), rec.packed(), rec.retained_ticks(), rec.complete) == before     # a refused state changes nothing
++    rec.observe(zeros[1]); rec.observe(ones[2])
++    assert rec.complete and rec.counts().tolist() == [64, 0, 64] and np.array_equal(rec.retained_states(), np.array([ones[0], zeros[1], ones[2]]))
++    empty = M.score_pair(zeros[:0], zeros[:0])                        # ordinary arrays and zero-length scoring are as before
++    assert set(empty.unavailable) == set(SCORES) and M.score_pair(ones.astype(np.uint8), zeros.astype(np.int64)).scores["D1"] == 0.5
++
++
++def test_f6_passes_only_on_its_prescribed_shape_refusal(monkeypatch):
++    """L2 round 1, D2. An invalid-input error that is not the declared shape mismatch is an apparatus failure and must propagate (contract section 10.4)."""
++    assert issubclass(M.F10ShapeMismatch, M.F10InvalidInput) and R.run_fixture("F6").passed
++    with pytest.raises(M.F10ShapeMismatch) as info:
++        M.score_pair(np.zeros((64, 7, 8), dtype=bool), np.zeros((64, 8, 8), dtype=bool))
++    assert (info.value.shape_a, info.value.shape_b) == ((64, 7, 8), (64, 8, 8))
++    real_unpack = R.unpack_states
++
++    def nonfinite_readback(*args, **kwargs):                          # L2's counterexample: one NaN in the 7x8 readback only
++        out = real_unpack(*args, **kwargs)
++        if out.shape[1:] == (7, 8):
++            out = out.astype(np.float64)
++            out.flat[0] = np.nan
++        return out
++
++    monkeypatch.setattr(R, "unpack_states", nonfinite_readback)
++    with pytest.raises(M.F10InvalidInput, match="nonfinite") as info:
++        R.run_fixture("F6")
++    assert type(info.value) is M.F10InvalidInput
++    assert [R.run_fixture(n).passed for n in ("F1", "F2", "F3", "F4", "F5")] == [True] * 5     # the fault is confined to F6
++    with pytest.raises(M.F10InvalidInput, match="nonfinite"):
++        R.run_fixtures()
++    monkeypatch.undo()
++
++    def unexpected(xa, xb):
++        raise M.F10InvalidInput("an unexpected invalid value")
++
++    monkeypatch.setattr(M, "score_pair", unexpected)
++    with pytest.raises(M.F10InvalidInput, match="unexpected invalid value"):
++        R.run_fixture("F6")
++    monkeypatch.undo()
++    real = M.fixture_histories
++    monkeypatch.setattr(M, "fixture_histories", lambda name: tuple(_masked(x, all_false=True) for x in real(name)))
++    with pytest.raises(R.F10RecorderError):                           # a fault before scoring is not F6's refusal either
++        R.run_fixture("F6")
++    monkeypatch.undo()
++    monkeypatch.setattr(M, "fixture_histories", lambda name: (np.zeros((64, 6, 8), dtype=bool), np.zeros((64, 8, 8), dtype=bool)))
++    other = R.run_fixture("F6")                                       # a shape mismatch, but not the declared 7x8 against 8x8
++    assert other.passed is False and other.outcome == "not as prescribed"
++    monkeypatch.undo()
++    result = R.run_fixture("F6")
++    assert result.passed and result.outcome == "refused as prescribed" and "(64, 7, 8) and (64, 8, 8)" in result.detail
++
++
++def test_a_pair_of_recorders_watches_and_retains_the_same_ticks():
++    history = bernoulli_history(phase0_stream(209), 16, 8, 8, 0.5)
++
++    def recorded(n_states, retain):
++        rec = R.Recorder(8, 8, n_states, retain=retain)
++        for t in range(n_states):
++            rec.observe(history[t])
++        return rec
++
++    a = recorded(10, (2, 9))
++    assert R.score_recorded(a, recorded(10, (2, 9))).ticks == 8
++    for other in (recorded(10, (1, 8)), recorded(11, (2, 9)), recorded(12, (4, 11))):     # eight retained ticks each, at other times
++        assert other.retained_ticks() == 8
++        with pytest.raises(R.F10RecorderError, match="retain the same ticks"):
++            R.score_recorded(a, other)
++        with pytest.raises(R.F10RecorderError, match="retain the same ticks"):
++            R.score_recorded(other, a)
++
++
+ def _markov_run(key_rest, ticks, record):
+     """A state-dependent synthetic history, one full-grid uniform per tick whatever the states are. Not a lattice: no neighbour is read."""
+     stream = phase0_stream(*key_rest)

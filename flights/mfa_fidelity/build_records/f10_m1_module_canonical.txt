@@ -1,0 +1,64 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\vkz244\EE_Theory_Lab\venv\Scripts\python.exe
+rootdir: C:\Users\vkz244\EE_Theory_Lab\ee-theory-lab\flights\mfa_fidelity\instrument
+collecting ... collected 57 items
+
+tests/test_f10_m1.py::test_frozen_identity_holds PASSED
+tests/test_f10_m1.py::test_identity_literals_are_the_committed_files PASSED
+tests/test_f10_m1.py::test_specification_is_canonical_json_with_the_settings PASSED
+tests/test_f10_m1.py::test_specification_carries_the_settings_found_missing_in_round_1 PASSED
+tests/test_f10_m1.py::test_a_changed_literal_is_refused PASSED
+tests/test_f10_m1.py::test_float_literals_have_their_declared_text PASSED
+tests/test_f10_m1.py::test_the_thirteen_cases_are_the_contracts_table PASSED
+tests/test_f10_m1.py::test_derived_counts_of_appendix_a5 PASSED
+tests/test_f10_m1.py::test_critical_values_against_an_independent_quadrature PASSED
+tests/test_f10_m1.py::test_floor_expressions_of_section_5_2 PASSED
+tests/test_f10_m1.py::test_declared_keys_are_the_1058_tuples_of_section_6_1 PASSED
+tests/test_f10_m1.py::test_undeclared_keys_are_refused PASSED
+tests/test_f10_m1.py::test_keys_of_record_are_never_instantiated_here PASSED
+tests/test_f10_m1.py::test_no_file_of_m1_asks_for_a_stream_of_record PASSED
+tests/test_f10_m1.py::test_a_stream_is_the_declared_generator PASSED
+tests/test_f10_m1.py::test_a_stream_counts_draws_and_offers_one_sampler PASSED
+tests/test_f10_m1.py::test_edge_set_holds_each_unordered_moore_pair_once PASSED
+tests/test_f10_m1.py::test_fixture_histories_follow_their_formulas PASSED
+tests/test_f10_m1.py::test_fixture_values_equal_appendix_a4[F1] PASSED
+tests/test_f10_m1.py::test_fixture_values_equal_appendix_a4[F2] PASSED
+tests/test_f10_m1.py::test_fixture_values_equal_appendix_a4[F3] PASSED
+tests/test_f10_m1.py::test_fixture_values_equal_appendix_a4[F4] PASSED
+tests/test_f10_m1.py::test_fixture_values_equal_appendix_a4[F5] PASSED
+tests/test_f10_m1.py::test_the_harness_returns_the_prescribed_outcomes PASSED
+tests/test_f10_m1.py::test_the_harness_reports_an_outcome_that_is_not_the_prescribed_one PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[0-shape0] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[1-shape1] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[2-shape2] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[3-shape3] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[4-shape4] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[5-shape5] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[6-shape6] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[7-shape7] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[8-shape8] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[9-shape9] PASSED
+tests/test_f10_m1.py::test_the_two_scorers_agree_exactly[10-shape10] PASSED
+tests/test_f10_m1.py::test_scores_are_single_divisions_of_the_accumulators PASSED
+tests/test_f10_m1.py::test_hand_cases_for_sign_and_scale PASSED
+tests/test_f10_m1.py::test_lag_sums_do_not_wrap_from_the_end_to_the_beginning PASSED
+tests/test_f10_m1.py::test_availability_is_by_component PASSED
+tests/test_f10_m1.py::test_invalid_input_is_refused PASSED
+tests/test_f10_m1.py::test_integer_and_boolean_histories_score_alike PASSED
+tests/test_f10_m1.py::test_estimators_on_planted_histories_under_phase_0 PASSED
+tests/test_f10_m1.py::test_recorder_counts_retains_and_packs PASSED
+tests/test_f10_m1.py::test_packing_layout PASSED
+tests/test_f10_m1.py::test_record_sizes_of_section_8_2_on_planted_data PASSED
+tests/test_f10_m1.py::test_recorder_reads_and_copies_and_keeps_no_reference PASSED
+tests/test_f10_m1.py::test_recorder_refusals PASSED
+tests/test_f10_m1.py::test_a_surviving_prefix_is_kept_and_marked_incomplete PASSED
+tests/test_f10_m1.py::test_masked_and_subclassed_arrays_are_refused_before_any_arithmetic PASSED
+tests/test_f10_m1.py::test_f6_passes_only_on_its_prescribed_shape_refusal PASSED
+tests/test_f10_m1.py::test_a_pair_of_recorders_watches_and_retains_the_same_ticks PASSED
+tests/test_f10_m1.py::test_recording_does_not_interfere_with_the_stream_or_the_states PASSED
+tests/test_f10_m1.py::test_scoring_through_the_recorder_is_scoring_the_stored_record PASSED
+tests/test_f10_m1.py::test_m1_imports_only_the_standard_library_numpy_and_itself PASSED
+tests/test_f10_m1.py::test_only_streams_builds_a_generator_and_only_random_is_drawn PASSED
+tests/test_f10_m1.py::test_importing_m1_loads_no_earlier_flight PASSED
+
+============================= 57 passed in 3.86s ==============================
